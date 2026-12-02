@@ -45,6 +45,18 @@ Future<void> exportNotePdf(
     builder: (_) => NoteExportProgress(label: l10n.noteExportPreparing),
   );
   overlay.insert(progress);
+  // The entry is taken off once, whichever way the export ends: removing it
+  // a second time throws.
+  var shown = true;
+  void hideProgress() {
+    if (shown) {
+      shown = false;
+      progress
+        ..remove()
+        ..dispose();
+    }
+  }
+
   try {
     final exporter = NotePdfExporter(
       getIt<RendererRepository>(),
@@ -54,7 +66,7 @@ Future<void> exportNotePdf(
       noteId: noteId,
       themes: themes,
     );
-    progress.remove();
+    hideProgress();
     switch (written) {
       case Right(value: final path):
         await sharePdf(path, path.split('/').last, origin: origin);
@@ -62,6 +74,9 @@ Future<void> exportNotePdf(
           getIt<UsageMetricsRepository>().record(UsageFeature.export),
         );
       case Left():
+        if (!context.mounted) {
+          return;
+        }
         KansoFeedback.show(
           context,
           l10n.noteExportFailed,
@@ -69,13 +84,16 @@ Future<void> exportNotePdf(
         );
     }
   } on Object {
-    progress.remove();
+    hideProgress();
+    if (!context.mounted) {
+      return;
+    }
     KansoFeedback.show(
       context,
       l10n.noteExportFailed,
       tone: KansoFeedbackTone.error,
     );
   } finally {
-    progress.remove();
+    hideProgress();
   }
 }

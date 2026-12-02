@@ -55,6 +55,7 @@ class NoteBody extends StatelessWidget {
     final now = clock.now();
     return _PreviewSelectionTheme(
       child: SelectionArea(
+        contextMenuBuilder: _selectionMenu,
         child: CustomScrollView(
           slivers: <Widget>[
             SliverPadding(
@@ -147,4 +148,28 @@ class _PreviewSelectionTheme extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The menu over selected text, or nothing while the selection has no end
+/// to place it by.
+///
+/// Flutter's `SelectableRegionState.contextMenuAnchors` reads the
+/// selection's end points with `!`; when the toolbar is shown as a selection
+/// clears (a magnifier closing on Android), that point is null and the read
+/// throws, which crashed the app. With no end there is nothing to point the
+/// menu at, so none is shown.
+Widget _selectionMenu(BuildContext context, SelectableRegionState region) {
+  try {
+    // The menu's anchors read both of these; reading them here has no side
+    // effect (the anchors themselves clear a right click's position).
+    region
+      ..startGlyphHeight
+      ..endGlyphHeight;
+    // ignore: avoid_catching_errors
+  } on TypeError {
+    return const SizedBox.shrink();
+  }
+  return AdaptiveTextSelectionToolbar.selectableRegion(
+    selectableRegionState: region,
+  );
 }
