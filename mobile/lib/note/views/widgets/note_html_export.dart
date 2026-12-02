@@ -45,6 +45,18 @@ Future<void> exportNoteHtml(
     builder: (_) => NoteExportProgress(label: l10n.noteExportPreparingPage),
   );
   overlay.insert(progress);
+  // The entry is taken off once, whichever way the export ends: removing it
+  // a second time throws.
+  var shown = true;
+  void hideProgress() {
+    if (shown) {
+      shown = false;
+      progress
+        ..remove()
+        ..dispose();
+    }
+  }
+
   try {
     final exporter = NoteHtmlExporter(
       getIt<RendererRepository>(),
@@ -54,7 +66,7 @@ Future<void> exportNoteHtml(
       noteId: noteId,
       themes: themes,
     );
-    progress.remove();
+    hideProgress();
     switch (written) {
       case Right(value: final path):
         await shareHtml(path, path.split('/').last, origin: origin);
@@ -62,6 +74,9 @@ Future<void> exportNoteHtml(
           getIt<UsageMetricsRepository>().record(UsageFeature.export),
         );
       case Left():
+        if (!context.mounted) {
+          return;
+        }
         KansoFeedback.show(
           context,
           l10n.noteExportFailed,
@@ -69,13 +84,16 @@ Future<void> exportNoteHtml(
         );
     }
   } on Object {
-    progress.remove();
+    hideProgress();
+    if (!context.mounted) {
+      return;
+    }
     KansoFeedback.show(
       context,
       l10n.noteExportFailed,
       tone: KansoFeedbackTone.error,
     );
   } finally {
-    progress.remove();
+    hideProgress();
   }
 }

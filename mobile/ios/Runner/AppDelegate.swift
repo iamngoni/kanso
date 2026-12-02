@@ -30,6 +30,7 @@ import kanso_push
       }
     }
     CrashDiagnostics.shared.start()
+    LibraryWriteGrace.shared.start()
     // Keep any voice note a killed process left behind.
     DispatchQueue.global(qos: .utility).async {
       VoiceCaptureController.shared.sweepStalePartials()
@@ -194,5 +195,57 @@ import kanso_push
       NoteWindows.isNoteScene(session: connectingSceneSession, options: options)
       ? NoteWindows.configurationName : "flutter"
     return UISceneConfiguration(name: name, sessionRole: connectingSceneSession.role)
+  }
+}
+
+/// Gives a save or sync that is still writing the library time to finish
+/// when the app leaves the screen.
+///
+/// The library is in the App Group's container. iOS kills an app that is
+/// suspended while it holds a lock on a file there (`0xdead10cc`, reported
+/// from 0.9.4 to 0.10.13): leaving the screen flushes the editor and ends
+/// the sync, and those writes were still holding SQLite's lock when the app
+/// was suspended a moment later. Asking for background time keeps the app
+/// running until they are done; the time is given back after
+/// [LibraryWriteGrace.seconds], on coming back, or when iOS says it is up.
+final class LibraryWriteGrace {
+  static let shared = LibraryWriteGrace()
+
+  /// Long enough for a flush and the end of a sync, well inside the time
+  /// iOS gives an app that asks.
+  static let seconds: TimeInterval = 8
+
+  private var task: UIBackgroundTaskIdentifier = .invalid
+  private var release: DispatchWorkItem?
+
+  func start() {
+    let center = NotificationCenter.default
+    center.addObserver(
+      forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main
+    ) { [weak self] _ in self?.begin() }
+    center.addObserver(
+      forName: UIApplication.willEnterForegroundNotification, object: nil, queue: .main
+    ) { [weak self] _ in self?.end() }
+  }
+
+  /// Called on the main queue.
+  private func begin() {
+    end()
+    task = UIApplication.shared.beginBackgroundTask(withName: "Kanso library writes") {
+      [weak self] in self?.end()
+    }
+    let item = DispatchWorkItem { [weak self] in self?.end() }
+    release = item
+    DispatchQueue.main.asyncAfter(deadline: .now() + Self.seconds, execute: item)
+  }
+
+  /// Called on the main queue.
+  private func end() {
+    release?.cancel()
+    release = nil
+    if task != .invalid {
+      UIApplication.shared.endBackgroundTask(task)
+      task = .invalid
+    }
   }
 }
