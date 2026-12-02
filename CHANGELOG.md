@@ -3,6 +3,25 @@
 Every release of Kanso, newest first. Each entry links its commit, and each
 heading compares the release with the one before.
 
+## [0.10.14](https://github.com/iamngoni/kanso/compare/v0.10.13...v0.10.14) - 2026-12-02
+
+### New
+
+- **share:** Published pages use 75% of the window, diagrams fill the column ([b5b4701](https://github.com/iamngoni/kanso/commit/b5b47017efa79c709d5f09f75574f450ddacd247))
+- **notebooks:** Notebook starters in the store and engine ([#514](https://github.com/iamngoni/kanso/pull/514)) ([39473d4](https://github.com/iamngoni/kanso/commit/39473d4abe41ff0f7e2f816259f476a3fd3eca7c))
+- **notebooks:** New Notebook sheet shows every starter ([#514](https://github.com/iamngoni/kanso/pull/514)) ([1f1f6eb](https://github.com/iamngoni/kanso/commit/1f1f6eb303dece1655d39d389f05e12b238729d4))
+- **notebooks:** Starters over MCP and REST ([#514](https://github.com/iamngoni/kanso/pull/514)) ([1a7efee](https://github.com/iamngoni/kanso/commit/1a7efeec5acbdc03a6da1c7f4ae319dd07673858))
+- **mobile:** Hide the sidebar and list beside a note on tablets ([#511](https://github.com/iamngoni/kanso/pull/511)) ([ea1290d](https://github.com/iamngoni/kanso/commit/ea1290d9cea77eab9538821f88aea2525bfd5b34))
+- **mobile:** Notebook starters on the phone ([#514](https://github.com/iamngoni/kanso/pull/514)) ([7076d62](https://github.com/iamngoni/kanso/commit/7076d6264cc97f44ba84116b2896cb912b33a3ea))
+
+### Fixed
+
+- **notebooks:** Drop a needless clone ([435c665](https://github.com/iamngoni/kanso/commit/435c6659f0b56ebd78619f4847d822ef9e575b89))
+- **notebooks:** New notes in a Video studio land in it ([#513](https://github.com/iamngoni/kanso/pull/513)) ([a133114](https://github.com/iamngoni/kanso/commit/a13311456425fc0cb19c8649937c78b23b2cb4ca))
+- **notebooks:** Skip a Templates notebook known by its role field ([#513](https://github.com/iamngoni/kanso/pull/513)) ([b85d01a](https://github.com/iamngoni/kanso/commit/b85d01afc8edf774837897a4893d501b54806ed6))
+- **notebooks:** Up and Down choose a starter from the name; a click keeps the keyboard there ([#514](https://github.com/iamngoni/kanso/pull/514)) ([bc92fcf](https://github.com/iamngoni/kanso/commit/bc92fcfedaa6450f22f2ffdbb63cb83640ad4ace))
+- **mobile:** Stop the export, text selection and iOS background crashes ([4ada2e9](https://github.com/iamngoni/kanso/commit/4ada2e9487477af8409873824830f858e7769e07))
+
 ## [0.10.13](https://github.com/iamngoni/kanso/compare/v0.10.12...v0.10.13) - 2026-11-26
 
 ### New
