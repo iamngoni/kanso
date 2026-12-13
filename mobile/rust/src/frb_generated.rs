@@ -43684,6 +43684,7 @@ impl SseDecode for crate::api::types::NewNotebookKind {
             5 => crate::api::types::NewNotebookKind::Reading,
             6 => crate::api::types::NewNotebookKind::Publishing,
             7 => crate::api::types::NewNotebookKind::VideoStudio,
+            8 => crate::api::types::NewNotebookKind::Projects,
             _ => unreachable!("Invalid variant for NewNotebookKind: {}", inner),
         };
     }
@@ -58205,6 +58206,7 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::types::NewNotebook
             crate::api::types::NewNotebookKind::Reading => 5.into_dart(),
             crate::api::types::NewNotebookKind::Publishing => 6.into_dart(),
             crate::api::types::NewNotebookKind::VideoStudio => 7.into_dart(),
+            crate::api::types::NewNotebookKind::Projects => 8.into_dart(),
             _ => unreachable!(),
         }
     }
@@ -70620,6 +70622,7 @@ impl SseEncode for crate::api::types::NewNotebookKind {
                 crate::api::types::NewNotebookKind::Reading => 5,
                 crate::api::types::NewNotebookKind::Publishing => 6,
                 crate::api::types::NewNotebookKind::VideoStudio => 7,
+                crate::api::types::NewNotebookKind::Projects => 8,
                 _ => {
                     unimplemented!("");
                 }

@@ -42,7 +42,7 @@ pub const SHARE_BATCH: usize = 50;
 /// manifest (as JSON text, one key each). The property list
 /// (`kansoProperties`) is carried one property per key, see
 /// [`crate::book_props`].
-pub const BOOK_FIELDS: [&str; 3] = ["kansoBoard", "kansoSchedule", "kansoTemplates"];
+pub const BOOK_FIELDS: [&str; 4] = ["kansoBoard", "kansoSchedule", "kansoTemplates", "kansoPlan"];
 
 /// A comment is queued in a notebook's outbox under `<note stream>.c`.
 pub const COMMENT_SUFFIX: &str = ".c";

@@ -2164,6 +2164,7 @@ pub enum _NewNotebookKind {
     Reading,
     Publishing,
     VideoStudio,
+    Projects,
 }
 
 #[frb(mirror(StarterInfo))]
