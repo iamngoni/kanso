@@ -34,7 +34,7 @@ class BoardCardBlockedLine extends StatelessWidget {
         child: Row(
           children: <Widget>[
             KansoIcon(
-              KansoIcons.lock,
+              KansoIcons.hourglass,
               size: KansoSizes.glyph,
               color: colors.textMuted,
             ),
