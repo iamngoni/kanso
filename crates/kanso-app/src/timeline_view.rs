@@ -1511,7 +1511,7 @@ impl TimelineView {
             item.title.clone()
         };
         let blocked = item.blocked.then(|| {
-            Icon::new(Lucide::Lock)
+            Icon::new(Lucide::Hourglass)
                 .size(px(11.))
                 .text_color(colors.text_muted)
         });
