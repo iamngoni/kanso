@@ -302,6 +302,10 @@ mod theme;
 mod theme_file;
 mod theme_import;
 mod themes;
+mod timeline_model;
+#[cfg(test)]
+mod timeline_tests;
+mod timeline_view;
 mod title_bar;
 mod touch_id;
 mod transcribe;
@@ -880,6 +884,7 @@ fn run_app(
         canvas_view::bind_keys(cx);
         pen_input::install();
         board_view::bind_keys(cx);
+        timeline_view::bind_keys(cx);
         workspace::set_menus(cx);
         cx.on_action(|_: &Quit, cx| quit(cx));
         cx.on_action(|_: &workspace::UndoAgentTask, cx| agent_task_panel::undo_latest(cx));

@@ -995,6 +995,24 @@ impl NoteList {
                         }),
                 )
             })
+            // Beside it, the notebook's notes as bars over days.
+            .when(library.filter != Filter::Trash, |el| {
+                el.child(
+                    Button::new("list-timeline")
+                        .ghost()
+                        .small()
+                        .icon(
+                            Icon::new(Lucide::CalendarClock)
+                                .size(px(15.))
+                                .text_color(colors.text_secondary),
+                        )
+                        .tooltip("Timeline")
+                        .debug_selector(|| "list-timeline".into())
+                        .on_click(|_, window, cx| {
+                            window.dispatch_action(Box::new(crate::timeline_view::ShowTimeline), cx)
+                        }),
+                )
+            })
             .child(filter_menu)
     }
 

@@ -35,7 +35,11 @@ fn quit_stickies_and_the_capture_window_stay_behind() {
     let held_back = SHORTCUTS
         .iter()
         .filter(|s| {
-            matches!(s.id, "quit" | "open_as_sticky") || s.context == ShortcutContext::Capture
+            matches!(s.id, "quit" | "open_as_sticky" | "show_timeline")
+                || matches!(
+                    s.context,
+                    ShortcutContext::Capture | ShortcutContext::TimelineView
+                )
         })
         .count();
     assert_eq!(crossed.len() + held_back, SHORTCUTS.len());

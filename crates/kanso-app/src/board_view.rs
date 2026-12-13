@@ -1102,6 +1102,7 @@ impl Workspace {
     ) {
         self.close_settings(window, cx);
         self.close_graph(window, cx);
+        self.close_timeline(window, cx);
         self.set_focus_mode(false, window, cx);
         self.flush(cx);
         let scope = self.board_scope(cx);
@@ -1152,6 +1153,9 @@ impl Workspace {
     }
 
     pub(crate) fn close_board(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        // Every page that opens over the window closes this first, so the
+        // Timeline, a page of the same kind, goes with it.
+        self.close_timeline(window, cx);
         if !self.board_open {
             return;
         }
@@ -1339,7 +1343,7 @@ impl Workspace {
 
     /// The notebook Plan settings is for from the palette or the menu: the
     /// one the list shows, else the open note's.
-    fn plan_settings_book(&self, cx: &App) -> Option<String> {
+    pub(crate) fn plan_settings_book(&self, cx: &App) -> Option<String> {
         if let Filter::Book(id) = &self.library.read(cx).filter {
             return Some(id.clone());
         }
@@ -1364,7 +1368,10 @@ impl Workspace {
             window,
             cx,
             move |_, cx| {
-                workspace.update(cx, |this, cx| this.reload_board(cx));
+                workspace.update(cx, |this, cx| {
+                    this.reload_board(cx);
+                    this.reload_timeline(cx);
+                });
             },
         ));
     }
