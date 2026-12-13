@@ -1137,6 +1137,8 @@ pub enum NewNotebookKind {
     Publishing,
     /// A stage board, dates and two templates.
     VideoStudio,
+    /// A board and a timeline, with priorities, dates and dependencies.
+    Projects,
 }
 
 /// A starter as its card shows it: the words and the layout it makes, from

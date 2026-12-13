@@ -7,19 +7,26 @@
 //! [`NotebookKind::starter`]. Video studio is a notebook with the properties a
 //! video pipeline uses (`stage`, `embargo`, `publish`, `sponsor`, `owner`), a
 //! board grouped by `stage` with its five lanes, and two templates (Video
-//! brief and Shot list). The store makes all of it in one transaction.
+//! brief and Shot list). Projects is a notebook with stage, priority, dates,
+//! links and an owner, a board grouped by stage, plan fields, five templates
+//! and five dated sample notes. The store makes all of it in one
+//! transaction.
 
+use crate::starters_text as t;
 use crate::{NotebookPreset, Origin, PresetNote, PresetTag, PresetTemplate, Put, Store};
-use chrono::{Datelike as _, NaiveDateTime, Timelike as _};
+use chrono::{Datelike as _, NaiveDate, NaiveDateTime, Timelike as _};
 use kanso_core::dates::{Date, DateTime};
+use kanso_core::plan::{DoneRule, PlanSpec};
+use kanso_core::properties::{self, Value};
 use kanso_core::schema::{BoardSpec, PropertyDef, PropertyType};
 use kanso_core::template::{self, Vars};
 use kanso_core::{DocType, NoteStatus};
 use serde_json::json;
 
 pub use crate::starters_model::{
-    NotebookKind, SHOT_LIST, SHOT_LIST_BODY, STUDIO_STAGES, Starter, StarterBook, StarterTag,
-    StarterTemplate, VIDEO_BRIEF, VIDEO_BRIEF_BODY,
+    MILESTONE, NotebookKind, PROJECT_BRIEF, PROJECT_PRIORITIES, PROJECT_STAGES, RETRO, SHOT_LIST,
+    SHOT_LIST_BODY, STUDIO_STAGES, Starter, StarterBook, StarterTag, StarterTemplate, VIDEO_BRIEF,
+    VIDEO_BRIEF_BODY, WEEKLY_REVIEW, WORK_ITEM,
 };
 
 /// A notebook made, with what a preset put in and beside it (nothing for
@@ -75,6 +82,126 @@ pub fn video_studio(name: &str, parent: Option<String>) -> NotebookPreset {
         },
     ];
     preset
+}
+
+/// The Projects preset for a notebook called `name` inside `parent`, with
+/// its sample notes dated from `today`.
+pub fn projects(name: &str, parent: Option<String>, today: NaiveDate) -> NotebookPreset {
+    let mut preset = NotebookPreset::named(name, parent);
+    preset.icon = Some(NotebookKind::Projects.icon().to_owned());
+    preset.properties = vec![
+        def("stage", PropertyType::Select, &PROJECT_STAGES),
+        def("priority", PropertyType::Select, &PROJECT_PRIORITIES),
+        def("start", PropertyType::Date, &[]),
+        def("due", PropertyType::Date, &[]),
+        def("blocked-by", PropertyType::List, &[]),
+        def("parent", PropertyType::Text, &[]),
+        def("milestone", PropertyType::Bool, &[]),
+        def("owner", PropertyType::Person, &[]),
+    ];
+    preset.board = Some(BoardSpec {
+        by: "stage".into(),
+        lanes: PROJECT_STAGES.iter().map(|s| (*s).to_owned()).collect(),
+        show_unset: true,
+        order: Default::default(),
+    });
+    preset.plan = Some(PlanSpec {
+        start: Some("start".into()),
+        end: Some("due".into()),
+        priority: Some("priority".into()),
+        blocked_by: Some("blocked-by".into()),
+        parent: Some("parent".into()),
+        milestone: Some("milestone".into()),
+        done: Some(DoneRule {
+            key: "stage".into(),
+            values: vec![PROJECT_STAGES[PROJECT_STAGES.len() - 1].to_owned()],
+        }),
+    });
+    let template = |title: &str, body: &str, key: &str| PresetTemplate {
+        title: title.to_owned(),
+        body: body.to_owned(),
+        key: Some(key.to_owned()),
+    };
+    preset.templates = vec![
+        template(PROJECT_BRIEF, t::PLAN_BRIEF, "projects/project-brief"),
+        template(WORK_ITEM, t::PLAN_WORK_ITEM, "projects/work-item"),
+        template(MILESTONE, t::PLAN_MILESTONE, "projects/milestone"),
+        template(WEEKLY_REVIEW, t::PLAN_WEEKLY_REVIEW, "projects/weekly-review"),
+        template(RETRO, t::PLAN_RETRO, "projects/retro"),
+    ];
+    let launch = Date::new(today.year(), today.month(), today.day()).unwrap_or(Date::from_days(0));
+    preset.notes = sample_notes(launch);
+    preset
+}
+
+/// The five notes a new Projects notebook starts with, dated from `today`.
+fn sample_notes(today: Date) -> Vec<PresetNote> {
+    let day = |n: i64| Value::Date(today.add_days(n).iso());
+    let text = |s: &str| Value::Text(s.to_owned());
+    let link = |title: &str| Value::Text(format!("[[{title}]]"));
+    let vars = |title: &str| Vars {
+        now: DateTime::at_midnight(today),
+        title: title.to_owned(),
+    };
+    let made = |title: &str, template: &str, props: Vec<(&str, Value)>| {
+        let mut body = template::expand(template, &vars(title)).text;
+        for (key, value) in props {
+            body = properties::set_property(&body, key, &value);
+        }
+        PresetNote {
+            title: title.to_owned(),
+            body,
+            status: NoteStatus::Active,
+        }
+    };
+    vec![
+        made(
+            "Launch plan",
+            t::PLAN_BRIEF,
+            vec![
+                ("stage", text("Planned")),
+                ("start", day(0)),
+                ("due", day(28)),
+            ],
+        ),
+        made(
+            "Design review",
+            t::PLAN_WORK_ITEM,
+            vec![
+                ("stage", text("In progress")),
+                ("priority", text("High")),
+                ("start", day(0)),
+                ("due", day(5)),
+                ("parent", link("Launch plan")),
+            ],
+        ),
+        made(
+            "Build the beta",
+            t::PLAN_WORK_ITEM,
+            vec![
+                ("stage", text("Planned")),
+                ("priority", text("High")),
+                ("start", day(6)),
+                ("due", day(20)),
+                ("blocked-by", Value::List(vec![link("Design review")])),
+                ("parent", link("Launch plan")),
+            ],
+        ),
+        made(
+            "Write release notes",
+            t::PLAN_WORK_ITEM,
+            vec![
+                ("stage", text("Backlog")),
+                ("priority", text("Low")),
+                ("parent", link("Launch plan")),
+            ],
+        ),
+        made(
+            "Beta",
+            t::PLAN_MILESTONE,
+            vec![("due", day(21)), ("parent", link("Launch plan"))],
+        ),
+    ]
 }
 
 /// The starter `kind` makes for a notebook called `name` inside `parent`, as
@@ -182,6 +309,7 @@ pub fn create_notebook_at(
             });
         }
         NotebookKind::VideoStudio => video_studio(name, parent),
+        NotebookKind::Projects => projects(name, parent, now.date()),
         starter => starter_preset(starter, name, parent, now)
             .ok_or_else(|| crate::StoreError::Invalid("The starter has no layout.".into()))?,
     };

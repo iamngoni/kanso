@@ -446,3 +446,105 @@ pub const RESOURCE: &str = "Link:
 ## Notes
 -
 ";
+
+// MARK: Projects
+
+pub const PLAN_BRIEF: &str = "---
+stage: Backlog
+priority:
+start:
+due:
+blocked-by:
+parent:
+milestone:
+owner:
+---
+# {{title}}
+
+## Goal
+- What are we trying to achieve, and why now?
+
+## Scope
+- What is in.
+
+## Out of scope
+- What this deliberately leaves out.
+
+## Risks
+- What could go wrong, and what would we do?
+
+## Milestones
+- [ ] First milestone
+";
+
+pub const PLAN_WORK_ITEM: &str = "---
+stage: Backlog
+priority:
+start:
+due:
+blocked-by:
+parent:
+milestone:
+owner:
+---
+# {{title}}
+
+## Context
+- Why this exists, and what it is part of.
+
+## Acceptance criteria
+- How we will know it is done.
+
+## Tasks
+- [ ] First step
+";
+
+pub const PLAN_MILESTONE: &str = "---
+stage: Backlog
+priority:
+start:
+due:
+blocked-by:
+parent:
+milestone: true
+owner:
+---
+# {{title}}
+
+## What \"done\" means
+- The checks that tell us this milestone is reached.
+
+## Linked work
+- [[A work item]]
+";
+
+pub const PLAN_WEEKLY_REVIEW: &str = "# Weekly review {{date}}
+
+## Done this week
+-
+
+## Blocked
+-
+
+## Next week
+- [ ] One thing to move first
+
+## Everything with a date
+```query
+from: has:due
+columns: stage, priority, due, progress, blocked
+sort: due
+```
+";
+
+pub const PLAN_RETRO: &str = "# {{title}}
+
+## Went well
+-
+
+## Didn't
+-
+
+## Change next time
+- [ ] One change to try
+";

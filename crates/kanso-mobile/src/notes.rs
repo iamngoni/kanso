@@ -46,6 +46,7 @@ impl From<NewNotebookKind> for NotebookKind {
             NewNotebookKind::Reading => NotebookKind::Reading,
             NewNotebookKind::Publishing => NotebookKind::Publishing,
             NewNotebookKind::VideoStudio => NotebookKind::VideoStudio,
+            NewNotebookKind::Projects => NotebookKind::Projects,
         }
     }
 }
@@ -61,6 +62,7 @@ impl From<NotebookKind> for NewNotebookKind {
             NotebookKind::Reading => NewNotebookKind::Reading,
             NotebookKind::Publishing => NewNotebookKind::Publishing,
             NotebookKind::VideoStudio => NewNotebookKind::VideoStudio,
+            NotebookKind::Projects => NewNotebookKind::Projects,
         }
     }
 }

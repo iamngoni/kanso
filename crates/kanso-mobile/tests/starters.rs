@@ -18,7 +18,7 @@ use serde_json::json;
 const LOCKED_HINT: &str =
     "Starters can't be made inside a locked notebook. Make it at the top level, then move it in.";
 
-const KINDS: [NewNotebookKind; 8] = [
+const KINDS: [NewNotebookKind; 9] = [
     NewNotebookKind::Blank,
     NewNotebookKind::Product,
     NewNotebookKind::Knowledge,
@@ -27,6 +27,7 @@ const KINDS: [NewNotebookKind; 8] = [
     NewNotebookKind::Reading,
     NewNotebookKind::Publishing,
     NewNotebookKind::VideoStudio,
+    NewNotebookKind::Projects,
 ];
 
 fn config() -> ProptestConfig {

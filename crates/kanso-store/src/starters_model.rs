@@ -26,11 +26,14 @@ pub enum NotebookKind {
     Publishing,
     /// A board of video stages, dates and two templates.
     VideoStudio,
+    /// A board and a timeline with priorities, dates, owners and what blocks
+    /// what, five templates and a few sample notes.
+    Projects,
 }
 
 impl NotebookKind {
     /// The choices New Notebook offers, in order.
-    pub const ALL: [NotebookKind; 8] = [
+    pub const ALL: [NotebookKind; 9] = [
         NotebookKind::Blank,
         NotebookKind::Product,
         NotebookKind::Knowledge,
@@ -39,6 +42,7 @@ impl NotebookKind {
         NotebookKind::Reading,
         NotebookKind::Publishing,
         NotebookKind::VideoStudio,
+        NotebookKind::Projects,
     ];
 
     /// What the API and MCP call it.
@@ -52,6 +56,7 @@ impl NotebookKind {
             NotebookKind::Reading => "reading",
             NotebookKind::Publishing => "publishing",
             NotebookKind::VideoStudio => "video-studio",
+            NotebookKind::Projects => "projects",
         }
     }
 
@@ -70,6 +75,7 @@ impl NotebookKind {
             NotebookKind::Reading => "Reading",
             NotebookKind::Publishing => "Writing & publishing",
             NotebookKind::VideoStudio => "Video studio",
+            NotebookKind::Projects => "Projects",
         }
     }
 
@@ -92,6 +98,9 @@ impl NotebookKind {
             NotebookKind::VideoStudio => {
                 "Video studio sets up a board (Idea \u{2192} Scripting \u{2192} Shooting \u{2192} Editing \u{2192} Published), a Schedule, and two templates: Video brief and Shot list. You can rename or change any of it later."
             }
+            NotebookKind::Projects => {
+                "Work on a board and a timeline, with priorities, dates, owners and what blocks what."
+            }
         }
     }
 
@@ -107,6 +116,7 @@ impl NotebookKind {
             NotebookKind::Reading => "library",
             NotebookKind::Publishing => "feather",
             NotebookKind::VideoStudio => "clapperboard",
+            NotebookKind::Projects => "folder-kanban",
         }
     }
 
@@ -119,7 +129,9 @@ impl NotebookKind {
     /// Video studio. `today` names the Daily journal's year and first note.
     pub fn starter(self, today: NaiveDate) -> Option<Starter> {
         let (children, tags) = match self {
-            NotebookKind::Blank | NotebookKind::VideoStudio => return None,
+            NotebookKind::Blank | NotebookKind::VideoStudio | NotebookKind::Projects => {
+                return None;
+            }
             NotebookKind::Product => (
                 vec![
                     book(
@@ -375,6 +387,20 @@ pub struct StarterTag {
 
 /// The stages of a studio's board, left to right.
 pub const STUDIO_STAGES: [&str; 5] = ["Idea", "Scripting", "Shooting", "Editing", "Published"];
+
+/// The stages of a Projects notebook's board, left to right; the last is
+/// done.
+pub const PROJECT_STAGES: [&str; 5] = ["Backlog", "Planned", "In progress", "Review", "Done"];
+
+/// The priorities of a Projects notebook, highest first.
+pub const PROJECT_PRIORITIES: [&str; 3] = ["High", "Medium", "Low"];
+
+/// The titles of a Projects notebook's templates.
+pub const PROJECT_BRIEF: &str = "Project brief";
+pub const WORK_ITEM: &str = "Work item";
+pub const MILESTONE: &str = "Milestone";
+pub const WEEKLY_REVIEW: &str = "Weekly review";
+pub const RETRO: &str = "Retro";
 
 /// The title of the first studio template.
 pub const VIDEO_BRIEF: &str = "Video brief";
