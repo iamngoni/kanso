@@ -50,6 +50,8 @@ pub enum SidebarEvent {
     ChangeBookIcon(String),
     /// "Change Color…" in a notebook's menu: the workspace opens the dialog.
     ChangeBookColor(String),
+    /// "Plan settings…" in a notebook's menu: the workspace opens the sheet.
+    PlanSettings(String),
     DeleteBook(String),
     LockBook(String),
     RemoveBookLock(String),
@@ -2065,6 +2067,7 @@ impl Render for Sidebar {
                     };
                     let (publish, e) = (view.clone(), book_id.clone());
                     let (share, k) = (view.clone(), book_id.clone());
+                    let (plan, p) = (view.clone(), book_id.clone());
                     // A locked notebook is never read by Ask, so it isn't offered.
                     let menu = if ai_on && !locked {
                         menu.item(PopupMenuItem::new("Ask About This Notebook…").on_click(
@@ -2100,6 +2103,11 @@ impl Render for Sidebar {
                             recolor.update(cx, |_, cx| {
                                 cx.emit(SidebarEvent::ChangeBookColor(g.clone()))
                             });
+                        }),
+                    )
+                    .item(
+                        PopupMenuItem::new("Plan settings…").on_click(move |_, _, cx| {
+                            plan.update(cx, |_, cx| cx.emit(SidebarEvent::PlanSettings(p.clone())));
                         }),
                     )
                     .item(

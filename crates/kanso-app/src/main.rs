@@ -113,6 +113,7 @@ mod icon_themes;
 mod image_size;
 mod ink_ocr;
 mod inspector;
+mod inspector_plan_model;
 mod journal;
 mod keys;
 #[cfg(test)]
@@ -174,6 +175,10 @@ mod pdf;
 mod pen_input;
 mod people_data;
 mod people_view;
+mod plan_chips;
+mod plan_chips_model;
+mod plan_settings_dialog;
+mod plan_settings_model;
 mod player;
 mod player_model;
 #[cfg(test)]
@@ -197,6 +202,7 @@ mod property_pick;
 mod provider_browser;
 mod publish;
 mod publish_site;
+mod query_view_plan;
 mod query_view_ui;
 mod record_sheet;
 mod recording;

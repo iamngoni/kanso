@@ -267,7 +267,14 @@ fn start(
         .spawn(async move {
             let evaluated = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
                 let notes = notes(epoch, &store, need_body);
-                Arc::new(query_view::evaluate(&spec, &notes, self_id.as_deref()))
+                let supplied =
+                    crate::query_view_plan::supplied_for(&store, &spec, &notes, self_id.as_deref());
+                Arc::new(query_view::evaluate_with(
+                    &spec,
+                    &notes,
+                    self_id.as_deref(),
+                    &supplied,
+                ))
             }));
             if let Ok(rows) = evaluated {
                 let mut results = lock(&RESULTS);

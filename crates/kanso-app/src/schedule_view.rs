@@ -54,6 +54,9 @@ use crate::zoom::px;
 actions!(kanso, [ShowSchedule]);
 
 /// How long changes to notes settle before the Schedule is read again.
+/// The mark of a milestone: a solid diamond, larger than the note marks.
+const MILESTONE_MARK: &str = "\u{25c6}";
+
 const RELOAD_DELAY: Duration = Duration::from_millis(120);
 /// The items a month's day shows before "+n more".
 const MONTH_CHIPS: usize = 3;
@@ -605,6 +608,9 @@ impl ScheduleView {
         } else if let Some(key) = &item.property {
             tip.push_str(&format!(" · {key}"));
         }
+        if item.milestone {
+            tip.push_str(" · Milestone");
+        }
         if let Some(time) = time_label(item) {
             tip.push_str(&format!(" · {time}"));
             if let Some(zone) = &item.zone {
@@ -639,6 +645,16 @@ impl ScheduleView {
                 colors.text_muted
             })
             .into_any_element()
+        } else if item.milestone {
+            // A milestone is a diamond on its day, not the note's mark.
+            div()
+                .flex_none()
+                .debug_selector(move || format!("schedule-milestone-{ix}"))
+                .text_size(px(size + 1.))
+                .font_semibold()
+                .text_color(colors.accent)
+                .child(MILESTONE_MARK)
+                .into_any_element()
         } else {
             div()
                 .flex_none()
@@ -647,6 +663,16 @@ impl ScheduleView {
                 .child(note_mark(item.property.as_deref()))
                 .into_any_element()
         };
+        let priority = (is_task && !compact)
+            .then(|| kanso_core::plan::priority_token(&item.text))
+            .flatten()
+            .map(|(_, p)| {
+                crate::plan_chips::priority_chip(
+                    p.label(),
+                    crate::plan_chips_model::task_priority_tone(p),
+                    colors,
+                )
+            });
         let time = time_label(item);
         let repeating = item.repeat.is_some();
         h_flex()
@@ -687,6 +713,7 @@ impl ScheduleView {
                     .when(done, |el| el.line_through())
                     .child(title),
             )
+            .children(priority)
             .when(repeating, |el| {
                 el.child(div().flex_none().text_color(colors.text_muted).child("↻"))
             })

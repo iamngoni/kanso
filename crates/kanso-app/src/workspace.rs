@@ -288,6 +288,7 @@ fn view_menu(cx: &App) -> Vec<MenuItem> {
         MenuItem::action("People & Projects", crate::people_view::ShowPeople),
         MenuItem::action("Review Flashcards", crate::flashcards_view::ShowFlashcards),
         MenuItem::action("Schedule", crate::schedule_view::ShowSchedule),
+        MenuItem::action("Plan Settings…", crate::board_view::OpenPlanSettings),
         MenuItem::action("Focus Mode", ToggleFocusMode),
         MenuItem::action("Search All Notes", SearchAllNotes),
         MenuItem::action("Replace in All Notes…", crate::replace::ReplaceInNotes),
@@ -498,6 +499,8 @@ pub struct Workspace {
     pub(crate) board_undo: Option<crate::board_view::BoardUndo>,
     /// Board settings, once opened.
     pub(crate) board_settings: Option<Entity<crate::board_settings_dialog::BoardSettings>>,
+    /// Plan settings, while its sheet is open.
+    pub(crate) plan_settings: Option<Entity<crate::plan_settings_dialog::PlanSettings>>,
     pub(crate) _board_events: Option<Subscription>,
     /// Inbox triage over the window while open (`triage_view.rs`); made the
     /// first time it opens.
@@ -934,6 +937,7 @@ impl Workspace {
             board_open: false,
             board_undo: None,
             board_settings: None,
+            plan_settings: None,
             _board_events: None,
             triage: None,
             flashcards: None,
@@ -2151,6 +2155,9 @@ impl Workspace {
                         }
                     },
                 );
+            }
+            SidebarEvent::PlanSettings(id) => {
+                self.open_plan_settings(id, window, cx);
             }
             SidebarEvent::ChangeBookColor(id) => {
                 let Some(book) = stored_book(&self.store, id) else {

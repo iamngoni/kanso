@@ -28,8 +28,8 @@ use kanso_core::schema::{BoardSpec, Mismatch, PropertyType};
 use kanso_core::tasks::Due;
 use kanso_engine::board::MoveUndo;
 use kanso_engine::board::{
-    Board, BoardKind, Card, CardId, Lane, Move, PropertyBoard, Written, cards, placements,
-    property_board, undo_move, write_move_undoable_linked,
+    Board, BoardKind, Card, CardId, CardPlan, Lane, Move, PropertyBoard, Written, card_plans,
+    cards, placements, property_board, undo_move, write_move_undoable_linked,
 };
 use kanso_engine::board_settings::{SettingsUndo, grouped_spec, undo_lane_edit};
 use kanso_store::{NoteSummary, Origin, Sort, Store, TaskQuery};
@@ -40,6 +40,10 @@ use crate::icon_themes::{Slot, library_icon};
 use crate::layout::{BOTTOM_BAND_HEIGHT, TOP_BAND_HEIGHT, inset_after};
 use crate::library::{Filter, Library, LibraryEvent, list_notes, search_params};
 use crate::note_list::quiet_empty;
+use crate::plan_chips::{priority_chip, progress_row};
+use crate::plan_chips_model::{
+    blocked_tooltip, card_progress, not_done_yet, priority_tone, task_priority_tone,
+};
 use crate::tasks_view::display_text;
 use crate::theme::{Colors, section_label, status_glyph};
 use crate::workspace::Workspace;
@@ -52,7 +56,13 @@ const DAY_MS: i64 = 86_400_000;
 
 actions!(
     kanso,
-    [ShowBoard, ShowTaskBoard, CloseBoardView, UndoBoardMove]
+    [
+        ShowBoard,
+        ShowTaskBoard,
+        CloseBoardView,
+        UndoBoardMove,
+        OpenPlanSettings
+    ]
 );
 actions!(
     board_view,
@@ -100,6 +110,8 @@ pub(crate) enum BoardUndo {
 pub enum BoardEvent {
     /// Open Board settings for the notebook the board is of.
     Settings(String),
+    /// Open Plan settings for the notebook the board is of.
+    PlanSettings(String),
     /// Write a move to its note.
     Move(Move),
     /// Open a card's note (at a task's line).
@@ -150,6 +162,9 @@ pub struct BoardView {
     /// The select properties of the board's notebook it can be grouped by.
     /// Empty on a board of anything but one notebook.
     pub(crate) groupable: Vec<String>,
+    /// The board's notebook has a parent role: its cards show the rolled-up
+    /// progress of their child notes.
+    pub(crate) rolled_up: bool,
     /// Drawn on screen: only then is it read again on changes.
     pub visible: bool,
     stale: bool,
@@ -192,6 +207,7 @@ impl BoardView {
             board: Board::new(kind),
             scope,
             groupable: Vec::new(),
+            rolled_up: false,
             visible: false,
             stale: true,
             focus: cx.focus_handle(),
@@ -270,6 +286,8 @@ impl BoardView {
     /// the cards.
     fn apply(&mut self, read: Read) {
         self.groupable = read.groupable;
+        self.rolled_up = read.rolled_up;
+        self.board.set_plans(read.plans);
         match read.group {
             Some((group, placed)) => {
                 self.board.group = Some(group);
@@ -370,6 +388,19 @@ impl BoardView {
         cx.notify();
     }
 
+    /// What a note moved into `lane` still waits for, when `lane` is one of
+    /// the board's done lanes and the note is blocked: the move is allowed,
+    /// and the notice says so.
+    pub(crate) fn unmet_in_done_lane(&self, id: &CardId, lane: &Lane) -> Option<Vec<String>> {
+        self.board
+            .group
+            .as_ref()
+            .filter(|group| group.is_done_lane(lane))?;
+        let card = self.board.cards.iter().find(|card| card.id() == *id)?;
+        let plan = self.board.plan_of(card).filter(|plan| plan.blocked)?;
+        Some(plan.blocked_by_titles.clone())
+    }
+
     fn open(&mut self, id: &CardId, cx: &mut Context<Self>) {
         self.board.selected = Some(id.clone());
         let Some(card) = self.board.selected_card() else {
@@ -464,20 +495,39 @@ impl BoardView {
             )
     }
 
-    /// The "…" that opens Board settings, on a board grouped by a property.
+    /// The "…" menu of a board of one notebook: Board settings, on a board
+    /// grouped by a property, and Plan settings.
     fn render_settings_button(&self, cx: &mut Context<Self>) -> Option<impl IntoElement> {
-        self.board.group.as_ref()?;
         let book = self.book()?.to_owned();
+        let grouped = self.board.group.is_some();
+        let view = cx.entity();
         Some(
             Button::new("board-settings")
                 .ghost()
                 .small()
                 .icon(Lucide::Ellipsis)
-                .tooltip("Board settings")
+                .tooltip("Board and plan settings")
                 .debug_selector(|| "board-settings".into())
-                .on_click(
-                    cx.listener(move |_, _, _, cx| cx.emit(BoardEvent::Settings(book.clone()))),
-                ),
+                .dropdown_menu_with_anchor(Anchor::TopRight, move |menu, _, _| {
+                    let menu = if grouped {
+                        let (view, book) = (view.clone(), book.clone());
+                        menu.item(PopupMenuItem::new("Board settings…").on_click(
+                            move |_, _, cx| {
+                                let book = book.clone();
+                                view.update(cx, |_, cx| cx.emit(BoardEvent::Settings(book)))
+                            },
+                        ))
+                    } else {
+                        menu
+                    };
+                    let (view, book) = (view.clone(), book.clone());
+                    menu.item(
+                        PopupMenuItem::new("Plan settings…").on_click(move |_, _, cx| {
+                            let book = book.clone();
+                            view.update(cx, |_, cx| cx.emit(BoardEvent::PlanSettings(book)))
+                        }),
+                    )
+                }),
         )
     }
 
@@ -651,9 +701,19 @@ impl BoardView {
                     .book(&note.book_id)
                     .map(|b| b.name.clone())
                     .filter(|_| !matches!(self.scope.filter, Filter::Book(_)));
-                let tasks = (note.tasks_total > 0)
+                let plan = self.board.plan_of(card);
+                let rolled = plan.and_then(|plan| card_progress(plan, self.rolled_up));
+                // The rolled-up count has its own bar; the plain task count
+                // stays where no notebook rolls anything up.
+                let tasks = (note.tasks_total > 0 && rolled.is_none())
                     .then(|| format!("{}/{} tasks", note.tasks_done, note.tasks_total));
                 let footer: Vec<String> = book.into_iter().chain(tasks).collect();
+                let chip = plan.and_then(|plan| {
+                    plan.priority.as_ref().map(|(rank, label)| {
+                        priority_chip(label.clone(), priority_tone(*rank), colors)
+                    })
+                });
+                let blocked = plan.is_some_and(|plan| plan.blocked);
                 let title = untitled(&note.title);
                 let (mark, word) = crate::locked::note_mark(cx);
                 let snippet = if note.locked {
@@ -678,7 +738,20 @@ impl BoardView {
                                     .font_medium()
                                     .text_color(colors.text)
                                     .child(title.clone()),
-                            ),
+                            )
+                            .when(blocked, |el| {
+                                el.child(
+                                    div()
+                                        .flex_none()
+                                        .debug_selector(|| "card-blocked".into())
+                                        .child(
+                                            Icon::new(Lucide::Hourglass)
+                                                .size(px(13.))
+                                                .text_color(colors.text_muted),
+                                        ),
+                                )
+                            })
+                            .children(chip),
                     )
                     .when(!snippet.is_empty() && !note.locked, |el| {
                         el.child(
@@ -697,6 +770,13 @@ impl BoardView {
                                 .text_size(px(11.5))
                                 .text_color(colors.text_muted)
                                 .child(footer.join(" · ")),
+                        )
+                    })
+                    .when_some(rolled, |el, progress| {
+                        el.child(
+                            div()
+                                .debug_selector(|| "card-progress".into())
+                                .child(progress_row(progress, colors)),
                         )
                     })
                     // The value is none of the board's lanes: say so, as the
@@ -748,6 +828,9 @@ impl BoardView {
                         .when(tone == Tone::Done, |el| el.line_through())
                         .child(chip_label(due, row.checked, now))
                 });
+                let priority = row
+                    .priority
+                    .map(|p| priority_chip(p.label(), task_priority_tone(p), colors));
                 let body = v_flex()
                     .gap(px(4.))
                     .child(
@@ -779,6 +862,7 @@ impl BoardView {
                                         format!("{note_title} · {book}")
                                     }),
                             )
+                            .children(priority)
                             .children(chip),
                     )
                     .into_any_element();
@@ -790,8 +874,18 @@ impl BoardView {
             title: title.into(),
         };
         let open_id = id.clone();
+        let blocked_by = self
+            .board
+            .plan_of(card)
+            .filter(|plan| plan.blocked)
+            .map(|plan| blocked_tooltip(&plan.blocked_by_titles));
         div()
             .id(SharedString::from(format!("board-card-{ix}")))
+            .when_some(blocked_by, |el, words| {
+                el.opacity(0.6).tooltip(move |window, cx| {
+                    gpui_kit::component::tooltip::Tooltip::new(words.clone()).build(window, cx)
+                })
+            })
             .flex_none()
             .w_full()
             .px(px(12.))
@@ -847,6 +941,11 @@ struct Read {
     cards: Vec<Card>,
     groupable: Vec<String>,
     group: Option<(PropertyBoard, HashMap<String, Lane>)>,
+    /// What each note's plan adds to its card, by note id: empty when the
+    /// board's notebook has no plan fields.
+    plans: HashMap<String, CardPlan>,
+    /// The notebook has a parent role.
+    rolled_up: bool,
 }
 
 /// [`read_cards`] with the notebook's grouping.
@@ -861,23 +960,28 @@ fn read_board(
         cards,
         groupable: Vec::new(),
         group: None,
+        plans: HashMap::new(),
+        rolled_up: false,
     };
     if let (BoardKind::Notes, Filter::Book(book)) = (kind, &scope.filter) {
-        read.groupable = store
-            .notebook_properties(book)?
+        let defs = store.notebook_properties(book)?;
+        let roles = kanso_core::plan::resolve(store.notebook_plan(book)?.as_ref(), &defs);
+        read.rolled_up = roles.parent.is_some();
+        let notes: Vec<NoteSummary> = read
+            .cards
+            .iter()
+            .filter_map(|card| match card {
+                Card::Note(note) => Some(note.clone()),
+                Card::Task(_) => None,
+            })
+            .collect();
+        read.plans = card_plans(store, &notes)?;
+        read.groupable = defs
             .into_iter()
             .filter(|def| def.kind == PropertyType::Select)
             .map(|def| def.key)
             .collect();
         if let Some(group) = property_board(store, book)? {
-            let notes: Vec<NoteSummary> = read
-                .cards
-                .iter()
-                .filter_map(|card| match card {
-                    Card::Note(note) => Some(note.clone()),
-                    Card::Task(_) => None,
-                })
-                .collect();
             let placed = placements(store, &group, &notes)?;
             read.group = Some((group, placed));
         }
@@ -1063,6 +1167,7 @@ impl Workspace {
         match event {
             BoardEvent::Move(mv) => self.write_board_move(mv, window, cx),
             BoardEvent::Settings(book) => self.open_board_settings(book, window, cx),
+            BoardEvent::PlanSettings(book) => self.open_plan_settings(book, window, cx),
             BoardEvent::Open { note_id, line } => {
                 self.close_board(window, cx);
                 match line {
@@ -1177,10 +1282,13 @@ impl Workspace {
     }
 
     /// The words for a move written to a property.
-    fn move_words(&self, mv: &Move, cx: &App) -> String {
+    pub(crate) fn move_words(&self, mv: &Move, cx: &App) -> String {
         let Some(board) = self.board.clone() else {
             return String::new();
         };
+        if let Some(titles) = board.read(cx).unmet_in_done_lane(&mv.id, &mv.to) {
+            return not_done_yet(&titles);
+        }
         let lane = board.read(cx).board.label(&mv.to);
         let key = mv.property.clone().unwrap_or_default();
         match mv.to {
@@ -1225,6 +1333,38 @@ impl Workspace {
                     this.say_board_change(words, window, cx);
                     this.reload_board(cx);
                 })
+            },
+        ));
+    }
+
+    /// The notebook Plan settings is for from the palette or the menu: the
+    /// one the list shows, else the open note's.
+    fn plan_settings_book(&self, cx: &App) -> Option<String> {
+        if let Filter::Book(id) = &self.library.read(cx).filter {
+            return Some(id.clone());
+        }
+        let note = self.editor.read(cx).note_id()?.to_owned();
+        self.store.note(&note).ok().flatten().map(|n| n.book_id)
+    }
+
+    /// Opens Plan settings for notebook `book`; the board reads again when
+    /// it is saved.
+    pub(crate) fn open_plan_settings(
+        &mut self,
+        book: &str,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        self.flush(cx);
+        let store = self.store.clone();
+        let workspace = cx.entity();
+        self.plan_settings = Some(crate::plan_settings_dialog::open_dialog(
+            store,
+            book.to_owned(),
+            window,
+            cx,
+            move |_, cx| {
+                workspace.update(cx, |this, cx| this.reload_board(cx));
             },
         ));
     }
@@ -1281,6 +1421,11 @@ pub fn on_actions(el: Div, cx: &mut Context<Workspace>) -> Div {
     }))
     .on_action(cx.listener(|this, _: &CloseBoardView, window, cx| this.close_board(window, cx)))
     .on_action(cx.listener(|this, _: &UndoBoardMove, window, cx| this.undo_board_move(window, cx)))
+    .on_action(cx.listener(|this, _: &OpenPlanSettings, window, cx| {
+        if let Some(book) = this.plan_settings_book(cx) {
+            this.open_plan_settings(&book, window, cx);
+        }
+    }))
 }
 
 /// The board over the window, while open.

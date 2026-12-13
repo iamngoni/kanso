@@ -51,3 +51,25 @@ pub enum Toggled {
     Moved,
     Failed(String),
 }
+
+/// How the tasks in a group are ordered.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum TaskSort {
+    /// As the notes hold them.
+    #[default]
+    Order,
+    /// High first, then by due date; a task with no priority goes last.
+    Priority,
+}
+
+impl TaskSort {
+    pub const ALL: [TaskSort; 2] = [TaskSort::Order, TaskSort::Priority];
+
+    /// The sort menu's label.
+    pub fn label(self) -> &'static str {
+        match self {
+            TaskSort::Order => "Note order",
+            TaskSort::Priority => "Priority",
+        }
+    }
+}
