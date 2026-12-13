@@ -24,6 +24,8 @@ pub fn move_dates(
     now_ms: i64,
     origin: Origin,
 ) -> Result<Option<MoveUndo>, StoreError> {
-    Ok(kanso_store::plan::move_dates(store, note_id, edit, now_ms, origin)?
-        .map(|edit| MoveUndo { edit }))
+    Ok(
+        kanso_store::plan::move_dates(store, note_id, edit, now_ms, origin)?
+            .map(|edit| MoveUndo { edit }),
+    )
 }

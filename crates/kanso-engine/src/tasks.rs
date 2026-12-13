@@ -490,7 +490,10 @@ mod tests {
 
     #[test]
     fn display_text_drops_the_priority_token() {
-        assert_eq!(display_text("Ship the beta !high @2026-12-20"), "Ship the beta");
+        assert_eq!(
+            display_text("Ship the beta !high @2026-12-20"),
+            "Ship the beta"
+        );
         assert_eq!(display_text("!LOW tidy up"), "tidy up");
         assert_eq!(
             display_text("film @2026-11-14 every week !medium now"),

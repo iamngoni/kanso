@@ -99,7 +99,10 @@ async fn the_rest_route_answers_the_plan_of_a_projects_notebook() {
     let (status, plan) = get(&app.router, &format!("/books/{book}/plan")).await;
     assert_eq!(status, StatusCode::OK, "{plan}");
     assert_eq!(plan["roles"]["end"], "due");
-    assert_eq!(plan["roles"]["done"], json!({"key": "stage", "values": ["Done"]}));
+    assert_eq!(
+        plan["roles"]["done"],
+        json!({"key": "stage", "values": ["Done"]})
+    );
     assert_eq!(plan["items"].as_array().unwrap().len(), 5);
     assert_eq!(plan["truncated"], false);
     assert_eq!(plan["cycles"], json!([]));
@@ -160,7 +163,14 @@ async fn the_tool_answers_the_same_plan_and_children_are_asked_for() {
     assert_eq!(without["items"].as_array().unwrap().len(), 5);
     assert_eq!(with["items"].as_array().unwrap().len(), 6);
     assert!(fails(&app.router, "kanso-read-plan", json!({})).await);
-    assert!(fails(&app.router, "kanso-read-plan", json!({ "book": "book:nope" })).await);
+    assert!(
+        fails(
+            &app.router,
+            "kanso-read-plan",
+            json!({ "book": "book:nope" })
+        )
+        .await
+    );
 }
 
 #[tokio::test]
@@ -188,7 +198,13 @@ async fn a_key_sees_only_its_notebooks_and_a_link_out_is_not_shared() {
         "---\nblocked-by: [\"[[Secret plan]]\"]\n---\n",
         "book:mine",
     );
-    put_note(&app, "note:theirs", "Secret plan", "---\n---\n", "book:theirs");
+    put_note(
+        &app,
+        "note:theirs",
+        "Secret plan",
+        "---\n---\n",
+        "book:theirs",
+    );
     let scoped = app
         .keys
         .mint(NewKey {
@@ -256,7 +272,10 @@ async fn a_locked_note_is_not_in_the_plan_or_named() {
     assert!(!plan.to_string().contains("Sealed one"), "{plan}");
     assert!(!plan.to_string().contains("note:sealed"), "{plan}");
     let waiting = item(&plan, "Waiting");
-    assert_eq!(waiting["blockedBy"][0]["target"], json!({"kind": "notShared"}));
+    assert_eq!(
+        waiting["blockedBy"][0]["target"],
+        json!({"kind": "notShared"})
+    );
     assert_eq!(waiting["blocked"], true);
 }
 
@@ -284,12 +303,17 @@ async fn tasks_list_and_filter_by_priority() {
     assert_eq!(by_text("Ship")["priority"], "high");
     assert_eq!(by_text("Tidy")["priority"], "low");
     assert_eq!(by_text("Plain")["priority"], Value::Null);
-    let high = tool_json(
-        &tool(&app.router, "kanso-list-tasks", json!({"priority": "high"})).await,
-    );
+    let high = tool_json(&tool(&app.router, "kanso-list-tasks", json!({"priority": "high"})).await);
     assert_eq!(high.as_array().unwrap().len(), 1);
     assert_eq!(high[0]["text"], "Ship !high @2026-12-20");
-    assert!(fails(&app.router, "kanso-list-tasks", json!({"priority": "urgent"})).await);
+    assert!(
+        fails(
+            &app.router,
+            "kanso-list-tasks",
+            json!({"priority": "urgent"})
+        )
+        .await
+    );
 }
 
 #[tokio::test]
@@ -306,7 +330,10 @@ async fn a_task_is_added_with_its_priority_before_its_date() {
         .await,
     );
     let line = added["task"].as_str().unwrap();
-    assert!(line.starts_with("- [ ] call Sam !high @2026-12-30"), "{line}");
+    assert!(
+        line.starts_with("- [ ] call Sam !high @2026-12-30"),
+        "{line}"
+    );
     let body = app.store.note("note:t").unwrap().unwrap().body;
     assert!(body.contains("- [ ] call Sam !high @2026-12-30"), "{body}");
     // One in the words is replaced, not added twice.

@@ -5,9 +5,7 @@
 use kanso_core::DocType;
 use kanso_core::plan::{DoneRule, PlanSpec, Priority};
 use kanso_core::schema::{PropertyDef, PropertyType};
-use kanso_store::{
-    DERIVED_VERSION_KEY, NotebookPreset, Origin, Put, Store, StoreError, TaskQuery,
-};
+use kanso_store::{DERIVED_VERSION_KEY, NotebookPreset, Origin, Put, Store, StoreError, TaskQuery};
 use serde_json::json;
 
 fn temp_store() -> (tempfile::TempDir, Store) {
@@ -72,7 +70,8 @@ fn props() -> Vec<PropertyDef> {
     ]
 }
 
-const BODY: &str = "- [ ] Ship !high @2026-12-20\n- [ ] Tidy !LOW\n- [ ] Plain\n- [x] Old !medium\n";
+const BODY: &str =
+    "- [ ] Ship !high @2026-12-20\n- [ ] Tidy !LOW\n- [ ] Plain\n- [x] Old !medium\n";
 
 #[test]
 fn tasks_carry_and_filter_by_priority() {
@@ -153,7 +152,11 @@ fn plan_fields_and_their_new_properties_are_saved_in_one_revision() {
     let (_dir, store) = temp_store();
     let b = book(&store);
     store
-        .set_notebook_properties(&b, &[def("stage", PropertyType::Select, &["Todo", "Done"])], Origin::Ui)
+        .set_notebook_properties(
+            &b,
+            &[def("stage", PropertyType::Select, &["Todo", "Done"])],
+            Origin::Ui,
+        )
         .unwrap();
     assert_eq!(store.notebook_plan(&b).unwrap(), None);
     let before = writes(&store, &b);
@@ -192,7 +195,12 @@ fn plan_fields_that_do_not_fit_write_nothing() {
         ..PlanSpec::default()
     };
     let err = store
-        .set_plan(&b, Some(&wrong), vec![def("extra", PropertyType::Text, &[])], Origin::Ui)
+        .set_plan(
+            &b,
+            Some(&wrong),
+            vec![def("extra", PropertyType::Text, &[])],
+            Origin::Ui,
+        )
         .unwrap_err();
     assert!(
         matches!(&err, StoreError::Invalid(m) if m == "The property 'stage' can't be the End: it isn't a date."),
@@ -202,7 +210,11 @@ fn plan_fields_that_do_not_fit_write_nothing() {
         parent: Some("up".into()),
         ..PlanSpec::default()
     };
-    assert!(store.set_plan(&b, Some(&missing), Vec::new(), Origin::Ui).is_err());
+    assert!(
+        store
+            .set_plan(&b, Some(&missing), Vec::new(), Origin::Ui)
+            .is_err()
+    );
     // The new property is not left behind, and nothing was written.
     assert_eq!(store.notebook_properties(&b).unwrap(), props());
     assert_eq!(store.notebook_plan(&b).unwrap(), None);

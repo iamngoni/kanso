@@ -2,8 +2,8 @@
 //! and what writing a move there leaves to undo. The board itself, and how
 //! it lays cards out, is `board.rs`.
 
-use kanso_core::properties::Value;
 use kanso_core::plan::PlanSpec;
+use kanso_core::properties::Value;
 use kanso_core::schema::{BoardOrder, BoardSpec, PropertyDef, PropertyType};
 use kanso_store::PropertyEdit;
 

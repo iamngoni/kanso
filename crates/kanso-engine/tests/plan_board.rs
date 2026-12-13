@@ -133,10 +133,30 @@ fn titles(store: &Store, order: BoardOrder) -> Vec<String> {
 }
 
 fn fill(store: &Store) {
-    note(store, "note:a", "A", "---\nstage: Todo\npriority: Low\ndue: 2026-12-01\n---\n");
-    note(store, "note:b", "B", "---\nstage: Todo\npriority: High\ndue: 2026-12-20\n---\n");
-    note(store, "note:c", "C", "---\nstage: Todo\ndue: 2026-12-05\n---\n");
-    note(store, "note:d", "D", "---\nstage: Todo\npriority: High\ndue: 2026-12-10\n---\n");
+    note(
+        store,
+        "note:a",
+        "A",
+        "---\nstage: Todo\npriority: Low\ndue: 2026-12-01\n---\n",
+    );
+    note(
+        store,
+        "note:b",
+        "B",
+        "---\nstage: Todo\npriority: High\ndue: 2026-12-20\n---\n",
+    );
+    note(
+        store,
+        "note:c",
+        "C",
+        "---\nstage: Todo\ndue: 2026-12-05\n---\n",
+    );
+    note(
+        store,
+        "note:d",
+        "D",
+        "---\nstage: Todo\npriority: High\ndue: 2026-12-10\n---\n",
+    );
 }
 
 #[test]
@@ -144,21 +164,30 @@ fn cards_are_ordered_by_priority_then_end_date() {
     let (_dir, store) = open(BoardOrder::Priority, true);
     fill(&store);
     // High first (earlier end first), then Low, then no priority.
-    assert_eq!(titles(&store, BoardOrder::Priority), ["note:d", "note:b", "note:a", "note:c"]);
+    assert_eq!(
+        titles(&store, BoardOrder::Priority),
+        ["note:d", "note:b", "note:a", "note:c"]
+    );
 }
 
 #[test]
 fn cards_are_ordered_by_end_date_then_priority() {
     let (_dir, store) = open(BoardOrder::End, true);
     fill(&store);
-    assert_eq!(titles(&store, BoardOrder::End), ["note:a", "note:c", "note:d", "note:b"]);
+    assert_eq!(
+        titles(&store, BoardOrder::End),
+        ["note:a", "note:c", "note:d", "note:b"]
+    );
 }
 
 #[test]
 fn a_manual_board_keeps_the_order_the_notes_came_in() {
     let (_dir, store) = open(BoardOrder::Manual, true);
     fill(&store);
-    assert_eq!(titles(&store, BoardOrder::Manual), ["note:a", "note:b", "note:c", "note:d"]);
+    assert_eq!(
+        titles(&store, BoardOrder::Manual),
+        ["note:a", "note:b", "note:c", "note:d"]
+    );
 }
 
 #[test]
@@ -168,7 +197,10 @@ fn a_board_without_plan_roles_has_no_plan_cards() {
     // saved plan.
     let (_dir, store) = open(BoardOrder::Priority, false);
     fill(&store);
-    assert_eq!(titles(&store, BoardOrder::Priority), ["note:d", "note:b", "note:a", "note:c"]);
+    assert_eq!(
+        titles(&store, BoardOrder::Priority),
+        ["note:d", "note:b", "note:a", "note:c"]
+    );
     // And a notebook with no such properties adds nothing.
     let dir = tempfile::tempdir().unwrap();
     let bare = Store::open(dir.path().join("kanso.db")).unwrap();
@@ -190,7 +222,12 @@ fn a_board_without_plan_roles_has_no_plan_cards() {
 #[test]
 fn cards_carry_priority_blocked_and_progress() {
     let (_dir, store) = open(BoardOrder::Manual, true);
-    note(&store, "note:a", "Design", "---\nstage: Todo\npriority: High\n---\n");
+    note(
+        &store,
+        "note:a",
+        "Design",
+        "---\nstage: Todo\npriority: High\n---\n",
+    );
     note(
         &store,
         "note:b",
@@ -202,7 +239,10 @@ fn cards_carry_priority_blocked_and_progress() {
     assert_eq!(group.done_lanes, ["Done"]);
     assert!(group.is_done_lane(&Lane::Value("Done".into())));
     assert!(!group.is_done_lane(&Lane::Value("Todo".into())));
-    let notes = ["note:a", "note:b", "note:c"].into_iter().map(summary).collect();
+    let notes = ["note:a", "note:b", "note:c"]
+        .into_iter()
+        .map(summary)
+        .collect();
     let board = grouped_board(&store, group, notes).unwrap();
     let plan_of = |id: &str| {
         let card = board
@@ -219,15 +259,32 @@ fn cards_carry_priority_blocked_and_progress() {
     assert_eq!((build.progress.done, build.progress.total), (1, 2));
     // Plan rolls the child up.
     let top = plan_of("note:c");
-    assert_eq!((top.progress.done, top.progress.total, top.progress.child_notes), (1, 3, 1));
+    assert_eq!(
+        (
+            top.progress.done,
+            top.progress.total,
+            top.progress.child_notes
+        ),
+        (1, 3, 1)
+    );
     assert!(!top.blocked);
 }
 
 #[test]
 fn a_milestone_is_flagged_on_the_schedule() {
     let (_dir, store) = open(BoardOrder::Manual, true);
-    note(&store, "note:m", "Beta", "---\nmilestone: true\ndue: 2026-12-22\n---\n");
-    note(&store, "note:w", "Work", "---\nmilestone: false\ndue: 2026-12-22\n---\n");
+    note(
+        &store,
+        "note:m",
+        "Beta",
+        "---\nmilestone: true\ndue: 2026-12-22\n---\n",
+    );
+    note(
+        &store,
+        "note:w",
+        "Work",
+        "---\nmilestone: false\ndue: 2026-12-22\n---\n",
+    );
     let from = Date::new(2026, 12, 1).unwrap();
     let to = Date::new(2027, 1, 1).unwrap();
     let items = schedule(&store, &ScheduleQuery::new(from..to)).unwrap();

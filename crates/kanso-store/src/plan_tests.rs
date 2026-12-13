@@ -1,7 +1,7 @@
 use super::*;
+use crate::Put;
 use kanso_core::DocType;
 use kanso_core::plan::{DoneRule, PlanSpec};
-use crate::Put;
 use proptest::prelude::*;
 use proptest::test_runner::{Config, RngAlgorithm, RngSeed};
 use serde_json::json;
@@ -161,9 +161,15 @@ fn a_plan_reads_dates_priority_progress_and_what_waits() {
     let build = item(&plan, "note:build");
     assert!(!build.blocked);
     assert_eq!(build.blocked_by.len(), 2);
-    assert_eq!(build.blocked_by[0].target, DepTarget::Note("note:design".into()));
+    assert_eq!(
+        build.blocked_by[0].target,
+        DepTarget::Note("note:design".into())
+    );
     assert!(build.blocked_by[0].done);
-    assert_eq!(build.blocked_by[1].target, DepTarget::Missing("Nothing here".into()));
+    assert_eq!(
+        build.blocked_by[1].target,
+        DepTarget::Missing("Nothing here".into())
+    );
     assert_eq!(build.priority, Some((1, "Medium".into())));
 
     assert!(item(&plan, "note:beta").milestone);
@@ -312,13 +318,7 @@ fn a_locked_note_is_a_title_and_one_undone_item() {
     assert_eq!(open.blocked_by[0].title, "Locked note");
     assert_eq!((hidden.progress.child_notes, hidden.progress.total), (1, 1));
     // A sealed note says no parent, so it is a child of nothing.
-    note(
-        &store,
-        "note:top",
-        "Top",
-        "---\n---\n",
-        &book,
-    );
+    note(&store, "note:top", "Top", "---\n---\n", &book);
     note(
         &store,
         "note:open",
@@ -348,7 +348,13 @@ fn a_note_outside_the_scope_blocks_without_a_name() {
         "---\nblocked-by: [\"[[Theirs]]\"]\nparent: \"[[Theirs]]\"\n---\n",
         &book,
     );
-    note(&store, "note:theirs", "Theirs", "---\nstage: Done\n---\n", &other);
+    note(
+        &store,
+        "note:theirs",
+        "Theirs",
+        "---\nstage: Done\n---\n",
+        &other,
+    );
     let scoped = PlanQuery {
         scope: Some(vec![book.clone()]),
         ..query(&book)
@@ -382,7 +388,13 @@ fn titles_resolve_in_the_same_tree_first() {
     let b = projects(&store, "book:b", None);
     // "Spec" in B is older than the one inside A's tree.
     note(&store, "note:spec-b", "Spec", "---\nstage: Done\n---\n", &b);
-    note(&store, "note:spec-a", "Spec", "---\nstage: Backlog\n---\n", &inner);
+    note(
+        &store,
+        "note:spec-a",
+        "Spec",
+        "---\nstage: Backlog\n---\n",
+        &inner,
+    );
     note(
         &store,
         "note:wait",
@@ -400,7 +412,10 @@ fn titles_resolve_in_the_same_tree_first() {
     )
     .unwrap();
     let wait = item(&p, "note:wait");
-    assert_eq!(wait.blocked_by[0].target, DepTarget::Note("note:spec-a".into()));
+    assert_eq!(
+        wait.blocked_by[0].target,
+        DepTarget::Note("note:spec-a".into())
+    );
     assert!(wait.blocked);
     // The notebook inside is in the plan only when asked for.
     assert!(p.items.iter().any(|i| i.note_id == "note:spec-a"));
@@ -419,7 +434,13 @@ fn a_note_the_reader_may_not_see_is_not_in_the_plan_or_named() {
         "---\nblocked-by: [\"[[Private]]\"]\nparent: \"[[Private]]\"\n---\n",
         &book,
     );
-    note(&store, "note:b", "Private", "---\nstage: Done\n---\n- [ ] x\n", &book);
+    note(
+        &store,
+        "note:b",
+        "Private",
+        "---\nstage: Done\n---\n- [ ] x\n",
+        &book,
+    );
     let p = plan_visible(&store, &query(&book), &|id| id != "note:b").unwrap();
     assert_eq!(p.items.len(), 1);
     let a = item(&p, "note:a");
@@ -456,7 +477,13 @@ fn a_notebook_with_no_plan_fields_uses_the_usual_names() {
         )
         .unwrap();
     assert!(note_plan(&store, "note:nope").unwrap().is_none());
-    note(&store, "note:one", "One", "---\ndue: 2026-12-01\n---\n", "book:x");
+    note(
+        &store,
+        "note:one",
+        "One",
+        "---\ndue: 2026-12-01\n---\n",
+        "book:x",
+    );
     // No properties, no plan roles: nothing for the inspector.
     assert!(note_plan(&store, "note:one").unwrap().is_none());
     store
@@ -488,10 +515,25 @@ fn the_summary_reads_in_one_line() {
         s.text.as_deref(),
         Some("1 of 5 done · 1 blocked · next milestone Beta in 6 days")
     );
-    assert!(summary(&p, day(2026, 12, 22)).text.unwrap().ends_with("Beta today"));
-    assert!(summary(&p, day(2026, 12, 21)).text.unwrap().ends_with("Beta tomorrow"));
+    assert!(
+        summary(&p, day(2026, 12, 22))
+            .text
+            .unwrap()
+            .ends_with("Beta today")
+    );
+    assert!(
+        summary(&p, day(2026, 12, 21))
+            .text
+            .unwrap()
+            .ends_with("Beta tomorrow")
+    );
     // Past the milestone, the line stops naming it.
-    assert!(!summary(&p, day(2026, 12, 23)).text.unwrap().contains("milestone"));
+    assert!(
+        !summary(&p, day(2026, 12, 23))
+            .text
+            .unwrap()
+            .contains("milestone")
+    );
     // A notebook with no plan fields has no line.
     let empty = Plan {
         roles: PlanRoles::default(),
@@ -519,8 +561,14 @@ fn a_moved_note_keeps_its_time_and_zone_and_comes_back_on_undo() {
         .unwrap();
     let after = body(&store, "note:design");
     assert!(after.contains("start: 2026-12-04\n"), "{after}");
-    assert!(after.contains("due: 2026-12-09T09:00 Africa/Harare\n"), "{after}");
-    assert_eq!(after.replace("12-04", "12-01").replace("12-09", "12-06"), before);
+    assert!(
+        after.contains("due: 2026-12-09T09:00 Africa/Harare\n"),
+        "{after}"
+    );
+    assert_eq!(
+        after.replace("12-04", "12-01").replace("12-09", "12-06"),
+        before
+    );
     assert!(store.undo_note_property(&undo, Origin::Ui).unwrap());
     assert_eq!(body(&store, "note:design"), before);
     // Moving by nothing writes nothing.
@@ -537,16 +585,44 @@ fn resizing_stops_at_the_other_end_and_a_drop_sets_both() {
     let book = projects(&store, "book:p", None);
     launch(&store, &book);
     // The end can't go before the start.
-    move_dates(&store, "note:design", &DateEdit::End(day(2026, 11, 20)), 1, Origin::Ui).unwrap();
+    move_dates(
+        &store,
+        "note:design",
+        &DateEdit::End(day(2026, 11, 20)),
+        1,
+        Origin::Ui,
+    )
+    .unwrap();
     assert!(body(&store, "note:design").contains("due: 2026-12-01T09:00 Africa/Harare\n"));
     // Nor the start after the end.
-    move_dates(&store, "note:design", &DateEdit::Start(day(2026, 12, 30)), 1, Origin::Ui).unwrap();
+    move_dates(
+        &store,
+        "note:design",
+        &DateEdit::Start(day(2026, 12, 30)),
+        1,
+        Origin::Ui,
+    )
+    .unwrap();
     assert!(body(&store, "note:design").contains("start: 2026-12-01\n"));
-    move_dates(&store, "note:design", &DateEdit::Start(day(2026, 11, 25)), 1, Origin::Ui).unwrap();
+    move_dates(
+        &store,
+        "note:design",
+        &DateEdit::Start(day(2026, 11, 25)),
+        1,
+        Origin::Ui,
+    )
+    .unwrap();
     assert!(body(&store, "note:design").contains("start: 2026-11-25\n"));
     // A note with no dates gets them on the day, as each property's type
     // writes one.
-    move_dates(&store, "note:build", &DateEdit::Set(day(2026, 12, 10)), 1, Origin::Ui).unwrap();
+    move_dates(
+        &store,
+        "note:build",
+        &DateEdit::Set(day(2026, 12, 10)),
+        1,
+        Origin::Ui,
+    )
+    .unwrap();
     let build = body(&store, "note:build");
     assert!(build.contains("start: 2026-12-10\n"), "{build}");
     assert!(build.contains("due: 2026-12-10T00:00 UTC\n"), "{build}");
@@ -576,7 +652,9 @@ fn dates_are_not_moved_in_a_notebook_without_them_or_a_locked_note() {
         .unwrap();
     note(&store, "note:one", "One", "x", "book:x");
     let err = move_dates(&store, "note:one", &DateEdit::Clear, 1, Origin::Ui).unwrap_err();
-    assert!(matches!(&err, StoreError::Invalid(m) if m == "This notebook has no start or end property."));
+    assert!(
+        matches!(&err, StoreError::Invalid(m) if m == "This notebook has no start or end property.")
+    );
     assert!(matches!(
         move_dates(&store, "note:none", &DateEdit::Clear, 1, Origin::Ui),
         Err(StoreError::NotFound)
@@ -661,7 +739,7 @@ proptest! {
         for (root, got) in progress.iter().enumerate() {
             prop_assert_eq!(*got, counted(root, &parents, &nodes), "root {}", root);
             prop_assert!(got.done <= got.total);
-            prop_assert!(got.child_notes as usize <= nodes.len() - 1);
+            prop_assert!((got.child_notes as usize) < nodes.len());
         }
     }
 

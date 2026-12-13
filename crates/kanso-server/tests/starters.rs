@@ -205,7 +205,13 @@ async fn list_starters_returns_the_catalogue() {
     );
     assert_eq!(
         starters[8]["templates"],
-        json!(["Project brief", "Work item", "Milestone", "Weekly review", "Retro"])
+        json!([
+            "Project brief",
+            "Work item",
+            "Milestone",
+            "Weekly review",
+            "Retro"
+        ])
     );
     // Every key it lists is one create-book accepts.
     for key in keys {

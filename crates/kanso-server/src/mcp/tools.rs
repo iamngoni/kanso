@@ -16,8 +16,8 @@ use base64::engine::general_purpose::{GeneralPurpose, GeneralPurposeConfig, STAN
 use kanso_core::embargo;
 use kanso_core::id::with_prefix;
 use kanso_core::links::{LINK_SCHEME, NOTE_LINK_PREFIX};
-use kanso_core::plan::{Priority, with_priority};
 use kanso_core::model::{MAX_ATTACHMENT_SIZE, SUPPORTED_IMAGE_TYPES, attachment_limit, is_pdf};
+use kanso_core::plan::{Priority, with_priority};
 use kanso_core::{DocType, now_ms};
 use kanso_store::{Attachment, AttachmentState, MEANING_SIMILARITY, MeaningSearch, Store};
 use serde_json::{Map, Value, json};

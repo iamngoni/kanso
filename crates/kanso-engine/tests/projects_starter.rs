@@ -67,7 +67,10 @@ fn the_catalogue_describes_projects() {
     );
     assert_eq!(NotebookKind::ALL.last(), Some(&kind));
     assert!(kind.makes_notes());
-    assert!(kind.starter(NaiveDate::from_ymd_opt(2026, 12, 1).unwrap()).is_none());
+    assert!(
+        kind.starter(NaiveDate::from_ymd_opt(2026, 12, 1).unwrap())
+            .is_none()
+    );
 }
 
 #[test]
@@ -191,11 +194,17 @@ fn the_sample_notes_are_dated_from_the_day_it_is_made() {
         properties::get(props, key).map(properties::Value::text)
     };
     let day = |n: i64| (today + Duration::days(n)).format("%Y-%m-%d").to_string();
-    let expect: [(&str, &str, [(&str, Option<String>); 4]); 5] = [
+    type Row<'a> = (&'a str, &'a str, [(&'a str, Option<String>); 4]);
+    let expect: [Row; 5] = [
         (
             "Launch plan",
             "Planned",
-            [("start", Some(day(0))), ("due", Some(day(28))), ("priority", None), ("parent", None)],
+            [
+                ("start", Some(day(0))),
+                ("due", Some(day(28))),
+                ("priority", None),
+                ("parent", None),
+            ],
         ),
         (
             "Design review",
@@ -248,7 +257,10 @@ fn the_sample_notes_are_dated_from_the_day_it_is_made() {
         }
     }
     let beta = read(&made.note_ids[4]).1;
-    assert_eq!(properties::get(&beta, "milestone"), Some(&properties::Value::Bool(true)));
+    assert_eq!(
+        properties::get(&beta, "milestone"),
+        Some(&properties::Value::Bool(true))
+    );
     let build = read(&made.note_ids[2]).1;
     assert_eq!(
         plan::link_targets(properties::get(&build, "blocked-by").unwrap()),
@@ -274,14 +286,29 @@ fn the_sample_notes_make_a_plan() {
     assert!(build.blocked);
     assert_eq!(build.blocked_by[0].title, "Design review");
     assert!(matches!(&build.blocked_by[0].target, DepTarget::Note(_)));
-    assert_eq!(by_title("Design review").blocking, [build.note_id.clone()]);
+    assert_eq!(
+        by_title("Design review").blocking,
+        std::slice::from_ref(&build.note_id)
+    );
 
     let launch = by_title("Launch plan");
     assert_eq!(launch.progress.child_notes, 4);
     // Its own task and four children, and the first step of three of them.
-    assert_eq!((launch.progress.done, launch.progress.total), (0, 1 + 4 + 3));
-    for child in ["Design review", "Build the beta", "Write release notes", "Beta"] {
-        assert_eq!(by_title(child).parent.as_ref(), Some(&launch.note_id), "{child}");
+    assert_eq!(
+        (launch.progress.done, launch.progress.total),
+        (0, 1 + 4 + 3)
+    );
+    for child in [
+        "Design review",
+        "Build the beta",
+        "Write release notes",
+        "Beta",
+    ] {
+        assert_eq!(
+            by_title(child).parent.as_ref(),
+            Some(&launch.note_id),
+            "{child}"
+        );
     }
     assert!(by_title("Beta").milestone);
     assert_eq!(by_title("Design review").priority, Some((0, "High".into())));
@@ -322,7 +349,10 @@ fn the_board_has_five_lanes_with_the_done_lane_marked() {
         .collect();
     let board = grouped_board(&store, group, notes).unwrap();
     let lanes: Vec<Lane> = board.columns().into_iter().map(|(l, _)| l).collect();
-    let mut want: Vec<Lane> = PROJECT_STAGES.iter().map(|s| Lane::Value((*s).into())).collect();
+    let mut want: Vec<Lane> = PROJECT_STAGES
+        .iter()
+        .map(|s| Lane::Value((*s).into()))
+        .collect();
     want.push(Lane::Unset);
     assert_eq!(lanes, want);
     let cards_in = |stage: &str| {
@@ -335,7 +365,11 @@ fn the_board_has_five_lanes_with_the_done_lane_marked() {
             .len()
     };
     assert_eq!(
-        (cards_in("Backlog"), cards_in("Planned"), cards_in("In progress")),
+        (
+            cards_in("Backlog"),
+            cards_in("Planned"),
+            cards_in("In progress")
+        ),
         (2, 2, 1)
     );
 }
@@ -345,8 +379,15 @@ fn a_blank_name_is_refused_and_nothing_is_made() {
     let (_dir, store) = store();
     let today = NaiveDate::from_ymd_opt(2026, 12, 1).unwrap();
     assert!(
-        create_notebook_at(&store, "  ", None, NotebookKind::Projects, Origin::Ui, at(today))
-            .is_err()
+        create_notebook_at(
+            &store,
+            "  ",
+            None,
+            NotebookKind::Projects,
+            Origin::Ui,
+            at(today)
+        )
+        .is_err()
     );
     assert!(store.list_api(DocType::Book, None, 0).unwrap().is_empty());
 }

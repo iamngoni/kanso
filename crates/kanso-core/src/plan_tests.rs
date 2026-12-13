@@ -70,7 +70,10 @@ fn parse_skips_what_it_cannot_read() {
     assert_eq!(spec.end, None);
     assert_eq!(spec.priority.as_deref(), Some("p"));
     assert_eq!(spec.done.unwrap().values, ["Done"]);
-    assert_eq!(parse(&json!({"done": {"values": ["x"]}})).unwrap().done, None);
+    assert_eq!(
+        parse(&json!({"done": {"values": ["x"]}})).unwrap().done,
+        None
+    );
     assert_eq!(from_field(None), None);
     assert_eq!(from_field(Some(&json!("x"))), None);
 }
@@ -209,7 +212,10 @@ fn the_priority_token_stands_alone_between_spaces() {
         Some(("!high".into(), Priority::High))
     );
     assert_eq!(at("!LOW first"), Some(("!LOW".into(), Priority::Low)));
-    assert_eq!(at("end !Medium"), Some(("!Medium".into(), Priority::Medium)));
+    assert_eq!(
+        at("end !Medium"),
+        Some(("!Medium".into(), Priority::Medium))
+    );
     assert_eq!(at("a\t!low\tb"), Some(("!low".into(), Priority::Low)));
     assert_eq!(at("not!high"), None);
     assert_eq!(at("!higher"), None);
@@ -235,11 +241,17 @@ fn stripping_and_adding_the_token() {
     assert_eq!(strip_priority("last !low"), "last");
     assert_eq!(strip_priority("no token"), "no token");
     assert_eq!(with_priority("Ship it", Priority::High), "Ship it !high");
-    assert_eq!(with_priority("Ship !low it", Priority::Medium), "Ship !medium it");
+    assert_eq!(
+        with_priority("Ship !low it", Priority::Medium),
+        "Ship !medium it"
+    );
     assert_eq!(with_priority("", Priority::Low), "!low");
     assert_eq!(Priority::parse("!High"), Some(Priority::High));
     assert_eq!(Priority::parse("urgent"), None);
-    assert_eq!(Priority::from_rank(Priority::Medium.rank().into()), Some(Priority::Medium));
+    assert_eq!(
+        Priority::from_rank(Priority::Medium.rank().into()),
+        Some(Priority::Medium)
+    );
 }
 
 // MARK: Properties
@@ -267,18 +279,20 @@ fn gen_spec() -> impl Strategy<Value = PlanSpec> {
             prop::collection::btree_set("[A-Za-z][A-Za-z ]{0,6}[A-Za-z]", 0..5),
         )),
     )
-        .prop_map(|((start, end, priority), (blocked_by, parent, milestone), done)| PlanSpec {
-            start,
-            end,
-            priority,
-            blocked_by,
-            parent,
-            milestone,
-            done: done.map(|(key, values)| DoneRule {
-                key,
-                values: values.into_iter().collect(),
-            }),
-        })
+        .prop_map(
+            |((start, end, priority), (blocked_by, parent, milestone), done)| PlanSpec {
+                start,
+                end,
+                priority,
+                blocked_by,
+                parent,
+                milestone,
+                done: done.map(|(key, values)| DoneRule {
+                    key,
+                    values: values.into_iter().collect(),
+                }),
+            },
+        )
 }
 
 /// Words that cannot be read as a priority token.
@@ -286,7 +300,11 @@ fn gen_words() -> impl Strategy<Value = Vec<String>> {
     prop::collection::vec("[a-zA-Z0-9@!.,-]{1,8}", 0..6).prop_map(|words| {
         words
             .into_iter()
-            .filter(|w| Priority::ALL.iter().all(|p| !p.token().eq_ignore_ascii_case(w)))
+            .filter(|w| {
+                Priority::ALL
+                    .iter()
+                    .all(|p| !p.token().eq_ignore_ascii_case(w))
+            })
             .collect()
     })
 }

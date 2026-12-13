@@ -29,29 +29,32 @@ pub fn parse(value: &Json) -> Result<PlanSpec, PlanError> {
         let text = object.get(name)?.as_str()?.trim();
         (!text.is_empty()).then(|| text.to_owned())
     };
-    let done = object.get("done").and_then(Json::as_object).and_then(|done| {
-        let key = done.get("key")?.as_str()?.trim();
-        if key.is_empty() {
-            return None;
-        }
-        let mut values: Vec<String> = Vec::new();
-        for value in done
-            .get("values")
-            .and_then(Json::as_array)
-            .into_iter()
-            .flatten()
-            .filter_map(Json::as_str)
-        {
-            let value = value.trim();
-            if !value.is_empty() && !values.iter().any(|v| v == value) {
-                values.push(value.to_owned());
+    let done = object
+        .get("done")
+        .and_then(Json::as_object)
+        .and_then(|done| {
+            let key = done.get("key")?.as_str()?.trim();
+            if key.is_empty() {
+                return None;
             }
-        }
-        Some(DoneRule {
-            key: key.to_owned(),
-            values,
-        })
-    });
+            let mut values: Vec<String> = Vec::new();
+            for value in done
+                .get("values")
+                .and_then(Json::as_array)
+                .into_iter()
+                .flatten()
+                .filter_map(Json::as_str)
+            {
+                let value = value.trim();
+                if !value.is_empty() && !values.iter().any(|v| v == value) {
+                    values.push(value.to_owned());
+                }
+            }
+            Some(DoneRule {
+                key: key.to_owned(),
+                values,
+            })
+        });
     Ok(PlanSpec {
         start: key("start"),
         end: key("end"),
@@ -265,9 +268,10 @@ pub fn is_done(status: NoteStatus, props: &[(String, Value)], roles: &PlanRoles)
 
 /// Whether a note's milestone property says yes.
 pub fn is_milestone(props: &[(String, Value)], roles: &PlanRoles) -> bool {
-    roles.milestone.as_ref().is_some_and(|def| {
-        matches!(properties::get(props, &def.key), Some(Value::Bool(true)))
-    })
+    roles
+        .milestone
+        .as_ref()
+        .is_some_and(|def| matches!(properties::get(props, &def.key), Some(Value::Bool(true))))
 }
 
 // MARK: Task priority

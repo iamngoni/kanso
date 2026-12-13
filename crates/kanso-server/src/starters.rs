@@ -4,8 +4,8 @@
 //! (`kanso_store::starters`), the same ones New Notebook uses.
 
 use kanso_store::starters::{
-    MILESTONE, NotebookKind, PROJECT_BRIEF, RETRO, SHOT_LIST, VIDEO_BRIEF, WEEKLY_REVIEW, WORK_ITEM,
-    create_notebook_at,
+    MILESTONE, NotebookKind, PROJECT_BRIEF, RETRO, SHOT_LIST, VIDEO_BRIEF, WEEKLY_REVIEW,
+    WORK_ITEM, create_notebook_at,
 };
 use kanso_store::{Origin, Store};
 use serde_json::{Map, Value, json};

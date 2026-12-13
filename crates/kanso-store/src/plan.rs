@@ -10,19 +10,17 @@
 
 use std::collections::{HashMap, HashSet, VecDeque};
 
+use crate::note_property_model::PropertyEdit;
+use crate::{Origin, Result, Store, StoreError};
 use kanso_core::dates::Date;
 use kanso_core::links::normalize_title;
 use kanso_core::model::{Note, NoteStatus};
-use kanso_core::plan::{
-    PlanRoles, is_done, is_milestone, link_targets, resolve as resolve_roles,
-};
+use kanso_core::plan::{PlanRoles, is_done, is_milestone, link_targets, resolve as resolve_roles};
 use kanso_core::properties::{self, Value};
 use kanso_core::reschedule::move_value;
 use kanso_core::schema_model::{PropertyDef, PropertyType};
 use kanso_core::tasks::count_tasks;
 use kanso_core::zoned;
-use crate::note_property_model::PropertyEdit;
-use crate::{Origin, Result, Store, StoreError};
 
 pub use crate::plan_model::{
     DateEdit, DepTarget, Dependency, LOCKED_TITLE, MAX_DEPTH, MAX_ITEMS, NOT_SHARED_TITLE,
@@ -592,8 +590,8 @@ pub(crate) fn cycles(edges: &[Vec<usize>], comp: &[usize]) -> Vec<Vec<usize>> {
         if !seen.insert(comp[start]) {
             continue;
         }
-        let looped = edges[start].contains(&start)
-            || edges[start].iter().any(|&w| comp[w] == comp[start]);
+        let looped =
+            edges[start].contains(&start) || edges[start].iter().any(|&w| comp[w] == comp[start]);
         if !looped {
             continue;
         }
@@ -778,7 +776,11 @@ pub fn edited_body(body: &str, roles: &PlanRoles, edit: &DateEdit) -> Option<Str
     }
     match edit {
         DateEdit::Move(days) => {
-            push(&mut writes, &roles.start, start_day.map(|d| d.add_days(*days)));
+            push(
+                &mut writes,
+                &roles.start,
+                start_day.map(|d| d.add_days(*days)),
+            );
             push(&mut writes, &roles.end, end_day.map(|d| d.add_days(*days)));
         }
         DateEdit::Start(day) => {

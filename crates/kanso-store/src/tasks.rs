@@ -172,9 +172,7 @@ impl Store {
                     text: row.get(5)?,
                     due: row.get(6)?,
                     note_updated_at: row.get::<_, Option<i64>>(7)?.unwrap_or(0),
-                    priority: row
-                        .get::<_, Option<i64>>(8)?
-                        .and_then(Priority::from_rank),
+                    priority: row.get::<_, Option<i64>>(8)?.and_then(Priority::from_rank),
                 })
             })?;
             Ok(rows.collect::<rusqlite::Result<_>>()?)

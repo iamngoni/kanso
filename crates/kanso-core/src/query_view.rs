@@ -431,20 +431,23 @@ fn sort_value(note: &ViewNote, column: &Column, supplied: &Supplied) -> Option<V
             let (done, total) = supplied.plan.get(&note.id)?.progress?;
             (total > 0).then(|| Value::Number(f64::from(done) / f64::from(total)))
         }
-        Column::Blocked => Some(Value::Number(
-            f64::from(u8::from(supplied.plan.get(&note.id).is_some_and(|p| p.blocked))),
-        )),
+        Column::Blocked => Some(Value::Number(f64::from(u8::from(
+            supplied.plan.get(&note.id).is_some_and(|p| p.blocked),
+        )))),
         // A select's options say their order: the rank, not the word.
         Column::Property(key) => {
-            let ranked = supplied.options.get(&key.to_lowercase()).and_then(|options| {
-                let value = note.property(key).filter(|v| !v.is_empty())?;
-                // A value that is no option goes after every option.
-                let rank = options
-                    .iter()
-                    .position(|o| *o == value.text())
-                    .unwrap_or(options.len());
-                Some(Value::Number(rank as f64))
-            });
+            let ranked = supplied
+                .options
+                .get(&key.to_lowercase())
+                .and_then(|options| {
+                    let value = note.property(key).filter(|v| !v.is_empty())?;
+                    // A value that is no option goes after every option.
+                    let rank = options
+                        .iter()
+                        .position(|o| *o == value.text())
+                        .unwrap_or(options.len());
+                    Some(Value::Number(rank as f64))
+                });
             ranked.or_else(|| column_value(note, column))
         }
         _ => column_value(note, column),
@@ -901,7 +904,10 @@ mod tests {
             ["A", "C", "B", "D"]
         );
         let by_progress = parse("sort: progress").unwrap();
-        assert_eq!(evaluate_with(&by_progress, &notes, None, &supplied)[0].title, "A");
+        assert_eq!(
+            evaluate_with(&by_progress, &notes, None, &supplied)[0].title,
+            "A"
+        );
     }
 
     #[test]

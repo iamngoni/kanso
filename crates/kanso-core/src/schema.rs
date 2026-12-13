@@ -13,9 +13,9 @@ use serde_json::{Map, Value as Json, json};
 use crate::dates::Date;
 use crate::properties::{self, Value};
 pub use crate::schema_model::{
-    BOARD_FIELD, BoardOrder, BoardSpec, FIELD, MAX_LANES, MAX_OPTIONS, MAX_PROPERTIES, MAX_STARTER_KEY_LEN,
-    MAX_TEMPLATES, Mismatch, PropertyDef, PropertyType, STARTER_TEMPLATE_FIELD, SchemaError,
-    TEMPLATES_FIELD, TemplateEntry,
+    BOARD_FIELD, BoardOrder, BoardSpec, FIELD, MAX_LANES, MAX_OPTIONS, MAX_PROPERTIES,
+    MAX_STARTER_KEY_LEN, MAX_TEMPLATES, Mismatch, PropertyDef, PropertyType,
+    STARTER_TEMPLATE_FIELD, SchemaError, TEMPLATES_FIELD, TemplateEntry,
 };
 use crate::zoned;
 
@@ -424,15 +424,24 @@ mod tests {
         };
         // Manual is not written, so an older board is stored as it was.
         let manual = board_to_json(Some(&board(BoardOrder::Manual))).unwrap();
-        assert_eq!(manual, json!({"by": "stage", "lanes": ["Todo"], "showUnset": true}));
-        assert_eq!(board_from_json(Some(&manual)), Some(board(BoardOrder::Manual)));
+        assert_eq!(
+            manual,
+            json!({"by": "stage", "lanes": ["Todo"], "showUnset": true})
+        );
+        assert_eq!(
+            board_from_json(Some(&manual)),
+            Some(board(BoardOrder::Manual))
+        );
         for order in [BoardOrder::Priority, BoardOrder::End] {
             let stored = board_to_json(Some(&board(order))).unwrap();
             assert_eq!(stored["order"], json!(order.as_str()));
             assert_eq!(board_from_json(Some(&stored)), Some(board(order)));
         }
         let odd = json!({"by": "stage", "order": "sideways"});
-        assert_eq!(board_from_json(Some(&odd)).unwrap().order, BoardOrder::Manual);
+        assert_eq!(
+            board_from_json(Some(&odd)).unwrap().order,
+            BoardOrder::Manual
+        );
     }
 
     #[test]

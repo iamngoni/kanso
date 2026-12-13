@@ -126,7 +126,11 @@ pub fn projects(name: &str, parent: Option<String>, today: NaiveDate) -> Noteboo
         template(PROJECT_BRIEF, t::PLAN_BRIEF, "projects/project-brief"),
         template(WORK_ITEM, t::PLAN_WORK_ITEM, "projects/work-item"),
         template(MILESTONE, t::PLAN_MILESTONE, "projects/milestone"),
-        template(WEEKLY_REVIEW, t::PLAN_WEEKLY_REVIEW, "projects/weekly-review"),
+        template(
+            WEEKLY_REVIEW,
+            t::PLAN_WEEKLY_REVIEW,
+            "projects/weekly-review",
+        ),
         template(RETRO, t::PLAN_RETRO, "projects/retro"),
     ];
     let launch = Date::new(today.year(), today.month(), today.day()).unwrap_or(Date::from_days(0));

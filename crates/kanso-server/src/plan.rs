@@ -10,10 +10,10 @@ use kanso_core::DocType;
 use kanso_core::id::with_prefix;
 use kanso_core::links::NOTE_LINK_PREFIX;
 use kanso_core::plan::PlanRoles;
+use kanso_store::Store;
 use kanso_store::plan::{
     DepTarget, Dependency, Plan, PlanDate, PlanItem, PlanQuery, Progress, plan_visible,
 };
-use kanso_store::Store;
 use serde_json::{Map, Value, json};
 
 use crate::error::{ApiError, ApiResult};
@@ -54,8 +54,8 @@ pub(crate) fn read(
         scope,
     };
     let allowed = |id: &str| vis.is_none_or(|vis| vis.allows(id));
-    let plan = plan_visible(store, &query, &allowed)
-        .map_err(|err| ApiError::internal(err.to_string()))?;
+    let plan =
+        plan_visible(store, &query, &allowed).map_err(|err| ApiError::internal(err.to_string()))?;
     if let Some(vis) = vis {
         for item in &plan.items {
             vis.show(&item.note_id);
