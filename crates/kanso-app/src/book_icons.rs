@@ -39,7 +39,6 @@ pub const ICONS: &[Lucide] = &[
     Lucide::FolderOpen,
     Lucide::FolderHeart,
     Lucide::FolderLock,
-    Lucide::FolderKanban,
     Lucide::Archive,
     Lucide::Inbox,
     Lucide::Mail,
