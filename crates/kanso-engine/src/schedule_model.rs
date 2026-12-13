@@ -42,6 +42,9 @@ pub struct ScheduleItem {
     /// A repeating task's later occurrence, worked out for this range and
     /// never written. `false` for the date the task itself carries.
     pub projected: bool,
+    /// A note whose milestone property says yes: the Schedule draws a
+    /// diamond. Always `false` for a task.
+    pub milestone: bool,
 }
 
 /// What [`crate::schedule::schedule`] is asked for.

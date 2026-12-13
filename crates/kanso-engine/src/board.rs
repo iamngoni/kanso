@@ -7,11 +7,13 @@
 use std::collections::HashMap;
 
 use kanso_core::properties::{self, Value};
+use kanso_core::schema::BoardOrder;
 use kanso_core::{DocType, NoteStatus};
 use kanso_store::{CheckOff, NoteSummary, Origin, Put, Store, StoreError, TaskRow};
 use serde_json::json;
 
-pub use crate::board_model::{MoveUndo, PropertyBoard};
+pub use crate::board_model::{CardPlan, MoveUndo, PropertyBoard};
+use crate::plan_model::{DepTarget, PlanQuery};
 use crate::tasks::TaskId;
 
 /// What a board lays out.
@@ -139,6 +141,8 @@ pub struct Board {
     /// With a `group`: the lane each note is in, by note id (a note not here
     /// is in no lane's value: [`Lane::Unset`]).
     placed: HashMap<String, Lane>,
+    /// With a `group`: what each note's plan adds to its card, by note id.
+    plans: HashMap<String, CardPlan>,
 }
 
 impl Board {
@@ -161,6 +165,21 @@ impl Board {
     /// Takes the lane each note is in, by id, on a grouped board.
     pub fn set_placements(&mut self, placed: HashMap<String, Lane>) {
         self.placed = placed;
+    }
+
+    /// Takes what each note's plan adds to its card, by note id, on a
+    /// grouped board (see [`card_plans`]).
+    pub fn set_plans(&mut self, plans: HashMap<String, CardPlan>) {
+        self.plans = plans;
+    }
+
+    /// What the plan adds to `card`: its priority, whether it is blocked and
+    /// its progress. `None` for a card whose notebook has no plan fields.
+    pub fn plan_of(&self, card: &Card) -> Option<&CardPlan> {
+        match card {
+            Card::Note(note) => self.plans.get(&note.id),
+            Card::Task(_) => None,
+        }
     }
 
     /// The lane card `card` is in.
@@ -205,17 +224,43 @@ impl Board {
     }
 
     /// Each column with its cards (indices into `cards`), in the order
-    /// they came. Every card is in exactly one column: its own.
+    /// they came, or by the board's order (priority, end date) when it has
+    /// one. Every card is in exactly one column: its own.
     pub fn columns(&self) -> Vec<(Lane, Vec<usize>)> {
         self.lanes()
             .into_iter()
             .map(|lane| {
-                let cards = (0..self.cards.len())
+                let mut cards: Vec<usize> = (0..self.cards.len())
                     .filter(|&ix| self.lane_of(&self.cards[ix]) == lane)
                     .collect();
+                self.order_cards(&mut cards);
                 (lane, cards)
             })
             .collect()
+    }
+
+    /// Puts a column's cards in the board's order. Cards that tie, and a
+    /// manual board, keep the order they came in.
+    fn order_cards(&self, cards: &mut [usize]) {
+        let Some(order) = self.group.as_ref().map(|g| g.order) else {
+            return;
+        };
+        let key = |ix: &usize| -> (Option<i64>, Option<i64>) {
+            let plan = self.plan_of(&self.cards[*ix]);
+            let rank = plan.and_then(|p| p.priority.as_ref().map(|(rank, _)| *rank as i64));
+            let end = plan.and_then(|p| p.end_day);
+            match order {
+                BoardOrder::Manual => (None, None),
+                BoardOrder::Priority => (rank, end),
+                BoardOrder::End => (end, rank),
+            }
+        };
+        // A card with no value goes after every card with one.
+        let last = |value: Option<i64>| (value.is_none(), value);
+        cards.sort_by_key(|ix| {
+            let (first, second) = key(ix);
+            (last(first), last(second))
+        });
     }
 
     /// Where card `id` is: its column and its place in it.
@@ -442,7 +487,12 @@ pub fn property_board(store: &Store, book_id: &str) -> Result<Option<PropertyBoa
         return Ok(None);
     };
     let defs = store.notebook_properties(book_id)?;
-    Ok(Some(PropertyBoard::from_spec(&spec, &defs)))
+    let plan = store.notebook_plan(book_id)?;
+    Ok(Some(PropertyBoard::from_spec_with_plan(
+        &spec,
+        &defs,
+        plan.as_ref(),
+    )))
 }
 
 /// The lane of each of `notes` on a board grouped by `group`, read from
@@ -479,10 +529,63 @@ pub fn grouped_board(
     notes: Vec<NoteSummary>,
 ) -> Result<Board, StoreError> {
     let placed = placements(store, &group, &notes)?;
+    let plans = card_plans(store, &notes)?;
     let mut board = Board::grouped(group);
     board.set_placements(placed);
+    board.set_plans(plans);
     board.set_cards(notes.into_iter().map(Card::Note).collect());
     Ok(board)
+}
+
+/// What each of `notes`' plans adds to its card: priority, blocked (and by
+/// what), progress and end day. Empty when none of their notebooks has
+/// plan fields, so a board without a plan costs nothing extra.
+pub fn card_plans(
+    store: &Store,
+    notes: &[NoteSummary],
+) -> Result<HashMap<String, CardPlan>, StoreError> {
+    let mut books: Vec<String> = Vec::new();
+    for note in notes {
+        if !books.contains(&note.book_id) {
+            books.push(note.book_id.clone());
+        }
+    }
+    if books.is_empty() {
+        return Ok(HashMap::new());
+    }
+    let plan = crate::plan::plan(
+        store,
+        &PlanQuery {
+            books,
+            include_children: false,
+            scope: None,
+        },
+    )?;
+    if !plan.roles.any() {
+        return Ok(HashMap::new());
+    }
+    Ok(plan
+        .items
+        .into_iter()
+        .filter(|item| !item.locked)
+        .map(|item| {
+            let titles = item
+                .blocked_by
+                .iter()
+                .filter(|dep| !dep.circular && !dep.done)
+                .filter(|dep| !matches!(dep.target, DepTarget::Missing(_)))
+                .map(|dep| dep.title.clone())
+                .collect();
+            let plan = CardPlan {
+                end_day: item.end.as_ref().map(|d| d.date.to_days()),
+                priority: item.priority,
+                blocked: item.blocked,
+                blocked_by_titles: titles,
+                progress: item.progress,
+            };
+            (item.note_id, plan)
+        })
+        .collect())
 }
 
 /// The board's cards: the notes, or every task in them, in the notes'
