@@ -205,6 +205,7 @@ pub fn apply_lane_edit(
         by: spec.by.clone(),
         lanes: lanes.clone(),
         show_unset: spec.show_unset,
+        order: spec.order,
     };
     let saved = store
         .set_notebook_properties(book_id, &new_defs, Origin::Ui)
@@ -248,6 +249,7 @@ pub fn grouped_spec(own: Option<&BoardSpec>, by: &str) -> BoardSpec {
         by: by.to_owned(),
         lanes: kept.map(|own| own.lanes.clone()).unwrap_or_default(),
         show_unset: own.is_none_or(|own| own.show_unset),
+        order: own.map(|own| own.order).unwrap_or_default(),
     }
 }
 
@@ -382,6 +384,7 @@ mod tests {
                     by: "stage".into(),
                     lanes: Vec::new(),
                     show_unset: true,
+                    order: Default::default(),
                 }),
                 Origin::Ui,
             )
@@ -573,7 +576,7 @@ mod tests {
             show in any::<bool>(),
             has_board in any::<bool>(),
         ) {
-            let own = BoardSpec { by: own_by.clone(), lanes: lanes.clone(), show_unset: show };
+            let own = BoardSpec { by: own_by.clone(), lanes: lanes.clone(), show_unset: show, order: Default::default() };
             let own = has_board.then_some(&own);
             let spec = grouped_spec(own, &by);
             prop_assert_eq!(&spec.by, &by);

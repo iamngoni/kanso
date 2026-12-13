@@ -60,6 +60,7 @@ pub fn video_studio(name: &str, parent: Option<String>) -> NotebookPreset {
         by: "stage".into(),
         lanes: STUDIO_STAGES.iter().map(|s| (*s).to_owned()).collect(),
         show_unset: true,
+        order: Default::default(),
     });
     preset.templates = vec![
         PresetTemplate {

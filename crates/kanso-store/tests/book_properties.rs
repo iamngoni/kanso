@@ -376,6 +376,7 @@ fn a_notebooks_board_is_saved_read_and_cleared() {
         by: "stage".into(),
         lanes: vec!["Idea".into(), "Editing".into()],
         show_unset: false,
+        order: Default::default(),
     };
     store
         .set_notebook_board("book:a", Some(&spec), Origin::Ui)

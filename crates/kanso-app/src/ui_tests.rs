@@ -2216,6 +2216,7 @@ fn stage_board(
             by: "stage".into(),
             lanes: Vec::new(),
             show_unset: true,
+            order: Default::default(),
         };
         f.store
             .set_notebook_board(&book, Some(&spec), Origin::Ui)

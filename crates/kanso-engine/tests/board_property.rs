@@ -74,6 +74,7 @@ fn studio(lanes: &[&str], show_unset: bool) -> (tempfile::TempDir, Store) {
                 by: "stage".into(),
                 lanes: lanes.iter().map(|s| (*s).to_owned()).collect(),
                 show_unset,
+                order: Default::default(),
             }),
             Origin::Ui,
         )
