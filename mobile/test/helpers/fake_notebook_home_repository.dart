@@ -84,6 +84,7 @@ HomePanel homePanel(
   List<PageSection> sections, {
   String name = 'Work',
   String line = '4 notes',
+  String planLine = '',
   bool aiOn = false,
   List<String> due = const <String>[],
   String footer = '',
@@ -98,6 +99,7 @@ HomePanel homePanel(
     line: line,
     hasHomeNote: false,
     homeNoteId: '',
+    planLine: planLine,
   ),
   sections: sections,
   hidden: hidden,

@@ -47,6 +47,9 @@ pub struct HomeHeaderInfo {
     pub has_home_note: bool,
     /// The Home note's ID, or empty.
     pub home_note_id: String,
+    /// "12 of 30 done · 3 blocked · next milestone Beta in 6 days"; empty
+    /// when the notebook has no plan fields.
+    pub plan_line: String,
 }
 
 /// An open homepage.

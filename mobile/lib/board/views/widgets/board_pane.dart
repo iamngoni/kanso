@@ -86,7 +86,8 @@ class BoardPane extends StatelessWidget {
                         subtitle: placeTitle(l10n, place, index),
                         trailing: <Widget>[
                           if (state.kind == BoardKind.notes &&
-                              state.data?.setup != null)
+                              (state.data?.setup != null ||
+                                  state.data?.planBook != null))
                             KansoIconButton(
                               icon: KansoIcons.ellipsis,
                               semanticLabel: l10n.boardSettingsLabel,

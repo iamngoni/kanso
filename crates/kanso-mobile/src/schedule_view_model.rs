@@ -2,7 +2,7 @@
 //! times as the bridge carries them. The rules (which tasks, how a repeat
 //! is expanded, which properties place a note) are `kanso_engine::schedule`.
 
-use crate::model::DayDate;
+use crate::model::{DayDate, TaskPriority};
 
 /// What puts a row on the Schedule.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -58,4 +58,8 @@ pub struct ScheduleRow {
     pub property: Option<String>,
     /// A later occurrence of a repeating task, worked out and never written.
     pub projected: bool,
+    /// A note whose milestone property says yes: drawn as a diamond.
+    pub milestone: bool,
+    /// A task's `!high`, `!medium` or `!low`.
+    pub priority: Option<TaskPriority>,
 }

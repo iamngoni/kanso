@@ -182,6 +182,16 @@ void main() {
         ]);
       });
 
+      test('the order of the cards is written, then read', () async {
+        final bloc = await studio();
+        expect(bloc.state.data!.setup!.order, BoardOrderChoice.manual);
+        bloc.add(const BoardEvent.orderChanged(BoardOrderChoice.priority));
+        await bloc.stream.firstWhere(
+          (s) => s.data?.setup?.order == BoardOrderChoice.priority,
+        );
+        expect(boards.settingsCalls, <String>['order priority']);
+      });
+
       test('an edit says what it did, with a ticket to undo it', () async {
         final bloc = await studio();
         bloc.add(

@@ -17,6 +17,13 @@ sealed class TasksEvent with _$TasksEvent {
   const factory TasksEvent.showDoneChanged({required bool showDone}) =
       TasksShowDoneChangedEvent;
 
+  /// The person picked the priority to show; null for every priority.
+  const factory TasksEvent.priorityChosen(TaskPriority? priority) =
+      TasksPriorityChosenEvent;
+
+  /// The person picked how the tasks in each group are ordered.
+  const factory TasksEvent.sortChosen(TaskSort sort) = TasksSortChosenEvent;
+
   /// The library wrote [ids]: read the tasks again, once the writes of a
   /// burst have stopped.
   const factory TasksEvent.changesReceived(List<String> ids) =

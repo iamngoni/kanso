@@ -130,6 +130,16 @@ class _HomeBodyState extends State<HomeBody> {
             panel.header.line,
             style: typography.meta.copyWith(color: colors.textMuted),
           ),
+        if (panel.header.planLine.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: KansoSpacing.xxs),
+            child: Text(
+              panel.header.planLine,
+              style: typography.secondary.copyWith(
+                color: colors.textSecondary,
+              ),
+            ),
+          ),
         for (final s in panel.sections) _section(context, s),
         if (panel.hidden.isNotEmpty)
           Align(

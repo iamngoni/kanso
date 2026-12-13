@@ -344,6 +344,28 @@ pub struct TaskListQuery {
     /// they stay in the group they were in, struck through, rather than
     /// vanish under the finger, until the place is opened again.
     pub kept: Vec<String>,
+    /// Only tasks with this priority (`!high`, `!medium`, `!low`).
+    pub priority: Option<TaskPriority>,
+    /// How the tasks inside each group are ordered.
+    pub sort: TaskSort,
+}
+
+/// A task's priority, written `!high`, `!medium` or `!low` among its words.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum TaskPriority {
+    High,
+    Medium,
+    Low,
+}
+
+/// How the Tasks place orders the tasks inside a group.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum TaskSort {
+    /// As the notes list them: by due date, then by note.
+    #[default]
+    Due,
+    /// High first, then by due date.
+    Priority,
 }
 
 /// Where a task belongs, relative to now.
@@ -400,6 +422,9 @@ pub struct TaskItem {
     /// How the task repeats, as the desktop words it (`every week`,
     /// `every 2 weeks after done`); `None` for a task that does not repeat.
     pub repeat_label: Option<String>,
+    /// The priority its words carry (`!high` ...); the token is not in
+    /// [`TaskItem::text`].
+    pub priority: Option<TaskPriority>,
 }
 
 /// A group of the Tasks place, with its tasks.
@@ -1239,6 +1264,32 @@ pub struct BoardCard {
     pub checked: bool,
     /// A locked note: its title and its lock, nothing of its text.
     pub locked: bool,
+    /// The priority chip: a note's priority option or a task's `!high`.
+    pub priority: Option<CardPriority>,
+    /// The note waits for another that is not done.
+    pub blocked: bool,
+    /// What it waits for, by name, for the card's "Blocked by …".
+    pub blocked_by: Vec<String>,
+    /// The thin bar and "7/12" along the bottom of a note's card; `None`
+    /// when the notebook has no plan fields or there is nothing to count.
+    pub progress: Option<CardProgress>,
+}
+
+/// A card's priority chip.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct CardPriority {
+    /// The option as written ("High", "Urgent").
+    pub label: String,
+    /// Its place in the list of options: 0 is the highest, 1 the second
+    /// (amber), the rest muted.
+    pub rank: u32,
+}
+
+/// How much of a card's work is done.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct CardProgress {
+    pub done: u32,
+    pub total: u32,
 }
 
 /// A board's column with its cards.
@@ -1255,6 +1306,9 @@ pub struct BoardColumn {
 pub struct BoardView {
     pub kind: BoardKind,
     pub columns: Vec<BoardColumn>,
+    /// The notebook a notes board is of, which Plan settings are for;
+    /// `None` for the boards of a place, a search or the tasks.
+    pub plan_book: Option<String>,
     /// For the notes of one notebook that has select properties: what the
     /// board is grouped by and its lanes, for the board's settings. `None`
     /// on any other board.
@@ -1274,6 +1328,20 @@ pub struct BoardSetup {
     pub lanes: Vec<String>,
     /// Whether the lane of notes with no value shows while it is empty.
     pub show_unset: bool,
+    /// How the cards in a lane are ordered.
+    pub order: BoardOrderChoice,
+}
+
+/// How the cards of a board lane are ordered (`kansoBoard.order`).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum BoardOrderChoice {
+    /// As the person arranged them.
+    #[default]
+    Manual,
+    /// Highest priority first, then by end date.
+    Priority,
+    /// Earliest end date first, then by priority.
+    End,
 }
 
 /// What moving a card did.

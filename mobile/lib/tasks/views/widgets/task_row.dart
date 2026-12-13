@@ -10,6 +10,8 @@ import '../../../core/configs/kanso_spacing.dart';
 import '../../../core/utils/context_extensions.dart';
 import '../../../core/views/widgets/kanso_checkbox.dart';
 import '../../../core/views/widgets/kanso_pressable.dart';
+import '../../../plan/utils/plan_labels.dart';
+import '../../../plan/views/widgets/priority_chip.dart';
 import 'task_due_chip.dart';
 import 'task_repeat_chip.dart';
 
@@ -50,11 +52,16 @@ class TaskRow extends StatelessWidget {
     final due = task.dueLabel;
     final tone = task.dueTone;
     final repeat = task.repeatLabel;
+    final priority = task.priority;
+    final priorityWords = priority == null
+        ? null
+        : taskPriorityLabel(l10n, priority);
     final whereLine = l10n.tasksRowContext(task.noteTitle, task.notebookName);
     final spoken = <String>[
       task.text,
       if (due != null) l10n.tasksRowDue(due),
       if (repeat != null) l10n.tasksRepeatSemantics(repeat),
+      if (priorityWords != null) l10n.boardCardPriorityLabel(priorityWords),
       whereLine,
     ].join(', ');
     return Semantics(
@@ -122,6 +129,14 @@ class TaskRow extends StatelessWidget {
                         const SizedBox(height: KansoSpacing.xxs),
                         Row(
                           children: <Widget>[
+                            if (priority != null &&
+                                priorityWords != null) ...<Widget>[
+                              PriorityChip(
+                                label: priorityWords,
+                                rank: taskPriorityRank(priority),
+                              ),
+                              const SizedBox(width: KansoSpacing.xs),
+                            ],
                             if (due != null && tone != null) ...<Widget>[
                               TaskDueChip(label: due, tone: tone),
                               const SizedBox(width: KansoSpacing.xs),

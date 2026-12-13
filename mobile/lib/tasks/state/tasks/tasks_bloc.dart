@@ -44,6 +44,14 @@ class TasksBloc extends Bloc<TasksEvent, TasksState> {
       emit(state.copyWith(showDone: event.showDone));
       await _read(emit);
     }, transformer: restartable());
+    on<TasksPriorityChosenEvent>((event, emit) async {
+      emit(state.copyWith(priority: event.priority));
+      await _read(emit);
+    }, transformer: restartable());
+    on<TasksSortChosenEvent>((event, emit) async {
+      emit(state.copyWith(sort: event.sort));
+      await _read(emit);
+    }, transformer: restartable());
     on<TasksChangesReceivedEvent>(
       (event, emit) => _read(emit),
       transformer: debounceRestartable<TasksChangesReceivedEvent>(

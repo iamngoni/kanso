@@ -40,6 +40,7 @@ pub struct _HomeHeaderInfo {
     pub line: String,
     pub has_home_note: bool,
     pub home_note_id: String,
+    pub plan_line: String,
 }
 
 #[frb(mirror(HomePanel))]

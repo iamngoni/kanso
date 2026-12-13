@@ -20,6 +20,7 @@ import '../../../core/views/widgets/kanso_sheet_group.dart';
 import '../../../draft/views/widgets/draft_from_group.dart';
 import '../../../injection.dart';
 import '../../../lock/state/lock_status/lock_status_bloc.dart';
+import '../../../plan/views/widgets/plan_settings_sheet.dart';
 import '../../../publish/views/widgets/publish_sheet.dart';
 import '../../../sharing/views/widgets/share_notebook_sheet.dart';
 import 'library_actions.dart';
@@ -240,6 +241,13 @@ class NotebookActionsSheet extends StatelessWidget {
               icon: KansoIcons.pencil,
               label: l10n.libraryRenameNotebook,
               onTap: () => closeThen(rename),
+            ),
+            KansoSettingsRow(
+              icon: KansoIcons.listChecks,
+              label: l10n.planSettingsAction,
+              onTap: () => closeThen(
+                () => PlanSettingsSheet.show(host, notebook.id),
+              ),
             ),
             KansoSettingsRow(
               icon: KansoIcons.shapes,

@@ -12,43 +12,43 @@ pub use kanso_mobile::WhenHint;
 pub use kanso_mobile::{
     AccountDetails, AccountState, AccountStep, AiSummary, ApprovalPhase, ApprovalPrompt,
     ApprovalWait, AttachmentFile, BindingAnswer, BindingQuestion, BoardCard, BoardColumn,
-    BoardKind, BoardLane, BoardSetup, BoardView, BookSort, BriefNote, BriefPrefs, BriefReminder,
-    BriefView, BuiltinTheme, CalendarDay, CaptureOutcome, CaptureTarget, CardKey, CardMoved,
-    Changed, ColorChoice, ColorRow, CommentPlacement, CommentRow, Completion, CompletionItem,
-    CompletionKind, CopiedLink, CostSummary, CursorMark, DateChoice, DateChoices, DateField,
-    DayDate, DeviceRow, DiagramKind, DiagramRenderer, DiscoveryMeasure, DropsSaved, DueChipRow,
-    DueTone, EditCommand, EditOutcome, EditorContext, EditorEvent, EditorRun, EditorSnapshot,
-    ExportedPage, FilesMigration, FoldState, FormatKind, GalleryColors, GalleryItem, GalleryKind,
-    GoalSetting, GraphEdgeRow, GraphFilter, GraphLayout, GraphNodeRow, GraphRequest, HistoryState,
-    Hit, IconChoice, IconThemeRow, ImageToRead, ImportEvent, ImportFound, ImportPhase,
-    ImportProgress, ImportSource, ImportSummary, InterruptedLock, InvitationRow, JoinRow,
-    KansoError, LaneChange, LaneEdited, LaneRemoval, LibraryOverview, LinkTarget,
-    LinkedProviderRow, ListPlace, ListQuery, ListShape, LiveBatch, LiveDocBlock, LiveDocBlockKind,
-    LiveDocLink, LiveDocLinkKind, LiveDocMarker, LiveDocMarkerKind, LiveDocStyle, LiveDocStyleKind,
-    LiveDocWidget, LiveDocument, LiveKind, LiveLine, LiveRun, LiveStatus, LocalTime,
-    LockCopyNotice, LockEvent, LockReason, LockState, LockStatus, LockSummary, LockedInfo,
-    LoopAction, LoopProposal, LoopScan, MadeNote, MadeNotebook, MeaningResult, MemberRow,
-    MentionSpan, MigrationOutcome, Moment, MonthGrid, NewNote, NewNotebookKind, NoteChange,
-    NoteList, NoteMeaning, NoteRow, NoteView, NotebookRole, NotebookRow, OnThisDayRow,
-    OpenLoopItem, OpenLoopKind, OpenLoopsBoard, OpenedDocuments, OpenedFile, PairingCode,
-    PaletteDto, PasskeyFailure, PasskeyRequest, PasskeyRequestKind, PasskeyRow, PdfHighlightChange,
-    PdfHighlightRow, PdfInkRow, PdfNotes, PersonLookup, PersonRow, PickKind, PickOutcome,
-    PlannedNotice, PreviewAlign, PreviewBlock, PreviewCanvasNotice, PreviewCanvasShown,
-    PreviewCell, PreviewCodeRun, PreviewFigureKind, PreviewInline, PreviewLink, PreviewListItem,
-    PreviewOptions, PreviewQueryRow, PreviewRow, PreviewSourcedBlock, PreviewSvg, PreviewTaskBox,
-    PromptState, Property, PropertyChoice, PropertyKind, PropertyPick, ProviderEvent, ProviderKind,
-    PushEnvironmentKind, PushPlatformKind, QuotaLimit, Range16, RecoveryKeyText, RelatedRow,
-    RelatedState, RelatedStatus, ReminderAnswer, ReminderNote, ReminderPlan, Replacement,
-    ResurfaceResult, ResurfaceRow, ReviewFinished, ReviewSaved, ReviewTheme, ReviewView,
-    ReviewWritten, RunBatch, SaveState, Saved, SealPhase, SealProgress, SearchScope, ServerInfo,
-    ServerMethods, Share, ShareFile, ShareInfo, ShareLinkRow, ShareRole, SharedEvent,
-    ShortcutEntry, ShortcutPlace, ShortcutSection, SignOutReasonKind, SignedUp, SortKey, SpanRow,
-    StarterInfo, StarterTagInfo, StatusChoice, StatusCount, StyledRun, SuggestedTag, SvgRow,
-    SyncAccount, SyncIntervalOption, SyncPhase, SyncProblemKind, SyncReportRow, SyncSettingsRow,
-    SyncStatus, SyncStatusLine, SyncTone, SyntaxStyleRow, Table, TableRow, TagPlaces, TagRow,
-    TagTreeRow, TaskBoard, TaskCaptured, TaskGroupKind, TaskItem, TaskListQuery, TaskPlace,
-    TaskSection, TemplateRow, TextChange, ThemeTokens, ThemedIcon, TickNested, Ticked, TwinRow,
-    VisibleNotebook, ZoneRow,
+    BoardKind, BoardLane, BoardOrderChoice, BoardSetup, BoardView, BookSort, BriefNote, BriefPrefs,
+    BriefReminder, BriefView, BuiltinTheme, CalendarDay, CaptureOutcome, CaptureTarget, CardKey,
+    CardMoved, CardPriority, CardProgress, Changed, ColorChoice, ColorRow, CommentPlacement,
+    CommentRow, Completion, CompletionItem, CompletionKind, CopiedLink, CostSummary, CursorMark,
+    DateChoice, DateChoices, DateField, DayDate, DeviceRow, DiagramKind, DiagramRenderer,
+    DiscoveryMeasure, DropsSaved, DueChipRow, DueTone, EditCommand, EditOutcome, EditorContext,
+    EditorEvent, EditorRun, EditorSnapshot, ExportedPage, FilesMigration, FoldState, FormatKind,
+    GalleryColors, GalleryItem, GalleryKind, GoalSetting, GraphEdgeRow, GraphFilter, GraphLayout,
+    GraphNodeRow, GraphRequest, HistoryState, Hit, IconChoice, IconThemeRow, ImageToRead,
+    ImportEvent, ImportFound, ImportPhase, ImportProgress, ImportSource, ImportSummary,
+    InterruptedLock, InvitationRow, JoinRow, KansoError, LaneChange, LaneEdited, LaneRemoval,
+    LibraryOverview, LinkTarget, LinkedProviderRow, ListPlace, ListQuery, ListShape, LiveBatch,
+    LiveDocBlock, LiveDocBlockKind, LiveDocLink, LiveDocLinkKind, LiveDocMarker, LiveDocMarkerKind,
+    LiveDocStyle, LiveDocStyleKind, LiveDocWidget, LiveDocument, LiveKind, LiveLine, LiveRun,
+    LiveStatus, LocalTime, LockCopyNotice, LockEvent, LockReason, LockState, LockStatus,
+    LockSummary, LockedInfo, LoopAction, LoopProposal, LoopScan, MadeNote, MadeNotebook,
+    MeaningResult, MemberRow, MentionSpan, MigrationOutcome, Moment, MonthGrid, NewNote,
+    NewNotebookKind, NoteChange, NoteList, NoteMeaning, NoteRow, NoteView, NotebookRole,
+    NotebookRow, OnThisDayRow, OpenLoopItem, OpenLoopKind, OpenLoopsBoard, OpenedDocuments,
+    OpenedFile, PairingCode, PaletteDto, PasskeyFailure, PasskeyRequest, PasskeyRequestKind,
+    PasskeyRow, PdfHighlightChange, PdfHighlightRow, PdfInkRow, PdfNotes, PersonLookup, PersonRow,
+    PickKind, PickOutcome, PlannedNotice, PreviewAlign, PreviewBlock, PreviewCanvasNotice,
+    PreviewCanvasShown, PreviewCell, PreviewCodeRun, PreviewFigureKind, PreviewInline, PreviewLink,
+    PreviewListItem, PreviewOptions, PreviewQueryRow, PreviewRow, PreviewSourcedBlock, PreviewSvg,
+    PreviewTaskBox, PromptState, Property, PropertyChoice, PropertyKind, PropertyPick,
+    ProviderEvent, ProviderKind, PushEnvironmentKind, PushPlatformKind, QuotaLimit, Range16,
+    RecoveryKeyText, RelatedRow, RelatedState, RelatedStatus, ReminderAnswer, ReminderNote,
+    ReminderPlan, Replacement, ResurfaceResult, ResurfaceRow, ReviewFinished, ReviewSaved,
+    ReviewTheme, ReviewView, ReviewWritten, RunBatch, SaveState, Saved, SealPhase, SealProgress,
+    SearchScope, ServerInfo, ServerMethods, Share, ShareFile, ShareInfo, ShareLinkRow, ShareRole,
+    SharedEvent, ShortcutEntry, ShortcutPlace, ShortcutSection, SignOutReasonKind, SignedUp,
+    SortKey, SpanRow, StarterInfo, StarterTagInfo, StatusChoice, StatusCount, StyledRun,
+    SuggestedTag, SvgRow, SyncAccount, SyncIntervalOption, SyncPhase, SyncProblemKind,
+    SyncReportRow, SyncSettingsRow, SyncStatus, SyncStatusLine, SyncTone, SyntaxStyleRow, Table,
+    TableRow, TagPlaces, TagRow, TagTreeRow, TaskBoard, TaskCaptured, TaskGroupKind, TaskItem,
+    TaskListQuery, TaskPlace, TaskPriority, TaskSection, TaskSort, TemplateRow, TextChange,
+    ThemeTokens, ThemedIcon, TickNested, Ticked, TwinRow, VisibleNotebook, ZoneRow,
 };
 pub use kanso_mobile::{
     BookEndedRow, BookInvitationRow, BookMemberRow, BookRole, BookShareCheck, BookShareInfo,
@@ -181,6 +181,21 @@ pub struct _TaskListQuery {
     pub notebook_id: Option<String>,
     pub show_done: bool,
     pub kept: Vec<String>,
+    pub priority: Option<TaskPriority>,
+    pub sort: TaskSort,
+}
+
+#[frb(mirror(TaskPriority))]
+pub enum _TaskPriority {
+    High,
+    Medium,
+    Low,
+}
+
+#[frb(mirror(TaskSort))]
+pub enum _TaskSort {
+    Due,
+    Priority,
 }
 
 #[frb(mirror(TaskGroupKind))]
@@ -214,6 +229,7 @@ pub struct _TaskItem {
     pub due_label: Option<String>,
     pub due_tone: Option<DueTone>,
     pub repeat_label: Option<String>,
+    pub priority: Option<TaskPriority>,
 }
 
 #[frb(mirror(TaskSection))]
@@ -2228,6 +2244,22 @@ pub struct _BoardCard {
     pub due_chip: Option<DueChipRow>,
     pub checked: bool,
     pub locked: bool,
+    pub priority: Option<CardPriority>,
+    pub blocked: bool,
+    pub blocked_by: Vec<String>,
+    pub progress: Option<CardProgress>,
+}
+
+#[frb(mirror(CardPriority))]
+pub struct _CardPriority {
+    pub label: String,
+    pub rank: u32,
+}
+
+#[frb(mirror(CardProgress))]
+pub struct _CardProgress {
+    pub done: u32,
+    pub total: u32,
 }
 
 #[frb(mirror(BoardColumn))]
@@ -2241,6 +2273,7 @@ pub struct _BoardColumn {
 pub struct _BoardView {
     pub kind: BoardKind,
     pub columns: Vec<BoardColumn>,
+    pub plan_book: Option<String>,
     pub setup: Option<BoardSetup>,
 }
 
@@ -2251,6 +2284,14 @@ pub struct _BoardSetup {
     pub groupable: Vec<String>,
     pub lanes: Vec<String>,
     pub show_unset: bool,
+    pub order: BoardOrderChoice,
+}
+
+#[frb(mirror(BoardOrderChoice))]
+pub enum _BoardOrderChoice {
+    Manual,
+    Priority,
+    End,
 }
 
 #[frb(mirror(CardMoved))]

@@ -21,6 +21,8 @@ import '../../../core/views/widgets/kanso_settings_row.dart';
 import '../../../core/views/widgets/kanso_switch.dart';
 import '../../../core/views/widgets/kanso_text_field.dart';
 import '../../../core/views/widgets/sheet_header.dart';
+import '../../../plan/utils/plan_labels.dart';
+import '../../../plan/views/widgets/plan_settings_sheet.dart';
 import '../../state/board/board_bloc.dart';
 
 /// How a notebook's board is laid out: what it is grouped by and, when that
@@ -69,8 +71,28 @@ class BoardSettingsSheet extends StatelessWidget {
                 if (state.removal case final removal?)
                   _Removal(removal: removal, propertyKey: key),
                 _ShowUnset(setup: setup, propertyKey: key),
+                _Order(setup: setup),
               ],
             ],
+            if (state.data?.planBook case final book?)
+              _Section(
+                title: l10n.planSettingsTitle,
+                children: <Widget>[
+                  KansoSettingsRow(
+                    icon: KansoIcons.listChecks,
+                    label: l10n.planSettingsAction,
+                    chevron: true,
+                    onTap: () {
+                      final host = Navigator.of(
+                        context,
+                        rootNavigator: true,
+                      ).overlay!.context;
+                      Navigator.of(context).pop();
+                      PlanSettingsSheet.show(host, book);
+                    },
+                  ),
+                ],
+              ),
             if (state.settingsError case final error?)
               Padding(
                 padding: const EdgeInsets.fromLTRB(
@@ -105,6 +127,31 @@ class _Section extends StatelessWidget {
         0,
       ),
       child: KansoGroupedSection(title: title, children: children),
+    );
+  }
+}
+
+/// How the cards in each lane are ordered: as arranged, by priority or by
+/// end date.
+class _Order extends StatelessWidget {
+  const _Order({required this.setup});
+
+  final BoardSetup setup;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final bloc = context.read<BoardBloc>();
+    return _Section(
+      title: l10n.boardOrderTitle,
+      children: <Widget>[
+        for (final order in BoardOrderChoice.values)
+          KansoCheckRow(
+            label: boardOrderLabel(l10n, order),
+            checked: setup.order == order,
+            onTap: () => bloc.add(BoardEvent.orderChanged(order)),
+          ),
+      ],
     );
   }
 }

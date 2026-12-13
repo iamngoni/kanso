@@ -11,6 +11,7 @@ import 'package:kanso/core/bridge/api/types.dart';
 import 'package:kanso/core/models/data/application_error.dart';
 import 'package:kanso/core/models/repos/abs/library_repository.dart';
 import 'package:kanso/injection.dart';
+import 'package:kanso/plan/models/repos/abs/plan_repository.dart';
 
 import 'helpers/flow_driver.dart';
 import 'helpers/seed_library.dart';
@@ -97,6 +98,52 @@ void main() {
       reason: 'the task in the Done column',
     );
     expect(find.bySemanticsLabel('Mark not done'), findsWidgets);
+    expect(find.byType(Scaffold), findsWidgets);
+
+    semantics.dispose();
+  });
+
+  testWidgets('a plan: usual names set, a blocked note', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await startApp(tester);
+    await seedLibrary();
+    final library = getIt<LibraryRepository>();
+    final plan = getIt<PlanRepository>();
+
+    final made = (await library.createNotebook('Roadmap')).fold(
+      (error) => throw StateError('$error'),
+      (notebook) => notebook,
+    );
+    final bookId = made.notebook.id;
+
+    // The settings sheet's "Use the usual names", then Save.
+    final draft = (await plan.usualNames(bookId)).fold(
+      (error) => throw StateError('$error'),
+      (draft) => draft,
+    );
+    expect((await plan.save(bookId, draft)).isRight(), isTrue);
+
+    // One note waits for another, so its card is blocked.
+    Future<String> note(String title, String body) async {
+      final saved = await library.create(
+        NewNote(notebookId: bookId, title: title, body: body),
+      );
+      return saved.fold(
+        (error) => throw StateError('$error'),
+        (saved) => saved.id,
+      );
+    }
+
+    await note('Design', '# Design\n');
+    final build = await note(
+      'Build',
+      '---\nblocked_by: ["[[Design]]"]\n---\n# Build\n',
+    );
+    final blocked = (await plan.notePlan(build)).fold(
+      (error) => throw StateError('$error'),
+      (value) => value,
+    );
+    expect(blocked?.blocked, isTrue);
     expect(find.byType(Scaffold), findsWidgets);
 
     semantics.dispose();

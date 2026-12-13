@@ -44,6 +44,7 @@ import '../../../note/views/widgets/resurface_pill.dart';
 import '../../../note_list/views/widgets/note_list_notice.dart';
 import '../../../people/models/repos/abs/people_repository.dart';
 import '../../../people/views/widgets/page_panel.dart';
+import '../../../plan/views/widgets/note_plan_section.dart';
 import '../../../sharing/state/comments/comments_bloc.dart';
 import '../../../sharing/state/shared_note_status/shared_note_status_bloc.dart';
 import '../../../sharing/views/widgets/comment_compose_sheet.dart';
@@ -892,6 +893,7 @@ class _NoteEditorContentState extends State<NoteEditorContent> {
                 ),
               ),
             ),
+            NotePlanSection(noteId: note.state.noteId, readOnly: readOnly),
           ],
         ),
       ),

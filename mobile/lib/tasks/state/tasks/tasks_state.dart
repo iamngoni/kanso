@@ -15,6 +15,12 @@ abstract class TasksState with _$TasksState {
     /// Whether done tasks show too, in Completed.
     @Default(false) bool showDone,
 
+    /// Only tasks of this priority show; null for every priority.
+    TaskPriority? priority,
+
+    /// How the tasks in each group are ordered.
+    @Default(TaskSort.due) TaskSort sort,
+
     /// The keys of the tasks ticked since the place opened: they stay where
     /// they were, struck through, until it is opened again.
     @Default(<String>[]) List<String> kept,
@@ -32,8 +38,13 @@ abstract class TasksState with _$TasksState {
   const TasksState._();
 
   /// The query that reads [board].
-  TaskListQuery get query =>
-      TaskListQuery(notebookId: notebookId, showDone: showDone, kept: kept);
+  TaskListQuery get query => TaskListQuery(
+    notebookId: notebookId,
+    showDone: showDone,
+    kept: kept,
+    priority: priority,
+    sort: sort,
+  );
 
   /// How many tasks are listed.
   int get count =>

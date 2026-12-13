@@ -8,6 +8,7 @@
 use kanso_core::dates::DateTime;
 use kanso_core::due_phrase;
 use kanso_core::due_phrase_model::DateOrder;
+use kanso_core::plan::Priority;
 use kanso_core::tasks::{due_token, task_items};
 use kanso_engine::tasks::{date_choices, date_query};
 
@@ -74,6 +75,9 @@ pub fn parse_choices(before_caret: &str, now: DateTime) -> Option<DateChoices> {
     if let Some(choices) = repeat_choices(before_caret) {
         return Some(choices);
     }
+    if let Some(choices) = priority_choices(before_caret) {
+        return Some(choices);
+    }
     let (at, query) = date_query(before_caret)?;
     let choices: Vec<DateChoice> = date_choices(query, now.date)
         .into_iter()
@@ -85,6 +89,43 @@ pub fn parse_choices(before_caret: &str, now: DateTime) -> Option<DateChoices> {
         .collect();
     (!choices.is_empty()).then(|| DateChoices {
         start: units(before_caret, at),
+        choices,
+    })
+}
+
+/// The `!` list: after a `!` that stands alone in an open task, the
+/// priorities (`!high`, `!medium`, `!low`) that start with what was typed.
+/// Nothing once a whole one is typed.
+fn priority_choices(before: &str) -> Option<DateChoices> {
+    if task_items(&format!("{before}x")).is_empty() {
+        return None;
+    }
+    let at = before.rfind('!')?;
+    if before[..at]
+        .chars()
+        .next_back()
+        .is_some_and(|c| !c.is_whitespace())
+    {
+        return None;
+    }
+    let typed = before[at + 1..].to_lowercase();
+    if !typed.chars().all(|c| c.is_ascii_alphabetic()) {
+        return None;
+    }
+    let choices: Vec<DateChoice> = Priority::ALL
+        .into_iter()
+        .filter(|priority| {
+            let word = &priority.token()[1..];
+            word.starts_with(&typed) && word != typed
+        })
+        .map(|priority| DateChoice {
+            label: format!("{} priority", priority.label()),
+            detail: Some(priority.token().to_owned()),
+            insert: priority.token().to_owned(),
+        })
+        .collect();
+    (!choices.is_empty()).then(|| DateChoices {
+        start: units(before, at),
         choices,
     })
 }

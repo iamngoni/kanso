@@ -49,6 +49,7 @@ class BoardBloc extends Bloc<BoardEvent, BoardState> {
       (event, emit) => emit(state.copyWith(notice: null)),
     );
     on<BoardGroupChangedEvent>(_onGroupChanged, transformer: sequential());
+    on<BoardOrderChangedEvent>(_onOrderChanged, transformer: sequential());
     on<BoardShowUnsetChangedEvent>(
       _onShowUnsetChanged,
       transformer: sequential(),
@@ -202,6 +203,16 @@ class BoardBloc extends Bloc<BoardEvent, BoardState> {
     final book = _bookId;
     if (book != null) {
       await _settle(emit, _board.setGroup(book, event.by));
+    }
+  }
+
+  Future<void> _onOrderChanged(
+    BoardOrderChangedEvent event,
+    Emitter<BoardState> emit,
+  ) async {
+    final book = _bookId;
+    if (book != null) {
+      await _settle(emit, _board.setOrder(book, event.order));
     }
   }
 

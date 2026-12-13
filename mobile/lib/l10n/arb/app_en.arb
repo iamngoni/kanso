@@ -10599,5 +10599,245 @@
         "type": "int"
       }
     }
+  },
+  "planSettingsAction": "Plan settings…",
+  "@planSettingsAction": {
+    "description": "The menu row that opens a notebook’s plan settings."
+  },
+  "planSettingsTitle": "Plan settings",
+  "@planSettingsTitle": {
+    "description": "The title of the sheet that says which properties a notebook’s plan reads."
+  },
+  "planSettingsCancel": "Cancel",
+  "@planSettingsCancel": {
+    "description": "The button that closes plan settings without saving."
+  },
+  "planSettingsSave": "Save",
+  "@planSettingsSave": {
+    "description": "The button that saves plan settings."
+  },
+  "planSettingsUsualNames": "Use the usual names",
+  "@planSettingsUsualNames": {
+    "description": "The button that sets every plan row to the property with its usual name."
+  },
+  "planSettingsNone": "None",
+  "@planSettingsNone": {
+    "description": "The choice that leaves a plan row without a property."
+  },
+  "planSettingsNewProperty": "New property…",
+  "@planSettingsNewProperty": {
+    "description": "The choice that makes the property a plan row usually reads."
+  },
+  "planSettingsMissing": "{key} (missing)",
+  "@planSettingsMissing": {
+    "description": "A plan row whose property is gone or no longer fits.",
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "planSettingsPickTitle": "{role}",
+  "@planSettingsPickTitle": {
+    "description": "The title of the sheet that picks the property for a plan row.",
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "planSettingsFailed": "Plan settings couldn’t be saved.",
+  "@planSettingsFailed": {
+    "description": "Shown when saving plan settings failed for no reason of the person’s."
+  },
+  "planSettingsLoadFailed": "Plan settings couldn’t be read.",
+  "@planSettingsLoadFailed": {
+    "description": "Shown when plan settings can’t be loaded."
+  },
+  "boardOrderTitle": "Order cards",
+  "@boardOrderTitle": {
+    "description": "The heading over the choice of how cards are ordered in a lane."
+  },
+  "boardOrderManual": "Manual",
+  "@boardOrderManual": {
+    "description": "Cards stay where the person put them."
+  },
+  "boardOrderPriority": "Priority",
+  "@boardOrderPriority": {
+    "description": "Cards are ordered highest priority first."
+  },
+  "boardOrderEnd": "End date",
+  "@boardOrderEnd": {
+    "description": "Cards are ordered earliest end date first."
+  },
+  "boardCardBlockedBy": "Blocked by {titles}",
+  "@boardCardBlockedBy": {
+    "description": "The words on a blocked card, and its tooltip.",
+    "placeholders": {
+      "titles": {
+        "type": "String"
+      }
+    }
+  },
+  "boardCardProgress": "{done}/{total}",
+  "@boardCardProgress": {
+    "description": "A card’s progress, done of total.",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "boardCardProgressLabel": "{done} of {total} done",
+  "@boardCardProgressLabel": {
+    "description": "What a screen reader says for a card’s progress bar.",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "boardCardPriorityLabel": "Priority {priority}",
+  "@boardCardPriorityLabel": {
+    "description": "What a screen reader says for a card’s priority chip.",
+    "placeholders": {
+      "priority": {
+        "type": "String"
+      }
+    }
+  },
+  "taskPriorityHigh": "High",
+  "@taskPriorityHigh": {
+    "description": "The chip of a task marked !high."
+  },
+  "taskPriorityMedium": "Medium",
+  "@taskPriorityMedium": {
+    "description": "The chip of a task marked !medium."
+  },
+  "taskPriorityLow": "Low",
+  "@taskPriorityLow": {
+    "description": "The chip of a task marked !low."
+  },
+  "tasksSortHeader": "Sort",
+  "@tasksSortHeader": {
+    "description": "The heading over the choice of how tasks are ordered."
+  },
+  "tasksSortDue": "Due date",
+  "@tasksSortDue": {
+    "description": "Tasks are ordered by due date."
+  },
+  "tasksSortPriority": "Priority",
+  "@tasksSortPriority": {
+    "description": "Tasks are ordered high priority first, then by due date."
+  },
+  "tasksPriorityHeader": "Priority",
+  "@tasksPriorityHeader": {
+    "description": "The heading over the choice of a priority to filter tasks by."
+  },
+  "tasksPriorityAny": "Any priority",
+  "@tasksPriorityAny": {
+    "description": "The choice that shows tasks of every priority."
+  },
+  "notePlanBlockedBy": "Blocked by",
+  "@notePlanBlockedBy": {
+    "description": "The label of the row of notes a note waits for."
+  },
+  "notePlanBlocking": "Blocking",
+  "@notePlanBlocking": {
+    "description": "The label of the row of notes that wait for this note."
+  },
+  "notePlanProgress": "Progress",
+  "@notePlanProgress": {
+    "description": "The label of the row that shows how much of a note’s work is done."
+  },
+  "notePlanAdd": "Add…",
+  "@notePlanAdd": {
+    "description": "The button that picks a note this note waits for."
+  },
+  "notePlanMissingNote": "No note called “{title}”",
+  "@notePlanMissingNote": {
+    "description": "The tooltip of a link to a note that does not exist.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "notePlanRemove": "Remove {title}",
+  "@notePlanRemove": {
+    "description": "What a screen reader says for the button that takes a blocker away.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "notePlanDone": "{title}, done",
+  "@notePlanDone": {
+    "description": "What a screen reader says for a blocker that is done.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "notePlanNotDone": "{title}, not done",
+  "@notePlanNotDone": {
+    "description": "What a screen reader says for a blocker that is not done.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "notePlanProgressWords": "{done} of {total} done",
+  "@notePlanProgressWords": {
+    "description": "The words beside a note’s progress bar.",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "notePlanProgressDetail": "{children, plural, =1{1 child note} other{{children} child notes}}, {tasks, plural, =1{1 task} other{{tasks} tasks}}",
+  "@notePlanProgressDetail": {
+    "description": "What a note’s progress is made of.",
+    "placeholders": {
+      "children": {
+        "type": "int"
+      },
+      "tasks": {
+        "type": "int"
+      }
+    }
+  },
+  "notePlanPickerTitle": "Blocked by",
+  "@notePlanPickerTitle": {
+    "description": "The title of the sheet that picks the note this note waits for."
+  },
+  "notePlanPickerHint": "Search notes",
+  "@notePlanPickerHint": {
+    "description": "The hint of the field that searches the notes to wait for."
+  },
+  "notePlanPickerEmpty": "No notes found.",
+  "@notePlanPickerEmpty": {
+    "description": "Shown when no note has the typed title."
+  },
+  "notePlanFailed": "That couldn’t be changed.",
+  "@notePlanFailed": {
+    "description": "Shown when adding or removing a blocker failed."
+  },
+  "scheduleMilestone": "Milestone",
+  "@scheduleMilestone": {
+    "description": "What a screen reader says for a milestone’s diamond."
   }
 }

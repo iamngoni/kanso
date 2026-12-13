@@ -44,6 +44,8 @@ pub mod pdf;
 pub mod pdf_types;
 pub mod people;
 pub mod people_types;
+pub mod plan;
+pub mod plan_types;
 pub mod player;
 pub mod player_types;
 pub mod publish;

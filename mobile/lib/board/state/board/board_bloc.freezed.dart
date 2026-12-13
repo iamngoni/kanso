@@ -55,7 +55,7 @@ extension BoardEventPatterns on BoardEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( BoardStartedEvent value)?  started,TResult Function( BoardKindChangedEvent value)?  kindChanged,TResult Function( BoardChangesReceivedEvent value)?  changesReceived,TResult Function( BoardRetriedEvent value)?  retried,TResult Function( BoardCardMovedEvent value)?  cardMoved,TResult Function( BoardNoticeDismissedEvent value)?  noticeDismissed,TResult Function( BoardGroupChangedEvent value)?  groupChanged,TResult Function( BoardShowUnsetChangedEvent value)?  showUnsetChanged,TResult Function( BoardLaneEditedEvent value)?  laneEdited,TResult Function( BoardLaneRemovalRequestedEvent value)?  laneRemovalRequested,TResult Function( BoardRemovalTargetChosenEvent value)?  removalTargetChosen,TResult Function( BoardRemovalConfirmedEvent value)?  removalConfirmed,TResult Function( BoardRemovalCancelledEvent value)?  removalCancelled,TResult Function( BoardUndoneEvent value)?  undone,TResult Function( BoardSettingsClosedEvent value)?  settingsClosed,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( BoardStartedEvent value)?  started,TResult Function( BoardKindChangedEvent value)?  kindChanged,TResult Function( BoardChangesReceivedEvent value)?  changesReceived,TResult Function( BoardRetriedEvent value)?  retried,TResult Function( BoardCardMovedEvent value)?  cardMoved,TResult Function( BoardNoticeDismissedEvent value)?  noticeDismissed,TResult Function( BoardGroupChangedEvent value)?  groupChanged,TResult Function( BoardOrderChangedEvent value)?  orderChanged,TResult Function( BoardShowUnsetChangedEvent value)?  showUnsetChanged,TResult Function( BoardLaneEditedEvent value)?  laneEdited,TResult Function( BoardLaneRemovalRequestedEvent value)?  laneRemovalRequested,TResult Function( BoardRemovalTargetChosenEvent value)?  removalTargetChosen,TResult Function( BoardRemovalConfirmedEvent value)?  removalConfirmed,TResult Function( BoardRemovalCancelledEvent value)?  removalCancelled,TResult Function( BoardUndoneEvent value)?  undone,TResult Function( BoardSettingsClosedEvent value)?  settingsClosed,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case BoardStartedEvent() when started != null:
@@ -65,7 +65,8 @@ return changesReceived(_that);case BoardRetriedEvent() when retried != null:
 return retried(_that);case BoardCardMovedEvent() when cardMoved != null:
 return cardMoved(_that);case BoardNoticeDismissedEvent() when noticeDismissed != null:
 return noticeDismissed(_that);case BoardGroupChangedEvent() when groupChanged != null:
-return groupChanged(_that);case BoardShowUnsetChangedEvent() when showUnsetChanged != null:
+return groupChanged(_that);case BoardOrderChangedEvent() when orderChanged != null:
+return orderChanged(_that);case BoardShowUnsetChangedEvent() when showUnsetChanged != null:
 return showUnsetChanged(_that);case BoardLaneEditedEvent() when laneEdited != null:
 return laneEdited(_that);case BoardLaneRemovalRequestedEvent() when laneRemovalRequested != null:
 return laneRemovalRequested(_that);case BoardRemovalTargetChosenEvent() when removalTargetChosen != null:
@@ -91,7 +92,7 @@ return settingsClosed(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( BoardStartedEvent value)  started,required TResult Function( BoardKindChangedEvent value)  kindChanged,required TResult Function( BoardChangesReceivedEvent value)  changesReceived,required TResult Function( BoardRetriedEvent value)  retried,required TResult Function( BoardCardMovedEvent value)  cardMoved,required TResult Function( BoardNoticeDismissedEvent value)  noticeDismissed,required TResult Function( BoardGroupChangedEvent value)  groupChanged,required TResult Function( BoardShowUnsetChangedEvent value)  showUnsetChanged,required TResult Function( BoardLaneEditedEvent value)  laneEdited,required TResult Function( BoardLaneRemovalRequestedEvent value)  laneRemovalRequested,required TResult Function( BoardRemovalTargetChosenEvent value)  removalTargetChosen,required TResult Function( BoardRemovalConfirmedEvent value)  removalConfirmed,required TResult Function( BoardRemovalCancelledEvent value)  removalCancelled,required TResult Function( BoardUndoneEvent value)  undone,required TResult Function( BoardSettingsClosedEvent value)  settingsClosed,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( BoardStartedEvent value)  started,required TResult Function( BoardKindChangedEvent value)  kindChanged,required TResult Function( BoardChangesReceivedEvent value)  changesReceived,required TResult Function( BoardRetriedEvent value)  retried,required TResult Function( BoardCardMovedEvent value)  cardMoved,required TResult Function( BoardNoticeDismissedEvent value)  noticeDismissed,required TResult Function( BoardGroupChangedEvent value)  groupChanged,required TResult Function( BoardOrderChangedEvent value)  orderChanged,required TResult Function( BoardShowUnsetChangedEvent value)  showUnsetChanged,required TResult Function( BoardLaneEditedEvent value)  laneEdited,required TResult Function( BoardLaneRemovalRequestedEvent value)  laneRemovalRequested,required TResult Function( BoardRemovalTargetChosenEvent value)  removalTargetChosen,required TResult Function( BoardRemovalConfirmedEvent value)  removalConfirmed,required TResult Function( BoardRemovalCancelledEvent value)  removalCancelled,required TResult Function( BoardUndoneEvent value)  undone,required TResult Function( BoardSettingsClosedEvent value)  settingsClosed,}){
 final _that = this;
 switch (_that) {
 case BoardStartedEvent():
@@ -101,7 +102,8 @@ return changesReceived(_that);case BoardRetriedEvent():
 return retried(_that);case BoardCardMovedEvent():
 return cardMoved(_that);case BoardNoticeDismissedEvent():
 return noticeDismissed(_that);case BoardGroupChangedEvent():
-return groupChanged(_that);case BoardShowUnsetChangedEvent():
+return groupChanged(_that);case BoardOrderChangedEvent():
+return orderChanged(_that);case BoardShowUnsetChangedEvent():
 return showUnsetChanged(_that);case BoardLaneEditedEvent():
 return laneEdited(_that);case BoardLaneRemovalRequestedEvent():
 return laneRemovalRequested(_that);case BoardRemovalTargetChosenEvent():
@@ -123,7 +125,7 @@ return settingsClosed(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( BoardStartedEvent value)?  started,TResult? Function( BoardKindChangedEvent value)?  kindChanged,TResult? Function( BoardChangesReceivedEvent value)?  changesReceived,TResult? Function( BoardRetriedEvent value)?  retried,TResult? Function( BoardCardMovedEvent value)?  cardMoved,TResult? Function( BoardNoticeDismissedEvent value)?  noticeDismissed,TResult? Function( BoardGroupChangedEvent value)?  groupChanged,TResult? Function( BoardShowUnsetChangedEvent value)?  showUnsetChanged,TResult? Function( BoardLaneEditedEvent value)?  laneEdited,TResult? Function( BoardLaneRemovalRequestedEvent value)?  laneRemovalRequested,TResult? Function( BoardRemovalTargetChosenEvent value)?  removalTargetChosen,TResult? Function( BoardRemovalConfirmedEvent value)?  removalConfirmed,TResult? Function( BoardRemovalCancelledEvent value)?  removalCancelled,TResult? Function( BoardUndoneEvent value)?  undone,TResult? Function( BoardSettingsClosedEvent value)?  settingsClosed,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( BoardStartedEvent value)?  started,TResult? Function( BoardKindChangedEvent value)?  kindChanged,TResult? Function( BoardChangesReceivedEvent value)?  changesReceived,TResult? Function( BoardRetriedEvent value)?  retried,TResult? Function( BoardCardMovedEvent value)?  cardMoved,TResult? Function( BoardNoticeDismissedEvent value)?  noticeDismissed,TResult? Function( BoardGroupChangedEvent value)?  groupChanged,TResult? Function( BoardOrderChangedEvent value)?  orderChanged,TResult? Function( BoardShowUnsetChangedEvent value)?  showUnsetChanged,TResult? Function( BoardLaneEditedEvent value)?  laneEdited,TResult? Function( BoardLaneRemovalRequestedEvent value)?  laneRemovalRequested,TResult? Function( BoardRemovalTargetChosenEvent value)?  removalTargetChosen,TResult? Function( BoardRemovalConfirmedEvent value)?  removalConfirmed,TResult? Function( BoardRemovalCancelledEvent value)?  removalCancelled,TResult? Function( BoardUndoneEvent value)?  undone,TResult? Function( BoardSettingsClosedEvent value)?  settingsClosed,}){
 final _that = this;
 switch (_that) {
 case BoardStartedEvent() when started != null:
@@ -133,7 +135,8 @@ return changesReceived(_that);case BoardRetriedEvent() when retried != null:
 return retried(_that);case BoardCardMovedEvent() when cardMoved != null:
 return cardMoved(_that);case BoardNoticeDismissedEvent() when noticeDismissed != null:
 return noticeDismissed(_that);case BoardGroupChangedEvent() when groupChanged != null:
-return groupChanged(_that);case BoardShowUnsetChangedEvent() when showUnsetChanged != null:
+return groupChanged(_that);case BoardOrderChangedEvent() when orderChanged != null:
+return orderChanged(_that);case BoardShowUnsetChangedEvent() when showUnsetChanged != null:
 return showUnsetChanged(_that);case BoardLaneEditedEvent() when laneEdited != null:
 return laneEdited(_that);case BoardLaneRemovalRequestedEvent() when laneRemovalRequested != null:
 return laneRemovalRequested(_that);case BoardRemovalTargetChosenEvent() when removalTargetChosen != null:
@@ -158,7 +161,7 @@ return settingsClosed(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( ListQuery query,  BoardKind kind)?  started,TResult Function( BoardKind kind)?  kindChanged,TResult Function( List<String> ids)?  changesReceived,TResult Function()?  retried,TResult Function( CardKey card,  BoardLane lane)?  cardMoved,TResult Function()?  noticeDismissed,TResult Function( String? by)?  groupChanged,TResult Function( bool show)?  showUnsetChanged,TResult Function( LaneChange change)?  laneEdited,TResult Function( String lane)?  laneRemovalRequested,TResult Function( String? target)?  removalTargetChosen,TResult Function()?  removalConfirmed,TResult Function()?  removalCancelled,TResult Function( int ticket)?  undone,TResult Function()?  settingsClosed,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( ListQuery query,  BoardKind kind)?  started,TResult Function( BoardKind kind)?  kindChanged,TResult Function( List<String> ids)?  changesReceived,TResult Function()?  retried,TResult Function( CardKey card,  BoardLane lane)?  cardMoved,TResult Function()?  noticeDismissed,TResult Function( String? by)?  groupChanged,TResult Function( BoardOrderChoice order)?  orderChanged,TResult Function( bool show)?  showUnsetChanged,TResult Function( LaneChange change)?  laneEdited,TResult Function( String lane)?  laneRemovalRequested,TResult Function( String? target)?  removalTargetChosen,TResult Function()?  removalConfirmed,TResult Function()?  removalCancelled,TResult Function( int ticket)?  undone,TResult Function()?  settingsClosed,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case BoardStartedEvent() when started != null:
 return started(_that.query,_that.kind);case BoardKindChangedEvent() when kindChanged != null:
@@ -167,7 +170,8 @@ return changesReceived(_that.ids);case BoardRetriedEvent() when retried != null:
 return retried();case BoardCardMovedEvent() when cardMoved != null:
 return cardMoved(_that.card,_that.lane);case BoardNoticeDismissedEvent() when noticeDismissed != null:
 return noticeDismissed();case BoardGroupChangedEvent() when groupChanged != null:
-return groupChanged(_that.by);case BoardShowUnsetChangedEvent() when showUnsetChanged != null:
+return groupChanged(_that.by);case BoardOrderChangedEvent() when orderChanged != null:
+return orderChanged(_that.order);case BoardShowUnsetChangedEvent() when showUnsetChanged != null:
 return showUnsetChanged(_that.show);case BoardLaneEditedEvent() when laneEdited != null:
 return laneEdited(_that.change);case BoardLaneRemovalRequestedEvent() when laneRemovalRequested != null:
 return laneRemovalRequested(_that.lane);case BoardRemovalTargetChosenEvent() when removalTargetChosen != null:
@@ -193,7 +197,7 @@ return settingsClosed();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( ListQuery query,  BoardKind kind)  started,required TResult Function( BoardKind kind)  kindChanged,required TResult Function( List<String> ids)  changesReceived,required TResult Function()  retried,required TResult Function( CardKey card,  BoardLane lane)  cardMoved,required TResult Function()  noticeDismissed,required TResult Function( String? by)  groupChanged,required TResult Function( bool show)  showUnsetChanged,required TResult Function( LaneChange change)  laneEdited,required TResult Function( String lane)  laneRemovalRequested,required TResult Function( String? target)  removalTargetChosen,required TResult Function()  removalConfirmed,required TResult Function()  removalCancelled,required TResult Function( int ticket)  undone,required TResult Function()  settingsClosed,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( ListQuery query,  BoardKind kind)  started,required TResult Function( BoardKind kind)  kindChanged,required TResult Function( List<String> ids)  changesReceived,required TResult Function()  retried,required TResult Function( CardKey card,  BoardLane lane)  cardMoved,required TResult Function()  noticeDismissed,required TResult Function( String? by)  groupChanged,required TResult Function( BoardOrderChoice order)  orderChanged,required TResult Function( bool show)  showUnsetChanged,required TResult Function( LaneChange change)  laneEdited,required TResult Function( String lane)  laneRemovalRequested,required TResult Function( String? target)  removalTargetChosen,required TResult Function()  removalConfirmed,required TResult Function()  removalCancelled,required TResult Function( int ticket)  undone,required TResult Function()  settingsClosed,}) {final _that = this;
 switch (_that) {
 case BoardStartedEvent():
 return started(_that.query,_that.kind);case BoardKindChangedEvent():
@@ -202,7 +206,8 @@ return changesReceived(_that.ids);case BoardRetriedEvent():
 return retried();case BoardCardMovedEvent():
 return cardMoved(_that.card,_that.lane);case BoardNoticeDismissedEvent():
 return noticeDismissed();case BoardGroupChangedEvent():
-return groupChanged(_that.by);case BoardShowUnsetChangedEvent():
+return groupChanged(_that.by);case BoardOrderChangedEvent():
+return orderChanged(_that.order);case BoardShowUnsetChangedEvent():
 return showUnsetChanged(_that.show);case BoardLaneEditedEvent():
 return laneEdited(_that.change);case BoardLaneRemovalRequestedEvent():
 return laneRemovalRequested(_that.lane);case BoardRemovalTargetChosenEvent():
@@ -224,7 +229,7 @@ return settingsClosed();}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( ListQuery query,  BoardKind kind)?  started,TResult? Function( BoardKind kind)?  kindChanged,TResult? Function( List<String> ids)?  changesReceived,TResult? Function()?  retried,TResult? Function( CardKey card,  BoardLane lane)?  cardMoved,TResult? Function()?  noticeDismissed,TResult? Function( String? by)?  groupChanged,TResult? Function( bool show)?  showUnsetChanged,TResult? Function( LaneChange change)?  laneEdited,TResult? Function( String lane)?  laneRemovalRequested,TResult? Function( String? target)?  removalTargetChosen,TResult? Function()?  removalConfirmed,TResult? Function()?  removalCancelled,TResult? Function( int ticket)?  undone,TResult? Function()?  settingsClosed,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( ListQuery query,  BoardKind kind)?  started,TResult? Function( BoardKind kind)?  kindChanged,TResult? Function( List<String> ids)?  changesReceived,TResult? Function()?  retried,TResult? Function( CardKey card,  BoardLane lane)?  cardMoved,TResult? Function()?  noticeDismissed,TResult? Function( String? by)?  groupChanged,TResult? Function( BoardOrderChoice order)?  orderChanged,TResult? Function( bool show)?  showUnsetChanged,TResult? Function( LaneChange change)?  laneEdited,TResult? Function( String lane)?  laneRemovalRequested,TResult? Function( String? target)?  removalTargetChosen,TResult? Function()?  removalConfirmed,TResult? Function()?  removalCancelled,TResult? Function( int ticket)?  undone,TResult? Function()?  settingsClosed,}) {final _that = this;
 switch (_that) {
 case BoardStartedEvent() when started != null:
 return started(_that.query,_that.kind);case BoardKindChangedEvent() when kindChanged != null:
@@ -233,7 +238,8 @@ return changesReceived(_that.ids);case BoardRetriedEvent() when retried != null:
 return retried();case BoardCardMovedEvent() when cardMoved != null:
 return cardMoved(_that.card,_that.lane);case BoardNoticeDismissedEvent() when noticeDismissed != null:
 return noticeDismissed();case BoardGroupChangedEvent() when groupChanged != null:
-return groupChanged(_that.by);case BoardShowUnsetChangedEvent() when showUnsetChanged != null:
+return groupChanged(_that.by);case BoardOrderChangedEvent() when orderChanged != null:
+return orderChanged(_that.order);case BoardShowUnsetChangedEvent() when showUnsetChanged != null:
 return showUnsetChanged(_that.show);case BoardLaneEditedEvent() when laneEdited != null:
 return laneEdited(_that.change);case BoardLaneRemovalRequestedEvent() when laneRemovalRequested != null:
 return laneRemovalRequested(_that.lane);case BoardRemovalTargetChosenEvent() when removalTargetChosen != null:
@@ -665,6 +671,72 @@ class _$BoardGroupChangedEventCopyWithImpl<$Res>
   return _then(BoardGroupChangedEvent(
 freezed == by ? _self.by : by // ignore: cast_nullable_to_non_nullable
 as String?,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class BoardOrderChangedEvent implements BoardEvent {
+  const BoardOrderChangedEvent(this.order);
+  
+
+ final  BoardOrderChoice order;
+
+/// Create a copy of BoardEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$BoardOrderChangedEventCopyWith<BoardOrderChangedEvent> get copyWith => _$BoardOrderChangedEventCopyWithImpl<BoardOrderChangedEvent>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is BoardOrderChangedEvent&&(identical(other.order, order) || other.order == order));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,order);
+
+@override
+String toString() {
+  return 'BoardEvent.orderChanged(order: $order)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $BoardOrderChangedEventCopyWith<$Res> implements $BoardEventCopyWith<$Res> {
+  factory $BoardOrderChangedEventCopyWith(BoardOrderChangedEvent value, $Res Function(BoardOrderChangedEvent) _then) = _$BoardOrderChangedEventCopyWithImpl;
+@useResult
+$Res call({
+ BoardOrderChoice order
+});
+
+
+
+
+}
+/// @nodoc
+class _$BoardOrderChangedEventCopyWithImpl<$Res>
+    implements $BoardOrderChangedEventCopyWith<$Res> {
+  _$BoardOrderChangedEventCopyWithImpl(this._self, this._then);
+
+  final BoardOrderChangedEvent _self;
+  final $Res Function(BoardOrderChangedEvent) _then;
+
+/// Create a copy of BoardEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? order = null,}) {
+  return _then(BoardOrderChangedEvent(
+null == order ? _self.order : order // ignore: cast_nullable_to_non_nullable
+as BoardOrderChoice,
   ));
 }
 

@@ -13,7 +13,10 @@ import '../../../core/utils/context_extensions.dart';
 import '../../../core/views/widgets/kanso_checkbox.dart';
 import '../../../core/views/widgets/kanso_icon_button.dart';
 import '../../../core/views/widgets/kanso_pressable.dart';
+import '../../../plan/views/widgets/priority_chip.dart';
 import '../../../tasks/views/widgets/task_due_chip.dart';
+import 'board_card_blocked_line.dart';
+import 'board_card_progress.dart';
 
 /// A card of a board. A note's card has its title and the start of its
 /// text; a task's has a checkbox, its words, the note it is in and when it
@@ -79,8 +82,10 @@ class _Body extends StatelessWidget {
     final title = card.title.trim().isEmpty ? l10n.noteUntitled : card.title;
     final snippet = card.locked ? l10n.noteListLocked : card.snippet.trim();
     final due = card.dueChip;
+    final priority = card.priority;
+    final progress = card.progress;
     final move = onMove;
-    return Container(
+    final body = Container(
       padding: const EdgeInsetsDirectional.only(
         start: KansoSpacing.sm,
         top: KansoSpacing.sm,
@@ -142,18 +147,41 @@ class _Body extends StatelessWidget {
                         style: typography.secondary,
                       ),
                     ),
-                  if (due != null)
+                  if (due != null || priority != null)
                     Padding(
                       padding: const EdgeInsets.only(top: 2),
-                      child: Semantics(
-                        label: l10n.boardTaskDue(due.label),
-                        child: ExcludeSemantics(
-                          child: TaskDueChip(
-                            label: due.label,
-                            tone: due.tone,
-                          ),
-                        ),
+                      child: Wrap(
+                        spacing: KansoSpacing.xs,
+                        runSpacing: KansoSpacing.xxs,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: <Widget>[
+                          if (priority != null)
+                            PriorityChip(
+                              label: priority.label,
+                              rank: priority.rank,
+                            ),
+                          if (due != null)
+                            Semantics(
+                              label: l10n.boardTaskDue(due.label),
+                              child: ExcludeSemantics(
+                                child: TaskDueChip(
+                                  label: due.label,
+                                  tone: due.tone,
+                                ),
+                              ),
+                            ),
+                        ],
                       ),
+                    ),
+                  if (card.blocked)
+                    Padding(
+                      padding: const EdgeInsets.only(top: KansoSpacing.xxs),
+                      child: BoardCardBlockedLine(titles: card.blockedBy),
+                    ),
+                  if (progress != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: KansoSpacing.xs),
+                      child: BoardCardProgress(progress: progress),
                     ),
                 ],
               ),
@@ -168,5 +196,7 @@ class _Body extends StatelessWidget {
         ],
       ),
     );
+    // A card that waits for another is drawn dimmed.
+    return card.blocked ? Opacity(opacity: 0.6, child: body) : body;
   }
 }

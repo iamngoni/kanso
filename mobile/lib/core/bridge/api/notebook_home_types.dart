@@ -73,6 +73,7 @@ class HomeHeaderInfo {
   final String line;
   final bool hasHomeNote;
   final String homeNoteId;
+  final String planLine;
 
   const HomeHeaderInfo({
     required this.name,
@@ -81,6 +82,7 @@ class HomeHeaderInfo {
     required this.line,
     required this.hasHomeNote,
     required this.homeNoteId,
+    required this.planLine,
   });
 
   @override
@@ -90,7 +92,8 @@ class HomeHeaderInfo {
       notebooksInside.hashCode ^
       line.hashCode ^
       hasHomeNote.hashCode ^
-      homeNoteId.hashCode;
+      homeNoteId.hashCode ^
+      planLine.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -102,7 +105,8 @@ class HomeHeaderInfo {
           notebooksInside == other.notebooksInside &&
           line == other.line &&
           hasHomeNote == other.hasHomeNote &&
-          homeNoteId == other.homeNoteId;
+          homeNoteId == other.homeNoteId &&
+          planLine == other.planLine;
 }
 
 class HomeMap {

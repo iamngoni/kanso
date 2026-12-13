@@ -26,6 +26,8 @@ class FixtureBoardRepository implements BoardRepository {
               'notes to next week.',
           checked: false,
           locked: false,
+          blocked: false,
+          blockedBy: <String>[],
         ),
         const BoardCard(
           key: CardKey.note(id: MockIds.privateJournal),
@@ -34,6 +36,8 @@ class FixtureBoardRepository implements BoardRepository {
           snippet: '',
           checked: false,
           locked: true,
+          blocked: false,
+          blockedBy: <String>[],
         ),
       ],
       'active': <BoardCard>[
@@ -46,6 +50,8 @@ class FixtureBoardRepository implements BoardRepository {
               'before it leaves the device.',
           checked: false,
           locked: false,
+          blocked: false,
+          blockedBy: <String>[],
         ),
       ],
       'onHold': <BoardCard>[
@@ -56,6 +62,8 @@ class FixtureBoardRepository implements BoardRepository {
           snippet: 'Flights, the apartment and a list of places to eat.',
           checked: false,
           locked: false,
+          blocked: false,
+          blockedBy: <String>[],
         ),
       ],
       'completed': <BoardCard>[],
@@ -85,6 +93,8 @@ class FixtureBoardRepository implements BoardRepository {
         ),
         checked: false,
         locked: false,
+        blocked: false,
+        blockedBy: <String>[],
       ),
       const BoardCard(
         key: CardKey.task(
@@ -97,6 +107,8 @@ class FixtureBoardRepository implements BoardRepository {
         snippet: '',
         checked: false,
         locked: false,
+        blocked: false,
+        blockedBy: <String>[],
       ),
     ];
     done = <BoardCard>[
@@ -117,6 +129,8 @@ class FixtureBoardRepository implements BoardRepository {
         ),
         checked: true,
         locked: false,
+        blocked: false,
+        blockedBy: <String>[],
       ),
     ];
   }
@@ -128,6 +142,9 @@ class FixtureBoardRepository implements BoardRepository {
   String? groupKey = 'stage';
   List<String> lanes = <String>['Idea', 'Scripting', 'Shooting'];
   bool showUnset = true;
+
+  /// How the cards in a lane are ordered.
+  BoardOrderChoice cardOrder = BoardOrderChoice.manual;
   late Map<String, List<BoardCard>> laneCards;
 
   /// What the settings asked for, in order: 'group stage', 'show false',
@@ -235,6 +252,7 @@ class FixtureBoardRepository implements BoardRepository {
       groupable: const <String>['stage'],
       lanes: groupKey == null ? const <String>[] : List<String>.of(lanes),
       showUnset: showUnset,
+      order: cardOrder,
     );
     if (groupKey == null) {
       final status = <BoardColumn>[
@@ -248,12 +266,14 @@ class FixtureBoardRepository implements BoardRepository {
       return BoardView(
         kind: BoardKind.notes,
         columns: status,
+        planBook: 'book:studio',
         setup: setup,
       );
     }
     final unset = laneCards[''] ?? <BoardCard>[];
     return BoardView(
       kind: BoardKind.notes,
+      planBook: 'book:studio',
       setup: setup,
       columns: <BoardColumn>[
         for (final lane in lanes)
@@ -279,6 +299,16 @@ class FixtureBoardRepository implements BoardRepository {
   ) async {
     settingsCalls.add('group ${by ?? '-'}');
     groupKey = by;
+    return const Right<ApplicationError, Unit>(unit);
+  }
+
+  @override
+  Future<Either<ApplicationError, Unit>> setOrder(
+    String bookId,
+    BoardOrderChoice order,
+  ) async {
+    settingsCalls.add('order ${order.name}');
+    cardOrder = order;
     return const Right<ApplicationError, Unit>(unit);
   }
 
@@ -443,5 +473,7 @@ extension on BoardCard {
     dueChip: dueChip,
     checked: checked,
     locked: locked,
+    blocked: false,
+    blockedBy: <String>[],
   );
 }
