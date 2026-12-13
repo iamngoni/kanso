@@ -28,7 +28,7 @@ use crate::{Origin, Result, Store, schema};
 /// The `meta` key holding the [`DERIVED_VERSION`] the tables were built with.
 pub const DERIVED_VERSION_KEY: &str = "index.derived_version";
 /// Changes whenever a derived table's source or derivation changes.
-pub const DERIVED_VERSION: &str = "10";
+pub const DERIVED_VERSION: &str = "11";
 
 /// The tables, for emptying them.
 pub(crate) const TABLES: [&str; 11] = [
@@ -319,7 +319,7 @@ fn insert_rows(
     }
     {
         let mut stmt = conn.prepare_cached(
-            "INSERT INTO note_tasks (note_id, ord, line, checked, text, due) VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+            "INSERT INTO note_tasks (note_id, ord, line, checked, text, due, priority) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
         )?;
         for (ord, task) in task_items(body).into_iter().enumerate() {
             stmt.execute(params![
@@ -328,7 +328,8 @@ fn insert_rows(
                 task.line,
                 task.checked,
                 task.text,
-                task.due
+                task.due,
+                task.priority.map(|p| i64::from(p.rank()))
             ])?;
         }
     }
@@ -679,6 +680,26 @@ impl Store {
                 Ok((
                     row.get(0)?,
                     row.get::<_, Option<String>>(1)?.unwrap_or_default(),
+                ))
+            })?;
+            Ok(rows.collect::<rusqlite::Result<_>>()?)
+        })
+    }
+
+    /// Every live note outside the trash as `(id, title, book id)`, first
+    /// created first: [`Store::note_titles`] with each note's notebook, for
+    /// resolving a title inside a notebook before the rest of the library.
+    pub fn note_titles_with_books(&self) -> Result<Vec<(String, String, String)>> {
+        self.read(|conn| {
+            let mut stmt = conn.prepare(
+                "SELECT id, title, book_id FROM docs WHERE type = 'note' AND deleted = 0
+                 AND IFNULL(book_id, '') != 'trash' ORDER BY created_at, id",
+            )?;
+            let rows = stmt.query_map([], |row| {
+                Ok((
+                    row.get(0)?,
+                    row.get::<_, Option<String>>(1)?.unwrap_or_default(),
+                    row.get::<_, Option<String>>(2)?.unwrap_or_default(),
                 ))
             })?;
             Ok(rows.collect::<rusqlite::Result<_>>()?)

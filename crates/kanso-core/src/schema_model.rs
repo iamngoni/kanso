@@ -157,6 +157,50 @@ pub struct BoardSpec {
     pub lanes: Vec<String>,
     /// Whether the lane of notes with no value shows even when it is empty.
     pub show_unset: bool,
+    /// How the cards in a lane are ordered.
+    pub order: BoardOrder,
+}
+
+/// How the cards of a board lane are ordered (`kansoBoard.order`).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum BoardOrder {
+    /// As the person arranged them.
+    #[default]
+    Manual,
+    /// Highest priority first, then by end date.
+    Priority,
+    /// Earliest end date first, then by priority.
+    End,
+}
+
+impl BoardOrder {
+    pub const ALL: [BoardOrder; 3] = [BoardOrder::Manual, BoardOrder::Priority, BoardOrder::End];
+
+    /// The `order` a board stores.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            BoardOrder::Manual => "manual",
+            BoardOrder::Priority => "priority",
+            BoardOrder::End => "end",
+        }
+    }
+
+    /// The order a stored word names; any other word is manual.
+    pub fn parse(text: &str) -> BoardOrder {
+        BoardOrder::ALL
+            .into_iter()
+            .find(|o| o.as_str() == text.trim())
+            .unwrap_or_default()
+    }
+
+    /// The label in board settings.
+    pub fn label(self) -> &'static str {
+        match self {
+            BoardOrder::Manual => "Manual",
+            BoardOrder::Priority => "Priority",
+            BoardOrder::End => "End date",
+        }
+    }
 }
 
 /// One template in the "New from template" list.

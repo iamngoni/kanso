@@ -481,6 +481,7 @@ mod tests {
                 None => format!("task {ix}"),
             },
             due: day.map(|d| format!("2026-10-{d:02}")),
+            priority: None,
             note_updated_at: 0,
         }
     }

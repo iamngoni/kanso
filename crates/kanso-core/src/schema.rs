@@ -13,9 +13,9 @@ use serde_json::{Map, Value as Json, json};
 use crate::dates::Date;
 use crate::properties::{self, Value};
 pub use crate::schema_model::{
-    BOARD_FIELD, BoardSpec, FIELD, MAX_LANES, MAX_OPTIONS, MAX_PROPERTIES, MAX_STARTER_KEY_LEN,
-    MAX_TEMPLATES, Mismatch, PropertyDef, PropertyType, STARTER_TEMPLATE_FIELD, SchemaError,
-    TEMPLATES_FIELD, TemplateEntry,
+    BOARD_FIELD, BoardOrder, BoardSpec, FIELD, MAX_LANES, MAX_OPTIONS, MAX_PROPERTIES,
+    MAX_STARTER_KEY_LEN, MAX_TEMPLATES, Mismatch, PropertyDef, PropertyType,
+    STARTER_TEMPLATE_FIELD, SchemaError, TEMPLATES_FIELD, TemplateEntry,
 };
 use crate::zoned;
 
@@ -112,13 +112,23 @@ pub fn board_from_json(field: Option<&Json>) -> Option<BoardSpec> {
             .get("showUnset")
             .and_then(Json::as_bool)
             .unwrap_or(true),
+        order: field
+            .get("order")
+            .and_then(Json::as_str)
+            .map(BoardOrder::parse)
+            .unwrap_or_default(),
     })
 }
 
 /// The `kansoBoard` field for `spec`: `None` for no board.
 pub fn board_to_json(spec: Option<&BoardSpec>) -> Option<Json> {
     let spec = spec?;
-    Some(json!({"by": spec.by, "lanes": spec.lanes, "showUnset": spec.show_unset}))
+    let mut field = json!({"by": spec.by, "lanes": spec.lanes, "showUnset": spec.show_unset});
+    // Only a board that is ordered says so: an older board reads as it was.
+    if spec.order != BoardOrder::Manual {
+        field["order"] = json!(spec.order.as_str());
+    }
+    Some(field)
 }
 
 /// The template IDs a notebook's `kansoTemplates` names, in order. A blank
@@ -402,6 +412,36 @@ mod tests {
         assert_eq!(from_json(Some(&stored)), studio());
         assert_eq!(to_json(&studio()), Some(stored));
         assert_eq!(to_json(&[]), None);
+    }
+
+    #[test]
+    fn a_board_keeps_how_its_cards_are_ordered() {
+        let board = |order| BoardSpec {
+            by: "stage".into(),
+            lanes: vec!["Todo".into()],
+            show_unset: true,
+            order,
+        };
+        // Manual is not written, so an older board is stored as it was.
+        let manual = board_to_json(Some(&board(BoardOrder::Manual))).unwrap();
+        assert_eq!(
+            manual,
+            json!({"by": "stage", "lanes": ["Todo"], "showUnset": true})
+        );
+        assert_eq!(
+            board_from_json(Some(&manual)),
+            Some(board(BoardOrder::Manual))
+        );
+        for order in [BoardOrder::Priority, BoardOrder::End] {
+            let stored = board_to_json(Some(&board(order))).unwrap();
+            assert_eq!(stored["order"], json!(order.as_str()));
+            assert_eq!(board_from_json(Some(&stored)), Some(board(order)));
+        }
+        let odd = json!({"by": "stage", "order": "sideways"});
+        assert_eq!(
+            board_from_json(Some(&odd)).unwrap().order,
+            BoardOrder::Manual
+        );
     }
 
     #[test]

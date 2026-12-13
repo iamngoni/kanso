@@ -25,6 +25,8 @@ pub mod notices;
 pub mod outline;
 pub mod page_cache;
 pub mod passages;
+pub mod plan;
+pub mod plan_model;
 pub mod properties;
 pub mod properties_model;
 pub mod query;

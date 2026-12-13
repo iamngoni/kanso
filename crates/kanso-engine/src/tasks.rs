@@ -18,6 +18,7 @@ use std::ops::Range;
 
 use kanso_core::dates::{Date, DateTime};
 use kanso_core::links::{code_ranges, plain_line};
+use kanso_core::plan::strip_priority;
 use kanso_core::repeat::{parse_repeat, repeat_token};
 use kanso_core::repeat_model::Repeat;
 use kanso_core::tasks::{Due, TaskGroup, due_label, due_spans, due_token, task_group, task_items};
@@ -349,8 +350,8 @@ pub fn repeat_choices(query: &str) -> Vec<(String, String)> {
 
 // MARK: Lists
 
-/// A task's words as the list shows them: plain, without its due date
-/// (the chip beside it says that). Pure.
+/// A task's words as the list shows them: plain, without its due date and
+/// its `!high` (the chips beside it say those). Pure.
 pub fn display_text(text: &str) -> String {
     // The `every …` words go with the date: the chip says both.
     let end = repeat_token(text).map(|(range, _)| range.end);
@@ -362,6 +363,7 @@ pub fn display_text(text: &str) -> String {
         ),
         None => text.to_owned(),
     };
+    let without = strip_priority(&without);
     let plain = plain_line(&without);
     let plain = plain.split_whitespace().collect::<Vec<_>>().join(" ");
     if plain.is_empty() {
@@ -484,6 +486,22 @@ mod tests {
             "film every blue moon"
         );
         assert_eq!(display_text("every week"), "every week");
+    }
+
+    #[test]
+    fn display_text_drops_the_priority_token() {
+        assert_eq!(
+            display_text("Ship the beta !high @2026-12-20"),
+            "Ship the beta"
+        );
+        assert_eq!(display_text("!LOW tidy up"), "tidy up");
+        assert_eq!(
+            display_text("film @2026-11-14 every week !medium now"),
+            "film now"
+        );
+        // Only a token that stands alone is one.
+        assert_eq!(display_text("shout!high"), "shout!high");
+        assert_eq!(display_text("!high"), "!high");
     }
 
     #[test]

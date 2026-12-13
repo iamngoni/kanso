@@ -90,6 +90,7 @@ flower
 folder
 folder-heart
 folder-lock
+folder-kanban
 folder-open
 gamepad-2
 gift

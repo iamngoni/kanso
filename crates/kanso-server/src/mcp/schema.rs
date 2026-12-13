@@ -445,6 +445,7 @@ mod tests {
                 "kanso-read-attachment",
                 "kanso-read-canvas",
                 "kanso-read-pdf-page",
+                "kanso-read-plan",
                 "kanso-read-version",
                 "kanso-related-notes",
                 "kanso-report-issue",

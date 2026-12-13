@@ -10,6 +10,7 @@ use std::ops::Range;
 
 use kanso_core::dates::Date;
 use kanso_core::model::Note;
+use kanso_core::plan::{self, PlanRoles};
 use kanso_core::properties::{self, Value};
 use kanso_core::repeat::repeat_token;
 use kanso_core::repeat_model::Repeat;
@@ -121,6 +122,7 @@ fn task_items(store: &Store, query: &ScheduleQuery, items: &mut Vec<ScheduleItem
                 done: row.checked,
                 property: None,
                 projected: date != due.date,
+                milestone: false,
             });
         }
     }
@@ -158,11 +160,13 @@ fn note_items(store: &Store, query: &ScheduleQuery, items: &mut Vec<ScheduleItem
         if keys.is_empty() {
             continue;
         }
+        let defs = store.notebook_properties(&book.id)?;
+        let roles = plan::resolve(store.notebook_plan(&book.id)?.as_ref(), &defs);
         for note in store.notes_in_books(std::slice::from_ref(&book.id))? {
             if note.is_locked() {
                 continue;
             }
-            place_note(&note, &keys, &query.range, items);
+            place_note(&note, &keys, &roles, &query.range, items);
         }
     }
     Ok(())
@@ -171,10 +175,13 @@ fn note_items(store: &Store, query: &ScheduleQuery, items: &mut Vec<ScheduleItem
 fn place_note(
     note: &Note,
     keys: &HashSet<String>,
+    roles: &PlanRoles,
     range: &Range<Date>,
     items: &mut Vec<ScheduleItem>,
 ) {
-    for (key, value) in properties::parse(&note.body) {
+    let props = properties::parse(&note.body);
+    let milestone = plan::is_milestone(&props, roles);
+    for (key, value) in props {
         if !keys.contains(&key) {
             continue;
         }
@@ -214,6 +221,7 @@ fn place_note(
             done: false,
             property: Some(key),
             projected: false,
+            milestone,
         });
     }
 }

@@ -528,6 +528,12 @@ ALTER TABLE api_keys_capture RENAME TO api_keys;
     // Shared notebooks (`collab/books.rs`, issue #390): local to this device,
     // never synced, like shared notes'.
     crate::collab::books::MIGRATION,
+    // Task priority (issue #523): the `!high`, `!medium` or `!low` of a task,
+    // as 1, 2 or 3. Derived like the rest of `note_tasks`: the rows are
+    // filled again when `DERIVED_VERSION` moves.
+    r#"
+ALTER TABLE note_tasks ADD COLUMN priority INTEGER;
+"#,
 ];
 
 /// A note's body as everything but the app reads it: empty for a locked
@@ -784,6 +790,7 @@ mod tests {
         assert!(has_column(&conn, "note_passages", "end_byte"));
         assert!(has_column(&conn, "resurface_dismissed", "other_id"));
         assert!(has_column(&conn, "note_tasks", "due"));
+        assert!(has_column(&conn, "note_tasks", "priority"));
         assert!(has_column(&conn, "revisions", "batch_rev"));
         assert!(has_column(&conn, "note_embeddings", "content_hash"));
         assert!(has_column(&conn, "file_text", "md5"));

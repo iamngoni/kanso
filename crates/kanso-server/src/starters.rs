@@ -3,14 +3,17 @@
 //! the choices. The catalogue and the rules that make one are the store's
 //! (`kanso_store::starters`), the same ones New Notebook uses.
 
-use kanso_store::starters::{NotebookKind, SHOT_LIST, VIDEO_BRIEF, create_notebook_at};
+use kanso_store::starters::{
+    MILESTONE, NotebookKind, PROJECT_BRIEF, RETRO, SHOT_LIST, VIDEO_BRIEF, WEEKLY_REVIEW,
+    WORK_ITEM, create_notebook_at,
+};
 use kanso_store::{Origin, Store};
 use serde_json::{Map, Value, json};
 
 use crate::error::{ApiError, ApiResult};
 
 /// What an unknown or mistyped `starter` fails with.
-pub(crate) const UNKNOWN_STARTER: &str = "'starter' must be one of blank, product, knowledge, side-projects, journal, reading, publishing, video-studio.";
+pub(crate) const UNKNOWN_STARTER: &str = "'starter' must be one of blank, product, knowledge, side-projects, journal, reading, publishing, video-studio, projects.";
 
 /// The kind a `starter` value names, if it is one.
 fn kind_of(value: &Value) -> ApiResult<NotebookKind> {
@@ -112,6 +115,8 @@ pub(crate) fn catalogue() -> Value {
             );
             let templates: Vec<&str> = if kind == NotebookKind::VideoStudio {
                 vec![VIDEO_BRIEF, SHOT_LIST]
+            } else if kind == NotebookKind::Projects {
+                vec![PROJECT_BRIEF, WORK_ITEM, MILESTONE, WEEKLY_REVIEW, RETRO]
             } else {
                 books
                     .unwrap_or_default()

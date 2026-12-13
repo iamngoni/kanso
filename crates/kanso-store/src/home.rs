@@ -407,12 +407,14 @@ impl Store {
         keys.sort_by(order);
         self.read(|conn| {
             let mut stmt = conn.prepare_cached(
-                "SELECT line, text FROM note_tasks WHERE note_id = ?1 AND ord = ?2",
+                "SELECT line, text, priority FROM note_tasks WHERE note_id = ?1 AND ord = ?2",
             )?;
             let mut out = Vec::with_capacity(keys.len());
             for (note, ord, due) in keys {
-                let (line, text): (i64, String) =
-                    stmt.query_row(params![note.id, ord], |row| Ok((row.get(0)?, row.get(1)?)))?;
+                let (line, text, priority): (i64, String, Option<i64>) = stmt
+                    .query_row(params![note.id, ord], |row| {
+                        Ok((row.get(0)?, row.get(1)?, row.get(2)?))
+                    })?;
                 out.push(TaskRow {
                     note_id: note.id.clone(),
                     note_title: note.title.clone(),
@@ -421,6 +423,7 @@ impl Store {
                     checked: false,
                     text,
                     due,
+                    priority: priority.and_then(kanso_core::plan::Priority::from_rank),
                     note_updated_at: note.updated_at,
                 });
             }

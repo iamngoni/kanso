@@ -594,6 +594,7 @@ proptest! {
                 | "kanso-get-properties" | "kanso-list-note-links" | "kanso-list-backlinks"
                 | "kanso-run-query-view" | "kanso-list-versions" => json!({ "noteId": id }),
                 "kanso-read-version" => json!({ "noteId": id, "rev": "missing" }),
+                "kanso-read-plan" => json!({ "book": book_id }),
                 "list-notes" => json!({ "bookId": book_id }),
                 "kanso-list-tags" => json!({}),
                 "kanso-list-tasks" | "kanso-list-open-loops" => json!({}),

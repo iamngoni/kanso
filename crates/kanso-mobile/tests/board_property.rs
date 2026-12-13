@@ -74,6 +74,7 @@ fn studio() -> (Phone, String, Vec<String>) {
                     by: "stage".into(),
                     lanes: Vec::new(),
                     show_unset: true,
+                    order: Default::default(),
                 }),
                 Origin::Ui,
             )
@@ -460,6 +461,7 @@ fn the_last_lane_cannot_be_removed() {
                     by: "stage".into(),
                     lanes: Vec::new(),
                     show_unset: false,
+                    order: Default::default(),
                 }),
                 Origin::Ui,
             )

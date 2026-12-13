@@ -3850,6 +3850,7 @@ enum NewNotebookKind {
   reading,
   publishing,
   videoStudio,
+  projects,
 }
 
 @freezed

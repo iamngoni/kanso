@@ -5,6 +5,7 @@
 
 use kanso_core::DocType;
 use kanso_core::model::{BOOK_ICON_FIELD, TRASH_BOOK_ID};
+use kanso_core::plan::{self, PLAN_FIELD};
 use kanso_core::roles::Role;
 use kanso_core::schema::{self, BOARD_FIELD, FIELD, STARTER_TEMPLATE_FIELD, TEMPLATES_FIELD};
 use rusqlite::{OptionalExtension, Transaction};
@@ -48,6 +49,10 @@ fn check(preset: &NotebookPreset, top: bool) -> Result<()> {
     schema::validate(&preset.properties).map_err(|err| StoreError::Invalid(err.to_string()))?;
     if let Some(board) = &preset.board {
         schema::validate_board(board).map_err(|err| StoreError::Invalid(err.to_string()))?;
+    }
+    if let Some(spec) = &preset.plan {
+        plan::validate(spec, &preset.properties)
+            .map_err(|err| StoreError::Invalid(err.to_string()))?;
     }
     if preset.templates.len() > schema::MAX_TEMPLATES {
         return invalid("Too many templates.");
@@ -171,6 +176,7 @@ fn make_book(
     let optional = [
         (FIELD, schema::to_json(&preset.properties)),
         (BOARD_FIELD, schema::board_to_json(preset.board.as_ref())),
+        (PLAN_FIELD, plan::to_field(preset.plan.as_ref())),
         (TEMPLATES_FIELD, schema::templates_to_json(template_ids)),
         (BOOK_ICON_FIELD, preset.icon.clone().map(Value::String)),
     ];

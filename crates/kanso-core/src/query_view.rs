@@ -13,9 +13,15 @@
 //! Parsing and evaluation are pure: the app reads the notes on a background
 //! thread and passes them in.
 //!
+//! `progress` ("7/12") and `blocked` ("Blocked" or empty) are columns too;
+//! their values come from the notebook's plan, so the app supplies them
+//! ([`Supplied`]). Sorting by a select property follows its options' order
+//! when the app supplies them, and the alphabet otherwise.
+//!
 //! Locked and trashed notes are never listed, nor is the note a query is in.
 
 use std::cmp::Ordering;
+use std::collections::HashMap;
 use std::fmt;
 
 use crate::properties::{self, Value};
@@ -29,6 +35,10 @@ pub enum Column {
     Created,
     Book,
     Tags,
+    /// How much of the note's work is done, as the plan counts it.
+    Progress,
+    /// Whether the note waits for another that is not done.
+    Blocked,
     Property(String),
 }
 
@@ -40,6 +50,8 @@ impl Column {
             "created" => Column::Created,
             "book" => Column::Book,
             "tags" => Column::Tags,
+            "progress" => Column::Progress,
+            "blocked" => Column::Blocked,
             _ => Column::Property(name.to_owned()),
         }
     }
@@ -51,6 +63,8 @@ impl Column {
             Column::Created => "Created".into(),
             Column::Book => "Book".into(),
             Column::Tags => "Tags".into(),
+            Column::Progress => "Progress".into(),
+            Column::Blocked => "Blocked".into(),
             Column::Property(key) => key.clone(),
         }
     }
@@ -313,6 +327,26 @@ impl ViewNote {
     }
 }
 
+/// What a note's plan says about it, for the `progress` and `blocked`
+/// columns.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct PlanCell {
+    /// Items done and items in all; `None` when the note has no work to
+    /// count.
+    pub progress: Option<(u32, u32)>,
+    pub blocked: bool,
+}
+
+/// What the app supplies a query that the notes alone can't answer.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Supplied {
+    /// The plan of each note, by note ID.
+    pub plan: HashMap<String, PlanCell>,
+    /// The options of each select property, by key in lower case, highest
+    /// first: a sort by that property follows them.
+    pub options: HashMap<String, Vec<String>>,
+}
+
 /// A row of the table: the note it links to, its title, and a cell for each
 /// column after the title.
 #[derive(Clone, Debug, PartialEq)]
@@ -325,6 +359,17 @@ pub struct ViewRow {
 /// The notes `spec` lists, in its order, without locked or trashed notes
 /// and without `self_id`.
 pub fn evaluate(spec: &ViewSpec, notes: &[ViewNote], self_id: Option<&str>) -> Vec<ViewRow> {
+    evaluate_with(spec, notes, self_id, &Supplied::default())
+}
+
+/// [`evaluate`], with what the app supplies: the plan columns' values and
+/// the select options a sort follows.
+pub fn evaluate_with(
+    spec: &ViewSpec,
+    notes: &[ViewNote],
+    self_id: Option<&str>,
+    supplied: &Supplied,
+) -> Vec<ViewRow> {
     let mut rows: Vec<(ViewRow, Option<Value>)> = notes
         .iter()
         .filter(|note| !note.locked && !note.trashed)
@@ -339,7 +384,7 @@ pub fn evaluate(spec: &ViewSpec, notes: &[ViewNote], self_id: Option<&str>) -> V
             let sort = spec
                 .sort
                 .as_ref()
-                .map(|sort| sort_value(note, &sort.column))
+                .map(|sort| sort_value(note, &sort.column, supplied))
                 .unwrap_or(None);
             (
                 ViewRow {
@@ -348,7 +393,7 @@ pub fn evaluate(spec: &ViewSpec, notes: &[ViewNote], self_id: Option<&str>) -> V
                     cells: spec
                         .columns
                         .iter()
-                        .map(|column| column_value(note, column))
+                        .map(|column| cell_value(note, column, supplied))
                         .collect(),
                 },
                 sort,
@@ -377,10 +422,51 @@ pub fn evaluate(spec: &ViewSpec, notes: &[ViewNote], self_id: Option<&str>) -> V
 
 /// The value a sort compares. Built-in dates use their millisecond instant
 /// so two edits on the same day still order by time.
-fn sort_value(note: &ViewNote, column: &Column) -> Option<Value> {
+fn sort_value(note: &ViewNote, column: &Column, supplied: &Supplied) -> Option<Value> {
     match column {
         Column::Updated => Some(Value::Number(note.updated_at as f64)),
         Column::Created => Some(Value::Number(note.created_at as f64)),
+        Column::Progress => {
+            // The share done, so 3/4 sorts after 1/4 whatever the totals.
+            let (done, total) = supplied.plan.get(&note.id)?.progress?;
+            (total > 0).then(|| Value::Number(f64::from(done) / f64::from(total)))
+        }
+        Column::Blocked => Some(Value::Number(f64::from(u8::from(
+            supplied.plan.get(&note.id).is_some_and(|p| p.blocked),
+        )))),
+        // A select's options say their order: the rank, not the word.
+        Column::Property(key) => {
+            let ranked = supplied
+                .options
+                .get(&key.to_lowercase())
+                .and_then(|options| {
+                    let value = note.property(key).filter(|v| !v.is_empty())?;
+                    // A value that is no option goes after every option.
+                    let rank = options
+                        .iter()
+                        .position(|o| *o == value.text())
+                        .unwrap_or(options.len());
+                    Some(Value::Number(rank as f64))
+                });
+            ranked.or_else(|| column_value(note, column))
+        }
+        _ => column_value(note, column),
+    }
+}
+
+/// One cell of a row: [`column_value`], and the plan columns from what the
+/// app supplied.
+fn cell_value(note: &ViewNote, column: &Column, supplied: &Supplied) -> Option<Value> {
+    match column {
+        Column::Progress => {
+            let (done, total) = supplied.plan.get(&note.id)?.progress?;
+            (total > 0).then(|| Value::Text(format!("{done}/{total}")))
+        }
+        Column::Blocked => supplied
+            .plan
+            .get(&note.id)
+            .is_some_and(|p| p.blocked)
+            .then(|| Value::Text("Blocked".into())),
         _ => column_value(note, column),
     }
 }
@@ -403,6 +489,8 @@ pub fn column_value(note: &ViewNote, column: &Column) -> Option<Value> {
                 Some(Value::Text(note.tag_names.join(", ")))
             }
         }
+        // These come from the plan, which the app supplies ([`cell_value`]).
+        Column::Progress | Column::Blocked => None,
         Column::Property(key) => note.property(key).cloned(),
     }
 }
@@ -758,6 +846,68 @@ mod tests {
                 .map(|(key, value)| (key.to_owned(), value))
                 .collect(),
         }
+    }
+
+    #[test]
+    fn plan_columns_and_select_order_come_from_what_the_app_supplies() {
+        let spec = parse("columns: priority, progress, blocked\nsort: priority").unwrap();
+        assert_eq!(
+            spec.columns,
+            vec![
+                Column::Property("priority".into()),
+                Column::Progress,
+                Column::Blocked
+            ]
+        );
+        let text = |t: &str| Value::Text(t.into());
+        let notes = vec![
+            note("a", "A", vec![("priority", text("Low"))]),
+            note("b", "B", vec![("priority", text("High"))]),
+            note("c", "C", vec![("priority", text("Medium"))]),
+            note("d", "D", vec![]),
+        ];
+        let ids = |rows: &[ViewRow]| rows.iter().map(|r| r.title.clone()).collect::<Vec<_>>();
+        // Without options the alphabet decides.
+        assert_eq!(ids(&evaluate(&spec, &notes, None)), ["B", "A", "C", "D"]);
+        let mut supplied = Supplied::default();
+        supplied.options.insert(
+            "priority".into(),
+            vec!["High".into(), "Medium".into(), "Low".into()],
+        );
+        supplied.plan.insert(
+            "note:a".into(),
+            PlanCell {
+                progress: Some((3, 4)),
+                blocked: true,
+            },
+        );
+        supplied.plan.insert(
+            "note:b".into(),
+            PlanCell {
+                progress: Some((0, 0)),
+                blocked: false,
+            },
+        );
+        let rows = evaluate_with(&spec, &notes, None, &supplied);
+        assert_eq!(ids(&rows), ["B", "C", "A", "D"]);
+        let cell = |title: &str, at: usize| {
+            rows.iter().find(|r| r.title == title).unwrap().cells[at].clone()
+        };
+        assert_eq!(cell("A", 1), Some(text("3/4")));
+        assert_eq!(cell("A", 2), Some(text("Blocked")));
+        assert_eq!(cell("B", 1), None);
+        assert_eq!(cell("B", 2), None);
+        assert_eq!(cell("C", 1), None);
+        let desc = parse("sort: priority desc").unwrap();
+        assert_eq!(
+            ids(&evaluate_with(&desc, &notes, None, &supplied)),
+            ["A", "C", "B", "D"]
+        );
+        let by_progress = parse("sort: progress").unwrap();
+        assert_eq!(
+            evaluate_with(&by_progress, &notes, None, &supplied)[0].title,
+            "A"
+        );
     }
 
     #[test]

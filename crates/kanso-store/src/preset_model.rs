@@ -2,6 +2,7 @@
 //! transaction ([`crate::Store::create_notebook_preset`]); which presets
 //! exist is the engine's business.
 
+use kanso_core::plan::PlanSpec;
 use kanso_core::schema::{BoardSpec, PropertyDef};
 use kanso_core::{NoteStatus, TagColor};
 
@@ -43,6 +44,8 @@ pub struct NotebookPreset {
     pub icon: Option<String>,
     pub properties: Vec<PropertyDef>,
     pub board: Option<BoardSpec>,
+    /// Which of its properties its plan reads (`kansoPlan`).
+    pub plan: Option<PlanSpec>,
     /// Made in the Templates notebook and named by the notebook, in order.
     pub templates: Vec<PresetTemplate>,
     /// Made in this notebook, in order.
@@ -63,6 +66,7 @@ impl NotebookPreset {
             icon: None,
             properties: Vec::new(),
             board: None,
+            plan: None,
             templates: Vec::new(),
             notes: Vec::new(),
             children: Vec::new(),

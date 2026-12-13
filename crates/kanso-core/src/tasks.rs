@@ -2,6 +2,7 @@
 //! and the due dates tasks carry (`@2026-10-25`, `@2026-10-25T09:00`).
 
 use crate::dates::{Date, DateTime};
+use crate::plan::{Priority, priority_token};
 use crate::repeat::repeat_token;
 use crate::repeat_model::Repeat;
 
@@ -39,6 +40,9 @@ pub struct TaskItem {
     /// The `every …` words right after the due date, when there are any
     /// (see [`crate::repeat`]).
     pub repeat: Option<Repeat>,
+    /// The first `!high`, `!medium` or `!low` among the words
+    /// ([`crate::plan::priority_token`]).
+    pub priority: Option<Priority>,
 }
 
 /// The task-list items in a markdown body, outside code fences, in order.
@@ -66,6 +70,7 @@ pub fn task_items(body: &str) -> Vec<TaskItem> {
                 checked,
                 due: due_date(&text),
                 repeat: repeat_token(&text).map(|(_, repeat)| repeat),
+                priority: priority_token(&text).map(|(_, priority)| priority),
                 text,
             });
         }

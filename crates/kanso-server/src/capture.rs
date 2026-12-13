@@ -87,6 +87,7 @@ pub(crate) const TOOLS: &[(&str, Decision)] = &[
     ("kanso-read-attachment", Denied),
     ("kanso-read-canvas", Read),
     ("kanso-read-pdf-page", Denied),
+    ("kanso-read-plan", Read),
     ("kanso-read-version", Read),
     ("kanso-related-notes", Read),
     ("kanso-resolve-wikilink", Read),
@@ -146,6 +147,7 @@ pub(crate) const ROUTES: &[Route] = &[
     route("GET", "/", "/", Read),
     route("GET", "/_changes", "/_changes", Read),
     route("GET", "/loops", "/loops", Read),
+    route("GET", "/books/{id}/plan", "/books/book:a/plan", Read),
     route("GET", "/pdf/search", "/pdf/search", Denied),
     route(
         "GET",

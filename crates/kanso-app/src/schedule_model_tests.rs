@@ -22,6 +22,7 @@ fn item(date: Date, kind: ScheduleKind, projected: bool) -> ScheduleItem {
         done: false,
         property: (kind == ScheduleKind::Note).then(|| "publish".to_owned()),
         projected,
+        milestone: false,
     }
 }
 

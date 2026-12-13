@@ -83,6 +83,8 @@ include it.
   finds notes by date written or changed, and tasks by due date.
 - `kanso-resolve-wikilink` turns `[[Title]]`, `[[Title#Heading]]` into a note.
 - `kanso-list-canvases`, `kanso-search-pdf`, `list-templates`, `kanso-list-starters`.
+- `kanso-read-plan` a notebook's plan: its notes with dates, priority, done, milestone and blocked state,
+  what each waits for, its parent note and its progress. `children: true` includes notebooks inside it.
 
 **Read a note**
 - `read-note` the whole note, with `_id` and `_rev`. `includeTemplate: true` also returns the template a
@@ -97,17 +99,18 @@ include it.
 - `list-notebooks`, `read-book`, `list-tags`, `kanso-list-tags`, `read-tag`.
 - `create-book` (nested with `parentBookId`), `update-book`, `create-tag`, `update-tag`.
 - `create-book` also takes an optional `starter` (`blank`, `product`, `knowledge`, `side-projects`,
-  `journal`, `reading`, `publishing` or `video-studio`): sub-notebooks with icons, tags, a template for each
+  `journal`, `reading`, `publishing`, `video-studio` or `projects`): sub-notebooks with icons, tags, a template for each
   kind of note and a first note in each, made whole or not at all. The answer adds `subBookIds`, `tagIds`
   and `noteIds`. `kanso-list-starters` lists the choices. A starter that makes notes is refused inside a
   locked notebook. REST `POST /books` takes the same `starter` field.
 
 **Tasks and loops**
 - `kanso-list-tasks` checkbox items (`- [ ]`) across notes; a due date is `@YYYY-MM-DD` or
-  `@YYYY-MM-DDTHH:MM` in the task text, with `every …` words after it for a repeat. Filter by `status`, `dueBefore`, `dueAfter`, `bookId`, `limit`.
+  `@YYYY-MM-DDTHH:MM` in the task text, with `every …` words after it for a repeat. A task may carry `!high`, `!medium` or `!low`; each task returns its `priority`. Filter by `status`, `dueBefore`, `dueAfter`, `bookId`, `priority`, `limit`.
 - `kanso-set-task-done` ticks or unticks one task, by note, line and exact text.
 - `kanso-add-task` adds a task line to a note, today's daily note or the Inbox. A date and
-  repeat at the end ("fri 3pm every week") are written as `@2026-11-13T15:00 every week`.
+  repeat at the end ("fri 3pm every week") are written as `@2026-11-13T15:00 every week`. `priority`
+  writes `!high`, `!medium` or `!low` before the date.
 - `kanso-parse-when` shows what date and repeat a line of text ends in, writing nothing.
 - `kanso-list-open-loops` things notes say the writer will do, is waiting on, or must check.
 

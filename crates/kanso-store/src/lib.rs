@@ -8,6 +8,7 @@
 mod api_keys;
 mod api_keys_model;
 mod backup;
+mod book_plan;
 mod book_properties;
 mod cards;
 mod cards_model;
@@ -45,6 +46,8 @@ pub mod pdf_ink;
 mod pdf_ocr;
 mod pdf_text;
 mod pdf_text_model;
+pub mod plan;
+mod plan_model;
 mod plugin;
 mod preset;
 mod preset_model;

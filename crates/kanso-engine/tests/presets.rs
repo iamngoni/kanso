@@ -239,7 +239,7 @@ fn lock_book(store: &Store, id: &str) {
 }
 
 #[test]
-fn the_kinds_are_the_eight_choices_in_order() {
+fn the_kinds_are_the_nine_choices_in_order() {
     let keys: Vec<&str> = NotebookKind::ALL.iter().map(|k| k.key()).collect();
     assert_eq!(
         keys,
@@ -251,7 +251,8 @@ fn the_kinds_are_the_eight_choices_in_order() {
             "journal",
             "reading",
             "publishing",
-            "video-studio"
+            "video-studio",
+            "projects"
         ]
     );
     let labels: Vec<&str> = NotebookKind::ALL.iter().map(|k| k.label()).collect();
@@ -265,7 +266,8 @@ fn the_kinds_are_the_eight_choices_in_order() {
             "Daily journal",
             "Reading",
             "Writing & publishing",
-            "Video studio"
+            "Video studio",
+            "Projects"
         ]
     );
     assert_eq!(NotebookKind::parse("nope"), None);
@@ -531,7 +533,7 @@ fn a_locked_parent_refuses_the_starters_that_make_notes() {
     assert_eq!(store.books().unwrap().len(), books);
     assert!(store.templates().unwrap().is_empty());
     assert!(store.list_api(DocType::Tag, None, 0).unwrap().is_empty());
-    // Blank and Video studio still go in.
+    // Blank and Video studio still go in (Projects makes notes: refused).
     for kind in [NotebookKind::Blank, NotebookKind::VideoStudio] {
         create_notebook(
             &store,
