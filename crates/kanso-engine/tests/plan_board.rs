@@ -238,3 +238,33 @@ fn a_milestone_is_flagged_on_the_schedule() {
         .collect();
     assert_eq!(notes, [("Beta", true), ("Work", false)]);
 }
+
+#[test]
+fn a_date_move_is_undone_the_way_a_board_move_is() {
+    let (_dir, store) = open(BoardOrder::Manual, true);
+    let body = "---\ndue: 2026-12-10T09:30\n---\nText\n";
+    note(&store, "note:a", "A", body);
+    let undo = kanso_engine::plan::move_dates(
+        &store,
+        "note:a",
+        &kanso_engine::plan::DateEdit::Move(4),
+        10_000,
+        Origin::Ui,
+    )
+    .unwrap()
+    .expect("the date moved");
+    let moved = store.note("note:a").unwrap().unwrap().body;
+    assert!(moved.contains("2026-12-14T09:30"), "{moved}");
+    assert!(kanso_engine::board::undo_move(&store, &undo).unwrap());
+    assert_eq!(store.note("note:a").unwrap().unwrap().body, body);
+    // Moving by nothing writes nothing and leaves nothing to undo.
+    let none = kanso_engine::plan::move_dates(
+        &store,
+        "note:a",
+        &kanso_engine::plan::DateEdit::Move(0),
+        20_000,
+        Origin::Ui,
+    )
+    .unwrap();
+    assert!(none.is_none());
+}

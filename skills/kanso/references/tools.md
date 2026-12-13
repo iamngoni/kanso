@@ -145,7 +145,7 @@ Create a new notebook in the database. To create a nested notebook, pass the par
 |---|---|---|---|
 | `name` | `string` | yes | The notebook name |
 | `parentBookId` | `string` | no | The ID of the parent notebook. Omit it to create the notebook at the root level. |
-| `starter` | `string` | no | What the notebook starts as: one of blank, product, knowledge, side-projects, journal, reading, publishing or video-studio. Omit it for a blank notebook. A starter that makes notes can't be made inside a locked notebook. |
+| `starter` | `string` | no | What the notebook starts as: one of blank, product, knowledge, side-projects, journal, reading, publishing, video-studio or projects. Omit it for a blank notebook. A starter that makes notes can't be made inside a locked notebook. |
 
 ### `update-book`
 
@@ -199,7 +199,7 @@ Add a PDF highlight by page and exact text quote. The quote is resolved to page 
 
 ### `kanso-add-task`
 
-Add one task to a note, as a `- [ ] …` line after the note's last line. Nothing else in the note changes. A date and repeat at the end of the text are written as Kanso's own tokens: `film Pixel review fri 3pm every week` becomes `- [ ] film Pixel review @2026-11-13T15:00 every week`. Text that ends in no date is added as it is. Say where it goes with `noteId` (that note), or `target` (`daily`: today's daily note, made when missing, which is the default; `inbox`: the Inbox's task note, Inbox tasks, which Quick Capture also adds to, made when missing), not both. Returns the note's ID, the task's 0-based line, the line written, and its due date, repeat and a short label when it has them. A locked note is refused.
+Add one task to a note, as a `- [ ] …` line after the note's last line. Nothing else in the note changes. A date and repeat at the end of the text are written as Kanso's own tokens: `film Pixel review fri 3pm every week` becomes `- [ ] film Pixel review @2026-11-13T15:00 every week`. Text that ends in no date is added as it is. With `priority`, the task also carries `!high`, `!medium` or `!low` before its date. Say where it goes with `noteId` (that note), or `target` (`daily`: today's daily note, made when missing, which is the default; `inbox`: the Inbox's task note, Inbox tasks, which Quick Capture also adds to, made when missing), not both. Returns the note's ID, the task's 0-based line, the line written, and its due date, repeat and a short label when it has them. A locked note is refused.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
@@ -207,6 +207,7 @@ Add one task to a note, as a `- [ ] …` line after the note's last line. Nothin
 | `noteId` | `string` | no | The note to add the task to. Leave it out to use `target`. |
 | `target` | `daily` \| `inbox` | no | Where the task goes when there is no noteId: today's daily note (the default), or the Inbox's task list. |
 | `dateOrder` | `dmy` \| `mdy` | no | How a date written with a slash reads: `14/11` is the 14th of November in dmy (the default), and `11/14` is in mdy. |
+| `priority` | `high` \| `medium` \| `low` | no | The task's priority, written into the line as `!high`, `!medium` or `!low`. It replaces one already in the text. |
 
 ### `kanso-ask-read-lines`
 
@@ -425,7 +426,7 @@ No parameters.
 
 ### `kanso-list-tasks`
 
-List the task-list items (`- [ ] …` and `- [x] …`) in notes outside the trash, with the note each is in. A task's due date is an `@YYYY-MM-DD` (or `@YYYY-MM-DDTHH:MM`, which also sets a reminder) in its text. Dated tasks come first, soonest first, then tasks without a date. Each task has its text, whether it is done, its due date, its repeat (the `every …` words after the date, or null), its 0-based line in the note's body, and the note's ID, title, notebook and link. To tick a task off, change its `[ ]` to `[x]` on that line with patch-note.
+List the task-list items (`- [ ] …` and `- [x] …`) in notes outside the trash, with the note each is in. A task's due date is an `@YYYY-MM-DD` (or `@YYYY-MM-DDTHH:MM`, which also sets a reminder) in its text. Dated tasks come first, soonest first, then tasks without a date. A task may carry a priority as `!high`, `!medium` or `!low` among its words. Each task has its text, whether it is done, its due date, its priority (`high`, `medium`, `low` or null), its repeat (the `every …` words after the date, or null), its 0-based line in the note's body, and the note's ID, title, notebook and link. To tick a task off, change its `[ ]` to `[x]` on that line with patch-note.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
@@ -434,6 +435,7 @@ List the task-list items (`- [ ] …` and `- [x] …`) in notes outside the tras
 | `dueAfter` | `string` | no | Only tasks due on a day after this one, as YYYY-MM-DD. |
 | `bookId` | `string` | no | Only tasks in this notebook's notes. It can be found as `_id` in the book docs. It always starts with `book:`. |
 | `limit` | `number` | no | Limit the number of tasks returned (default `100`) |
+| `priority` | `high` \| `medium` \| `low` | no | Only tasks with this priority. |
 
 ### `kanso-list-versions`
 
@@ -478,6 +480,15 @@ Read a canvas as JSON: its cards (nodes), arrows (edges) and ink strokes, each w
 |---|---|---|---|
 | `noteId` | `string` | yes | The canvas note's ID, starting with 'note:'. |
 | `groupId` | `string` | no | The ID of a group node on the canvas: return only the cards, strokes and arrows inside its rectangle. |
+
+### `kanso-read-plan`
+
+Read a notebook's plan: its notes with their start and end dates, priority, whether each is done, milestone or blocked, what each waits for (`blockedBy`, with the titles in `blockedByTitles`) and what waits for it (`blocking`), its parent note, and its progress (`done` of `total`, counting its tasks and its child notes down the tree). The notebook's plan fields say which properties mean start, end, priority, blocked by, parent, milestone and done; without them the properties named `start`, `due`, `priority`, `blocked-by`, `parent` and `milestone` are used. A note that waits for a note the caller can't see is blocked, and the link is `notShared`, with no name. `cycles` lists loops of notes that wait for one another; a loop blocks nothing. Locked notes, notes tagged #ai-exclude and notes outside the key's notebooks are not in it.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `book` | `string` | yes | The notebook to read. It can be found as `_id` in the book docs. It always starts with `book:`. |
+| `children` | `boolean` | no | Read the notebooks inside it too. (default `false`) |
 
 ### `kanso-read-pdf-page`
 

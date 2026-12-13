@@ -8,7 +8,7 @@ use kanso_core::schema::{BoardOrder, BoardSpec, PropertyDef, PropertyType};
 use kanso_store::PropertyEdit;
 
 use crate::board::Lane;
-use crate::plan_model::Progress;
+use crate::plan::Progress;
 
 /// A board's grouping by a property: the key its notes carry and the lanes
 /// that name its values, left to right. Read from the notebook's

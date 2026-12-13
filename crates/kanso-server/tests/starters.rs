@@ -8,7 +8,7 @@ use common::*;
 use kanso_core::DocType;
 use serde_json::{Value, json};
 
-const UNKNOWN: &str = "'starter' must be one of blank, product, knowledge, side-projects, journal, reading, publishing, video-studio.";
+const UNKNOWN: &str = "'starter' must be one of blank, product, knowledge, side-projects, journal, reading, publishing, video-studio, projects.";
 
 async fn doc(app: &App, id: &str) -> Value {
     get(&app.router, &format!("/{id}")).await.1
@@ -186,7 +186,8 @@ async fn list_starters_returns_the_catalogue() {
             "journal",
             "reading",
             "publishing",
-            "video-studio"
+            "video-studio",
+            "projects"
         ]
     );
     let product = &starters[1];
@@ -201,6 +202,10 @@ async fn list_starters_returns_the_catalogue() {
     assert_eq!(
         starters[7]["templates"],
         json!(["Video brief", "Shot list"])
+    );
+    assert_eq!(
+        starters[8]["templates"],
+        json!(["Project brief", "Work item", "Milestone", "Weekly review", "Retro"])
     );
     // Every key it lists is one create-book accepts.
     for key in keys {

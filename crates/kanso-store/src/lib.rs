@@ -46,6 +46,8 @@ pub mod pdf_ink;
 mod pdf_ocr;
 mod pdf_text;
 mod pdf_text_model;
+pub mod plan;
+mod plan_model;
 mod plugin;
 mod preset;
 mod preset_model;

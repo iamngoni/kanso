@@ -13,7 +13,7 @@ use kanso_store::{CheckOff, NoteSummary, Origin, Put, Store, StoreError, TaskRow
 use serde_json::json;
 
 pub use crate::board_model::{CardPlan, MoveUndo, PropertyBoard};
-use crate::plan_model::{DepTarget, PlanQuery};
+use crate::plan::{DepTarget, PlanQuery};
 use crate::tasks::TaskId;
 
 /// What a board lays out.

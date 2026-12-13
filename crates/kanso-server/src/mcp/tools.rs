@@ -16,6 +16,7 @@ use base64::engine::general_purpose::{GeneralPurpose, GeneralPurposeConfig, STAN
 use kanso_core::embargo;
 use kanso_core::id::with_prefix;
 use kanso_core::links::{LINK_SCHEME, NOTE_LINK_PREFIX};
+use kanso_core::plan::{Priority, with_priority};
 use kanso_core::model::{MAX_ATTACHMENT_SIZE, SUPPORTED_IMAGE_TYPES, attachment_limit, is_pdf};
 use kanso_core::{DocType, now_ms};
 use kanso_store::{Attachment, AttachmentState, MEANING_SIMILARITY, MeaningSearch, Store};
@@ -85,6 +86,7 @@ pub(crate) fn call(
         ("list-notebooks", Some(vis)) => list_visible_books(store, vis),
         ("kanso-get-outline", vis) => get_outline(store, vis, &args),
         ("kanso-list-tasks", vis) => list_tasks(store, vis, &args),
+        ("kanso-read-plan", vis) => read_plan(store, vis, &args),
         ("kanso-parse-when", _) => parse_when(&args),
         ("kanso-list-open-loops", vis) => list_open_loops(store, vis, &args),
         ("kanso-related-notes", vis) => related_notes(store, vis, &args),
@@ -885,6 +887,11 @@ fn add_task(store: &Store, args: &Args) -> ToolResult {
             "Say what the task is, as well as when: the text is only a date.".into(),
         ));
     }
+    // The priority goes before the date, so a repeat stays beside it.
+    let words = match opt_str(args, "priority").and_then(Priority::parse) {
+        Some(priority) => with_priority(words, priority),
+        None => words.to_owned(),
+    };
     let line = match &token {
         Some(token) => format!("- [ ] {words} {token}"),
         None => format!("- [ ] {words}"),
@@ -1445,6 +1452,7 @@ fn list_tasks(store: &Store, vis: Option<&Visibility>, args: &Args) -> ToolResul
         include_done: status != "open",
         due_before: opt_str(args, "dueBefore").map(str::to_owned),
         due_after: opt_str(args, "dueAfter").map(str::to_owned),
+        priority: opt_str(args, "priority").and_then(Priority::parse),
         // Done ones, and an agent's unseen ones, are left out below, after
         // the limit would cut.
         limit: (status != "done" && vis.is_none())
@@ -1472,6 +1480,7 @@ fn list_tasks(store: &Store, vis: Option<&Visibility>, args: &Args) -> ToolResul
                 "text": t.text,
                 "done": t.checked,
                 "due": t.due,
+                "priority": t.priority.map(|p| p.label().to_lowercase()),
                 "repeat": kanso_core::repeat::repeat_token(&t.text).map(|(_, repeat)| repeat.to_string()),
                 "line": t.line,
                 "noteId": t.note_id,
@@ -1485,6 +1494,17 @@ fn list_tasks(store: &Store, vis: Option<&Visibility>, args: &Args) -> ToolResul
         return result(vec![text("No tasks match.")]);
     }
     result(vec![text(pretty(&Value::Array(tasks)))])
+}
+
+/// `kanso-read-plan`: a notebook's plan, through the caller's visibility. A
+/// notebook the caller can't see reads as missing.
+fn read_plan(store: &Store, vis: Option<&Visibility>, args: &Args) -> ToolResult {
+    let children = args
+        .get("children")
+        .and_then(Value::as_bool)
+        .unwrap_or(false);
+    let plan = crate::plan::read(store, vis, str_arg(args, "book"), children)?;
+    result(vec![text(pretty(&plan))])
 }
 
 /// `kanso-list-open-loops`: things notes say they will do, wait for or

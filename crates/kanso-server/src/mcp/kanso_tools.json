@@ -61,7 +61,7 @@
   },
   {
     "name": "kanso-add-task",
-    "description": "Add one task to a note, as a `- [ ] …` line after the note's last line. Nothing else in the note changes. A date and repeat at the end of the text are written as Kanso's own tokens: `film Pixel review fri 3pm every week` becomes `- [ ] film Pixel review @2026-11-13T15:00 every week`. Text that ends in no date is added as it is. Say where it goes with `noteId` (that note), or `target` (`daily`: today's daily note, made when missing, which is the default; `inbox`: the Inbox's task note, Inbox tasks, which Quick Capture also adds to, made when missing), not both. Returns the note's ID, the task's 0-based line, the line written, and its due date, repeat and a short label when it has them. A locked note is refused.",
+    "description": "Add one task to a note, as a `- [ ] …` line after the note's last line. Nothing else in the note changes. A date and repeat at the end of the text are written as Kanso's own tokens: `film Pixel review fri 3pm every week` becomes `- [ ] film Pixel review @2026-11-13T15:00 every week`. Text that ends in no date is added as it is. With `priority`, the task also carries `!high`, `!medium` or `!low` before its date. Say where it goes with `noteId` (that note), or `target` (`daily`: today's daily note, made when missing, which is the default; `inbox`: the Inbox's task note, Inbox tasks, which Quick Capture also adds to, made when missing), not both. Returns the note's ID, the task's 0-based line, the line written, and its due date, repeat and a short label when it has them. A locked note is refused.",
     "inputSchema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "type": "object",
@@ -90,6 +90,15 @@
             "mdy"
           ],
           "description": "How a date written with a slash reads: `14/11` is the 14th of November in dmy (the default), and `11/14` is in mdy."
+        },
+        "priority": {
+          "type": "string",
+          "enum": [
+            "high",
+            "medium",
+            "low"
+          ],
+          "description": "The task's priority, written into the line as `!high`, `!medium` or `!low`. It replaces one already in the text."
         }
       },
       "required": [
@@ -770,7 +779,7 @@
   },
   {
     "name": "kanso-list-tasks",
-    "description": "List the task-list items (`- [ ] …` and `- [x] …`) in notes outside the trash, with the note each is in. A task's due date is an `@YYYY-MM-DD` (or `@YYYY-MM-DDTHH:MM`, which also sets a reminder) in its text. Dated tasks come first, soonest first, then tasks without a date. Each task has its text, whether it is done, its due date, its repeat (the `every …` words after the date, or null), its 0-based line in the note's body, and the note's ID, title, notebook and link. To tick a task off, change its `[ ]` to `[x]` on that line with patch-note.",
+    "description": "List the task-list items (`- [ ] …` and `- [x] …`) in notes outside the trash, with the note each is in. A task's due date is an `@YYYY-MM-DD` (or `@YYYY-MM-DDTHH:MM`, which also sets a reminder) in its text. Dated tasks come first, soonest first, then tasks without a date. A task may carry a priority as `!high`, `!medium` or `!low` among its words. Each task has its text, whether it is done, its due date, its priority (`high`, `medium`, `low` or null), its repeat (the `every …` words after the date, or null), its 0-based line in the note's body, and the note's ID, title, notebook and link. To tick a task off, change its `[ ]` to `[x]` on that line with patch-note.",
     "inputSchema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "type": "object",
@@ -803,6 +812,15 @@
           "default": 100,
           "description": "Limit the number of tasks returned",
           "type": "number"
+        },
+        "priority": {
+          "type": "string",
+          "description": "Only tasks with this priority.",
+          "enum": [
+            "high",
+            "medium",
+            "low"
+          ]
         }
       }
     },
@@ -966,6 +984,32 @@
         "fileId",
         "page"
       ]
+    }
+  },
+  {
+    "name": "kanso-read-plan",
+    "description": "Read a notebook's plan: its notes with their start and end dates, priority, whether each is done, milestone or blocked, what each waits for (`blockedBy`, with the titles in `blockedByTitles`) and what waits for it (`blocking`), its parent note, and its progress (`done` of `total`, counting its tasks and its child notes down the tree). The notebook's plan fields say which properties mean start, end, priority, blocked by, parent, milestone and done; without them the properties named `start`, `due`, `priority`, `blocked-by`, `parent` and `milestone` are used. A note that waits for a note the caller can't see is blocked, and the link is `notShared`, with no name. `cycles` lists loops of notes that wait for one another; a loop blocks nothing. Locked notes, notes tagged #ai-exclude and notes outside the key's notebooks are not in it.",
+    "inputSchema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "book": {
+          "type": "string",
+          "description": "The notebook to read. It can be found as `_id` in the book docs. It always starts with `book:`."
+        },
+        "children": {
+          "type": "boolean",
+          "default": false,
+          "description": "Read the notebooks inside it too."
+        }
+      },
+      "required": [
+        "book"
+      ],
+      "additionalProperties": false
+    },
+    "execution": {
+      "taskSupport": "forbidden"
     }
   },
   {

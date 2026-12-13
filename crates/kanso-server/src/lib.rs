@@ -34,6 +34,7 @@ mod lease;
 mod mcp;
 mod pair;
 mod pdf_tools;
+mod plan;
 mod proposal;
 mod rest;
 mod review;

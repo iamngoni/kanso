@@ -28,6 +28,7 @@ pub(crate) fn routes() -> Router<AppState> {
         .route("/", get(meta))
         .route("/_changes", get(changes))
         .route("/loops", get(list_loops))
+        .route("/books/{id}/plan", get(book_plan))
         .route("/pdf/search", get(search_pdf))
         .route(
             "/notes/{note_id}/pdf/{file_id}/pages/{page}",
@@ -432,6 +433,31 @@ async fn list_notes(
 
 /// `GET /loops?bookId=&kind=&limit=`: open loops (things said in notes that
 /// were not checkboxes). Locked notes and the trash have none.
+/// `GET /books/{id}/plan`: a notebook's plan, with `?children=true` for the
+/// notebooks inside it too. A key sees only what its scope lets through; a
+/// notebook outside it is not found.
+async fn book_plan(
+    State(state): State<AppState>,
+    Extension(caller): Extension<Caller>,
+    path: Result<Path<String>, PathRejection>,
+    params: Params,
+) -> JsonResult {
+    let id = doc_id(path)?;
+    let params = QueryParams::parse(params)?;
+    if let Some(unknown) = params.0.keys().find(|key| key.as_str() != "children") {
+        return Err(ApiError::bad_request(format!(
+            "'{unknown}' isn't a parameter of the plan; only `children` is."
+        )));
+    }
+    let children = params.flag("children", false)?;
+    blocking_as(&state, caller, move |store, key| {
+        let vis = key.visibility(store)?;
+        crate::plan::read(store, Some(&vis), &id, children)
+    })
+    .await
+    .map(Json)
+}
+
 async fn list_loops(
     State(state): State<AppState>,
     Extension(caller): Extension<Caller>,

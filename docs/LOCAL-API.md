@@ -171,7 +171,7 @@ reads like a Read key, with fewer tools, and it adds:
 | MCP tool | REST | What it does |
 |---|---|---|
 | `create-note` | `POST /notes` | A new note, saved at once. It may set only `bookId`, `title`, `body`, `status` and `tags`. Any other field, `_id` and `_rev` included, is `403`: "This key can only add a new note, with a notebook, title, text, status and tags. It can't set `…`, or change a note that is there." The trash and the Templates notebook are refused |
-| `kanso-add-task` | none | Adds one task line at the end of a note. Takes `text` (one line), and `noteId` or `target`, not both: `daily` is today's daily note, made when missing, and the default; `inbox` is the Inbox's task note, titled Inbox tasks (`note:inbox-tasks`, the note Quick Capture's Task mode uses), made when missing. A note titled Tasks in the Inbox, where older versions put these, has its lines moved to the end of it and goes to the trash the next time a task goes there. `dateOrder` is `dmy` (the default) or `mdy`, for dates written with a slash. Returns `noteId`, `line` (0-based), `task` (the line written), `due`, `repeat`, `label` and `uri` |
+| `kanso-add-task` | none | Adds one task line at the end of a note. Takes `text` (one line), and `noteId` or `target`, not both: `daily` is today's daily note, made when missing, and the default; `inbox` is the Inbox's task note, titled Inbox tasks (`note:inbox-tasks`, the note Quick Capture's Task mode uses), made when missing. A note titled Tasks in the Inbox, where older versions put these, has its lines moved to the end of it and goes to the trash the next time a task goes there. `priority` (`high`, `medium` or `low`) writes `!high`, `!medium` or `!low` before the date, and replaces one already in the text. `dateOrder` is `dmy` (the default) or `mdy`, for dates written with a slash. Returns `noteId`, `line` (0-based), `task` (the line written), `due`, `repeat`, `label` and `uri` |
 | `kanso-parse-when` | none | Reads the date, time and repeat at the end of a line of task text, as `kanso-add-task` would, and writes nothing. Returns `text` (the words before the date), `due`, `repeat` and `label`; with no date, the text and three `null`s |
 | `kanso-set-task-done` | none | Ticks a task, given `noteId`, `line` and its exact `text`. Only with `done: true`: clearing a checkbox is `403`, "This key can tick a task but not clear its checkbox. Pass `done: true`." Ticking a repeating task also writes the next one above it. Only that task is ticked, never the tasks nested under it |
 
@@ -205,12 +205,32 @@ decides what Capture may do with it.
 ## Notebook starters
 
 `POST /books` and the MCP tool `create-book` take an optional `starter`: `blank`, `product`,
-`knowledge`, `side-projects`, `journal`, `reading`, `publishing` or `video-studio`. A starter
+`knowledge`, `side-projects`, `journal`, `reading`, `publishing`, `video-studio` or `projects`. A starter
 makes the notebook (with `name` and `parentBookId`) with an icon, the notebooks inside it, its
 tags, a template for each kind of note and one note in each notebook, in one transaction. The
 answer is `{ok, id, rev, subBookIds, tagIds, noteIds}`. An unknown value is `400`. A starter that
 makes notes (all but `blank` and `video-studio`) is refused inside a locked notebook. The tool
 `kanso-list-starters` returns the choices. The route version doesn't change: the field is optional.
+
+`projects` makes a notebook for planning work: properties for stage, priority, start, due,
+blocked by, parent, milestone and owner, a board by stage, a plan that names those properties,
+five templates (Project brief, Work item, Milestone, Weekly review, Retro) and five dated sample
+notes.
+
+## Notebook plan
+
+A notebook's `kansoPlan` field says which properties mean start, end, priority, blocked by,
+parent, milestone and done. `GET /books/{id}/plan` and the MCP tool `kanso-read-plan` (Read
+access, any key) return its notes with their dates, priority, done, milestone and blocked state,
+what each waits for and what waits for it, its parent note and its progress. `?children=true`
+reads the notebooks inside it too. Only `children` is a parameter. A notebook the key can't see
+is `404`. A link to a note the key can't see is `blockedBy[].target.kind` `notShared`, with no
+name. Locked notes, notes tagged `#ai-exclude` and notes in notebooks outside the key are left
+out. Loops of notes that wait for one another are listed in `cycles` and block nothing. The route
+version doesn't change.
+
+A task can carry a priority as `!high`, `!medium` or `!low` among its words. `kanso-list-tasks`
+returns it as `priority` (`high`, `medium`, `low` or `null`) and takes `priority` as a filter.
 
 ## Canvases
 

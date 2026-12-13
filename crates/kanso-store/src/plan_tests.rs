@@ -1,7 +1,7 @@
 use super::*;
 use kanso_core::DocType;
 use kanso_core::plan::{DoneRule, PlanSpec};
-use kanso_store::Put;
+use crate::Put;
 use proptest::prelude::*;
 use proptest::test_runner::{Config, RngAlgorithm, RngSeed};
 use serde_json::json;
@@ -409,16 +409,37 @@ fn titles_resolve_in_the_same_tree_first() {
 }
 
 #[test]
+fn a_note_the_reader_may_not_see_is_not_in_the_plan_or_named() {
+    let (_dir, store) = temp_store();
+    let book = projects(&store, "book:p", None);
+    note(
+        &store,
+        "note:a",
+        "Public",
+        "---\nblocked-by: [\"[[Private]]\"]\nparent: \"[[Private]]\"\n---\n",
+        &book,
+    );
+    note(&store, "note:b", "Private", "---\nstage: Done\n---\n- [ ] x\n", &book);
+    let p = plan_visible(&store, &query(&book), &|id| id != "note:b").unwrap();
+    assert_eq!(p.items.len(), 1);
+    let a = item(&p, "note:a");
+    assert_eq!(a.blocked_by[0].target, DepTarget::NotShared);
+    assert_eq!(a.blocked_by[0].title, "A note you can't see");
+    assert!(a.blocked);
+    assert_eq!(a.parent, None);
+}
+
+#[test]
 fn a_plan_stops_at_its_cap() {
     let (_dir, store) = temp_store();
     let book = projects(&store, "book:p", None);
     for n in 0..5 {
         note(&store, &format!("note:n{n}"), &format!("N{n}"), "", &book);
     }
-    let p = read_plan(&store, &query(&book), 3).unwrap();
+    let p = read_plan(&store, &query(&book), 3, &|_| true).unwrap();
     assert_eq!(p.items.len(), 3);
     assert!(p.truncated);
-    let p = read_plan(&store, &query(&book), 5).unwrap();
+    let p = read_plan(&store, &query(&book), 5, &|_| true).unwrap();
     assert_eq!(p.items.len(), 5);
     assert!(!p.truncated);
 }
@@ -500,7 +521,7 @@ fn a_moved_note_keeps_its_time_and_zone_and_comes_back_on_undo() {
     assert!(after.contains("start: 2026-12-04\n"), "{after}");
     assert!(after.contains("due: 2026-12-09T09:00 Africa/Harare\n"), "{after}");
     assert_eq!(after.replace("12-04", "12-01").replace("12-09", "12-06"), before);
-    assert!(crate::board::undo_move(&store, &undo).unwrap());
+    assert!(store.undo_note_property(&undo, Origin::Ui).unwrap());
     assert_eq!(body(&store, "note:design"), before);
     // Moving by nothing writes nothing.
     assert!(
