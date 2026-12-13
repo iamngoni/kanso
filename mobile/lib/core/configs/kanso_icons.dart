@@ -107,7 +107,6 @@ enum KansoIcons {
   flower('flower'),
   folder('folder'),
   folderHeart('folder-heart'),
-  folderKanban('folder-kanban'),
   folderLock('folder-lock'),
   folderOpen('folder-open'),
   gamepad2('gamepad-2'),

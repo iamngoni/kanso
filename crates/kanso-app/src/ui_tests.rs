@@ -6104,3 +6104,6 @@ fn the_update_sheets_scroll_long_notes(cx: &mut TestAppContext) {
         assert_eq!(text.top() - after.top(), px(200.), "{kind:?} scrolls");
     }
 }
+
+#[path = "plan_tests.rs"]
+mod plan_tests;

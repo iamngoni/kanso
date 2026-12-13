@@ -18,7 +18,7 @@ use std::ops::Range;
 
 use kanso_core::dates::{Date, DateTime};
 use kanso_core::links::{code_ranges, plain_line};
-use kanso_core::plan::strip_priority;
+use kanso_core::plan::{Priority, strip_priority};
 use kanso_core::repeat::{parse_repeat, repeat_token};
 use kanso_core::repeat_model::Repeat;
 use kanso_core::tasks::{Due, TaskGroup, due_label, due_spans, due_token, task_group, task_items};
@@ -309,6 +309,38 @@ pub fn date_choices(query: &str, today: Date) -> Vec<(String, String)> {
     out
 }
 
+/// What `!` autocomplete is completing in a task, from the text of the
+/// caret's line up to the caret: where the `!` is and what was typed after
+/// it (`!h`). `None` outside a task, when the `!` is not the start of a
+/// word, when nothing follows it, or once the typing is no start of
+/// `high`, `medium` or `low`. Pure.
+pub fn priority_query(before_caret: &str) -> Option<(usize, &str)> {
+    let bang = before_caret.rfind('!')?;
+    if bang > 0 && !before_caret[..bang].ends_with([' ', '\t', '(']) {
+        return None;
+    }
+    let query = &before_caret[bang + 1..];
+    if query.is_empty()
+        || !query.chars().all(|c| c.is_ascii_alphabetic())
+        || priority_choices(query).is_empty()
+    {
+        return None;
+    }
+    // A task: its box, then some words, before the `!`.
+    let line = format!("{}x", &before_caret[..bang]);
+    (!task_items(&line).is_empty()).then_some((bang, query))
+}
+
+/// The priorities `!` offers for `query`: those whose word starts with what
+/// was typed, in any case, highest first. Pure.
+pub fn priority_choices(query: &str) -> Vec<Priority> {
+    let query = query.trim().to_lowercase();
+    Priority::ALL
+        .into_iter()
+        .filter(|p| p.label().to_lowercase().starts_with(&query))
+        .collect()
+}
+
 /// What `@` autocomplete is completing after a task's due date, from the
 /// text of the caret's line up to the caret: where the words after the
 /// date start, and what was typed of them (`@2026-11-13 ev`). `None` when
@@ -486,6 +518,25 @@ mod tests {
             "film every blue moon"
         );
         assert_eq!(display_text("every week"), "every week");
+    }
+
+    #[test]
+    fn bang_completion_offers_the_priorities_the_typing_starts() {
+        assert_eq!(priority_query("- [ ] Ship it !h"), Some((14, "h")));
+        assert_eq!(priority_query("- [ ] Ship it !"), None, "nothing typed yet");
+        assert_eq!(priority_query("- [ ] Ship it!h"), None, "not a word start");
+        assert_eq!(priority_query("Ship it !h"), None, "not a task");
+        assert_eq!(priority_query("- [ ] Ship it !x"), None, "no such priority");
+        assert_eq!(
+            priority_query("- [ ] Ship it !high "),
+            None,
+            "the word is done"
+        );
+        assert_eq!(priority_choices("h"), [Priority::High]);
+        assert_eq!(priority_choices("M"), [Priority::Medium]);
+        assert_eq!(priority_choices("lo"), [Priority::Low]);
+        assert_eq!(priority_choices("hi"), [Priority::High]);
+        assert!(priority_choices("highest").is_empty());
     }
 
     #[test]

@@ -1378,7 +1378,16 @@ impl NotebookHomeView {
                             .text_size(px(12.5))
                             .text_color(colors.text_muted)
                             .child(loaded.view.header.line.clone()),
-                    ),
+                    )
+                    .when_some(loaded.plan_line.clone(), |el, line| {
+                        el.child(
+                            div()
+                                .debug_selector(|| "home-plan".into())
+                                .text_size(px(12.5))
+                                .text_color(colors.text_secondary)
+                                .child(line),
+                        )
+                    }),
             )
             .when(ai_enabled && !locked_open, |row| {
                 row.child(

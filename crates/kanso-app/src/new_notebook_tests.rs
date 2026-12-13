@@ -344,7 +344,7 @@ fn up_and_down_move_the_choice_and_stop_at_the_ends(cx: &mut TestAppContext) {
     rig.press(cx, "down", 1);
     assert_eq!(cx.read(|cx| sheet.read(cx).kind), NotebookKind::Product);
     rig.press(cx, "down", 20);
-    assert_eq!(cx.read(|cx| sheet.read(cx).kind), NotebookKind::VideoStudio);
+    assert_eq!(cx.read(|cx| sheet.read(cx).kind), NotebookKind::Projects);
 }
 
 #[gpui_kit::test]

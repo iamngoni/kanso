@@ -28,7 +28,7 @@ use crate::zoom::px;
 use kanso_core::repeat_model::Repeat;
 pub use kanso_engine::tasks::{
     ChipColor, Tone, chip_label, date_choices, date_query, long_label, marks, parse_due_link,
-    repeat_choices, repeat_query, tone,
+    priority_choices, priority_query, repeat_choices, repeat_query, tone,
 };
 
 /// The chip menu's item (and the editor's) that ends a task's repeat.
@@ -327,7 +327,9 @@ impl DueMarks {
 
 // MARK: Autocomplete
 
-/// `@` autocomplete for the date of the task the caret is in: the dates
+/// `@` and `!` autocomplete for the task the caret is in. `!h` offers
+/// `!high` (and `!m`, `!medium`; `!l`, `!low`), each replacing the `!` and
+/// what follows it. `@` offers the date of the task: the dates
 /// [`date_choices`] offers, each replacing the `@` and what follows it; and
 /// once a date is there, the repeats [`repeat_choices`] offers after it.
 /// `None` when the caret isn't after an `@` in a task, or just past a date.
@@ -351,6 +353,27 @@ pub fn completions(text: &Rope, offset: usize, cx: &App) -> Option<Vec<Completio
                 text_edit: Some(CompletionTextEdit::Edit(TextEdit {
                     range,
                     new_text: words,
+                })),
+                ..Default::default()
+            })
+            .collect::<Vec<_>>();
+        return (!items.is_empty()).then_some(items);
+    }
+    if let Some((bang, query)) = priority_query(&before) {
+        let range = lsp_types::Range {
+            start: text.offset_to_position(line_start + bang),
+            end: text.offset_to_position(offset),
+        };
+        let items = priority_choices(query)
+            .into_iter()
+            .map(|priority| CompletionItem {
+                label: priority.token().to_owned(),
+                detail: Some(format!("{} priority", priority.label())),
+                kind: Some(CompletionItemKind::VALUE),
+                filter_text: Some(String::new()),
+                text_edit: Some(CompletionTextEdit::Edit(TextEdit {
+                    range,
+                    new_text: priority.token().to_owned(),
                 })),
                 ..Default::default()
             })

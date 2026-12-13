@@ -10,13 +10,14 @@ use std::sync::Arc;
 
 use gpui_kit::assets::IconName as Lucide;
 use gpui_kit::component::WindowExt as _;
-use gpui_kit::component::button::{Button, ButtonVariants as _};
+use gpui_kit::component::button::{Button, ButtonGroup, ButtonVariants as _};
 use gpui_kit::component::checkbox::Checkbox;
 use gpui_kit::component::input::{Input, InputEvent, InputState};
 use gpui_kit::component::menu::{DropdownMenu as _, PopupMenuItem};
-use gpui_kit::component::{Disableable as _, Sizable as _, h_flex, v_flex};
+use gpui_kit::component::{Disableable as _, Selectable as _, Sizable as _, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
+use kanso_core::schema::BoardOrder;
 use kanso_engine::board::property_board;
 use kanso_engine::board_settings::{
     LaneEdit, SettingsUndo, apply_lane_edit, edit_words, notes_in_lane, removal_prompt,
@@ -48,6 +49,8 @@ pub struct BoardSettings {
     key: String,
     lanes: Vec<String>,
     show_unset: bool,
+    /// How the cards in a lane are ordered.
+    order: BoardOrder,
     /// A field per lane, holding its name.
     names: Vec<Entity<InputState>>,
     add: Entity<InputState>,
@@ -82,6 +85,7 @@ impl BoardSettings {
             key: String::new(),
             lanes: Vec::new(),
             show_unset: true,
+            order: BoardOrder::Manual,
             names: Vec::new(),
             add,
             removal: None,
@@ -102,6 +106,7 @@ impl BoardSettings {
         };
         self.key = group.key;
         self.show_unset = group.show_unset;
+        self.order = group.order;
         self.lanes = group.values;
         self.names.clear();
         self._subscriptions.truncate(1);
@@ -310,6 +315,35 @@ impl BoardSettings {
         self.refresh(window, cx);
     }
 
+    /// Orders the cards in each lane as `order` says, saved with the board.
+    pub(crate) fn set_order(
+        &mut self,
+        order: BoardOrder,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let Ok(Some(mut spec)) = self.store.notebook_board(&self.book_id) else {
+            return;
+        };
+        if spec.order == order {
+            return;
+        }
+        spec.order = order;
+        match self
+            .store
+            .set_notebook_board(&self.book_id, Some(&spec), Origin::Ui)
+        {
+            Ok(_) => self.error = None,
+            Err(err) => self.error = Some(format!("Couldn't change the board: {err}")),
+        }
+        self.refresh(window, cx);
+    }
+
+    #[cfg(test)]
+    pub(crate) fn order(&self) -> BoardOrder {
+        self.order
+    }
+
     fn lane_row(&self, ix: usize, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         let last = self.lanes.len() - 1;
         let only = self.lanes.len() == 1;
@@ -446,6 +480,44 @@ impl BoardSettings {
     }
 }
 
+impl BoardSettings {
+    /// "Order cards: Manual · Priority · End date".
+    fn order_row(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
+        let colors = Colors::get(cx);
+        let current = self.order;
+        let group = BoardOrder::ALL.iter().enumerate().fold(
+            ButtonGroup::new("board-order").outline().small(),
+            |group, (ix, order)| {
+                group.child(
+                    Button::new(("board-order", ix))
+                        .label(order.label())
+                        .debug_selector(move || format!("board-order-{ix}"))
+                        .selected(*order == current),
+                )
+            },
+        );
+        h_flex()
+            .gap(px(10.))
+            .items_center()
+            .child(
+                div()
+                    .text_size(px(13.))
+                    .text_color(colors.text)
+                    .child("Order cards"),
+            )
+            .child(
+                group.on_click(cx.listener(|this, clicked: &Vec<usize>, window, cx| {
+                    if let Some(order) = clicked
+                        .first()
+                        .and_then(|ix| BoardOrder::ALL.get(*ix).copied())
+                    {
+                        this.set_order(order, window, cx);
+                    }
+                })),
+            )
+    }
+}
+
 impl Render for BoardSettings {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let colors = Colors::get(cx);
@@ -460,6 +532,7 @@ impl Render for BoardSettings {
             .child(v_flex().gap(px(4.)).children(rows))
             .child(Input::new(&self.add).small())
             .children(removal.map(|removal| self.removal_panel(&removal, cx)))
+            .child(self.order_row(cx))
             .child(
                 Checkbox::new("board-show-unset")
                     .label(format!("Show cards without a {}", self.key))

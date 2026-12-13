@@ -62,6 +62,7 @@ mod library_key;
 mod locking;
 mod new_notebook;
 mod pdf;
+mod plan;
 mod plugins_panel;
 mod plugins_settings;
 mod plugins_sheets;
@@ -70,6 +71,7 @@ mod recording_sheet;
 mod recording_summary;
 mod rename_speakers;
 mod schedule;
+mod timeline;
 mod voice;
 mod welcome_tour;
 
@@ -7630,6 +7632,8 @@ fn snapshots() {
         .chain(plugins_panel::SHOTS)
         .chain(inspector_properties::SHOTS)
         .chain(new_notebook::SHOTS)
+        .chain(plan::SHOTS)
+        .chain(timeline::SHOTS)
         .chain(welcome_tour::SHOTS)
     {
         let theme = if name.starts_with("dark-") {
@@ -7810,7 +7814,8 @@ fn snapshots() {
         let graph_open = cx.update(|cx| workspace.read(cx).graph_open);
         // The board is laid out as the graph is: bands in the list's color
         // round the editor's.
-        let board_open = cx.update(|cx| workspace.read(cx).board_open);
+        let board_open = cx.update(|cx| workspace.read(cx).board_open)
+            || cx.update(|cx| workspace.read(cx).timeline_open);
         let dialog_open = cx
             .update_window(window, |_, window, cx| window.has_active_dialog(cx))
             .unwrap();
