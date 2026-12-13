@@ -44,11 +44,6 @@ pub const CHOICES: &[Choice] = &[
     choice("folder-open", "Open folder", "files directory"),
     choice("folder-heart", "Favourite folder", "files love"),
     choice("folder-lock", "Locked folder", "private secret files"),
-    choice(
-        "folder-kanban",
-        "Project board",
-        "projects kanban tasks planning",
-    ),
     choice("archive", "Archive", "old storage box"),
     choice("inbox", "Inbox", "mail incoming"),
     choice("mail", "Mail", "email letter"),

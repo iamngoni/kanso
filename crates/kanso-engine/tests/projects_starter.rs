@@ -60,7 +60,7 @@ fn the_catalogue_describes_projects() {
     let kind = NotebookKind::Projects;
     assert_eq!(kind.key(), "projects");
     assert_eq!(kind.label(), "Projects");
-    assert_eq!(kind.icon(), "folder-kanban");
+    assert_eq!(kind.icon(), "rocket");
     assert_eq!(
         kind.description(),
         "Work on a board and a timeline, with priorities, dates, owners and what blocks what."
@@ -78,7 +78,7 @@ fn a_projects_notebook_has_its_properties_board_plan_and_templates() {
     let (_dir, store) = store();
     let made = make(&store, NaiveDate::from_ymd_opt(2026, 12, 1).unwrap());
     let book = store.get_api(&made.book_id, None, false).unwrap();
-    assert_eq!(book["kansoIcon"], "folder-kanban");
+    assert_eq!(book["kansoIcon"], "rocket");
 
     let defs = store.notebook_properties(&made.book_id).unwrap();
     let shape: Vec<(&str, PropertyType)> = defs.iter().map(|d| (d.key.as_str(), d.kind)).collect();

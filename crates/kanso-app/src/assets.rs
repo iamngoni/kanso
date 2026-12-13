@@ -82,7 +82,6 @@ icon_assets!(
         Flower,
         Focus,
         FolderHeart,
-        FolderKanban,
         FolderLock,
         Gamepad2,
         Gift,

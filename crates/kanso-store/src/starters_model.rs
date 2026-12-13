@@ -116,7 +116,7 @@ impl NotebookKind {
             NotebookKind::Reading => "library",
             NotebookKind::Publishing => "feather",
             NotebookKind::VideoStudio => "clapperboard",
-            NotebookKind::Projects => "folder-kanban",
+            NotebookKind::Projects => "rocket",
         }
     }
 
