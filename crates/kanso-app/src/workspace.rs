@@ -189,6 +189,7 @@ pub fn bind_keys(cx: &mut App) {
         KeyBinding::new("secondary-shift-l", FocusNoteList, None),
         KeyBinding::new("secondary-\\", ToggleSidebar, None),
         KeyBinding::new("secondary-alt-i", ToggleInspector, None),
+        KeyBinding::new("secondary-alt-t", crate::timeline_view::ShowTimeline, None),
         KeyBinding::new("secondary-shift-d", ToggleFocusMode, None),
         // After anything inside that takes Escape (an open menu, extra
         // cursors, the palette), so the first Escape left over leaves.
@@ -288,6 +289,7 @@ fn view_menu(cx: &App) -> Vec<MenuItem> {
         MenuItem::action("People & Projects", crate::people_view::ShowPeople),
         MenuItem::action("Review Flashcards", crate::flashcards_view::ShowFlashcards),
         MenuItem::action("Schedule", crate::schedule_view::ShowSchedule),
+        MenuItem::action("Timeline", crate::timeline_view::ShowTimeline),
         MenuItem::action("Plan Settings…", crate::board_view::OpenPlanSettings),
         MenuItem::action("Focus Mode", ToggleFocusMode),
         MenuItem::action("Search All Notes", SearchAllNotes),
@@ -512,6 +514,10 @@ pub struct Workspace {
     pub(crate) schedule: Option<Entity<crate::schedule_view::ScheduleView>>,
     pub(crate) schedule_open: bool,
     pub(crate) _schedule_events: Option<Subscription>,
+    /// The Timeline over the window while open (`timeline_view.rs`).
+    pub(crate) timeline: Option<Entity<crate::timeline_view::TimelineView>>,
+    pub(crate) timeline_open: bool,
+    pub(crate) _timeline_events: Option<Subscription>,
     /// Draft, Make Flashcards and Quiz Me (`learn_view.rs`).
     pub(crate) learn: Option<Entity<crate::learn_view::LearnView>>,
     pub(crate) learn_open: bool,
@@ -945,6 +951,9 @@ impl Workspace {
             schedule: None,
             schedule_open: false,
             _schedule_events: None,
+            timeline: None,
+            timeline_open: false,
+            _timeline_events: None,
             learn: None,
             learn_open: false,
             learn_modal: Default::default(),
@@ -2158,6 +2167,9 @@ impl Workspace {
             }
             SidebarEvent::PlanSettings(id) => {
                 self.open_plan_settings(id, window, cx);
+            }
+            SidebarEvent::Timeline(id) => {
+                self.show_timeline(Some(id.clone()), window, cx);
             }
             SidebarEvent::ChangeBookColor(id) => {
                 let Some(book) = stored_book(&self.store, id) else {
@@ -3566,6 +3578,7 @@ impl Render for Workspace {
             .map(|el| crate::people_view::on_actions(el, cx))
             .map(|el| crate::flashcards_view::on_actions(el, cx))
             .map(|el| crate::schedule_view::on_actions(el, cx))
+            .map(|el| crate::timeline_view::on_actions(el, cx))
             .map(|el| crate::learn_view::on_actions(el, cx))
             .map(|el| crate::digest_view::on_actions(el, cx))
             // Off macOS, Kanso's own title bar with the menus.
@@ -3713,6 +3726,7 @@ impl Render for Workspace {
                 self,
                 if focus_mode { 0. } else { leading },
             ))
+            .children(crate::timeline_view::overlay(self))
             .children(crate::learn_view::overlay(
                 self,
                 if focus_mode { 0. } else { leading },

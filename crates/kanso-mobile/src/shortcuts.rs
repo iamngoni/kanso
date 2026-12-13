@@ -35,6 +35,9 @@ fn place(context: ShortcutContext) -> ShortcutPlace {
         ShortcutContext::Palette => ShortcutPlace::Palette,
         ShortcutContext::TasksView => ShortcutPlace::TasksView,
         ShortcutContext::BoardView => ShortcutPlace::BoardView,
+        // The phone has no Timeline keys yet (none cross: `on_mobile` is
+        // false), so these are never listed.
+        ShortcutContext::TimelineView => ShortcutPlace::BoardView,
         ShortcutContext::CalendarView => ShortcutPlace::CalendarView,
         ShortcutContext::GraphView => ShortcutPlace::GraphView,
         ShortcutContext::Settings => ShortcutPlace::Settings,
@@ -58,7 +61,7 @@ fn section(group: ShortcutGroup) -> ShortcutSection {
         ShortcutGroup::Palette => ShortcutSection::Palette,
         ShortcutGroup::Calendar => ShortcutSection::Calendar,
         ShortcutGroup::Tasks => ShortcutSection::Tasks,
-        ShortcutGroup::Board => ShortcutSection::Board,
+        ShortcutGroup::Board | ShortcutGroup::Timeline => ShortcutSection::Board,
         ShortcutGroup::Graph => ShortcutSection::Graph,
         ShortcutGroup::Settings => ShortcutSection::Settings,
         ShortcutGroup::Capture => ShortcutSection::Capture,

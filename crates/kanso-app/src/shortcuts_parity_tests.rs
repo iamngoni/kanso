@@ -27,6 +27,7 @@ fn context_of(predicate: Option<String>) -> ShortcutContext {
         Some("Palette > Input") => ShortcutContext::Palette,
         Some("TasksView") => ShortcutContext::TasksView,
         Some("BoardView") => ShortcutContext::BoardView,
+        Some("TimelineView") => ShortcutContext::TimelineView,
         Some("Calendar") => ShortcutContext::CalendarView,
         Some("GraphView") => ShortcutContext::GraphView,
         Some("Settings") => ShortcutContext::Settings,
@@ -76,6 +77,7 @@ fn registered(cx: &mut TestAppContext) -> BTreeSet<Bound> {
         crate::note_window::bind_keys(cx);
         crate::graph_view::bind_keys(cx);
         crate::board_view::bind_keys(cx);
+        crate::timeline_view::bind_keys(cx);
         crate::capture::bind_keys(cx);
         let keymap = cx.key_bindings();
         let keymap = keymap.borrow();
