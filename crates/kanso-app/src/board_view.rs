@@ -745,7 +745,7 @@ impl BoardView {
                                         .flex_none()
                                         .debug_selector(|| "card-blocked".into())
                                         .child(
-                                            Icon::new(Lucide::Lock)
+                                            Icon::new(Lucide::Hourglass)
                                                 .size(px(13.))
                                                 .text_color(colors.text_muted),
                                         ),
