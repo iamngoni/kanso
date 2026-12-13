@@ -50,6 +50,7 @@ import 'api/shared.dart';
 import 'api/shortcuts.dart';
 import 'api/sync.dart';
 import 'api/themes.dart';
+import 'api/timeline_types.dart';
 import 'api/triage.dart';
 import 'api/triage_types.dart';
 import 'api/types.dart';
@@ -1434,6 +1435,15 @@ abstract class KansoCoreApiImplPlatform extends BaseApiImpl<KansoCoreWire> {
   TextChange dco_decode_box_autoadd_text_change(dynamic raw);
 
   @protected
+  TimelineEdit dco_decode_box_autoadd_timeline_edit(dynamic raw);
+
+  @protected
+  TimelineEmpty dco_decode_box_autoadd_timeline_empty(dynamic raw);
+
+  @protected
+  TimelineRequest dco_decode_box_autoadd_timeline_request(dynamic raw);
+
+  @protected
   TriageCard dco_decode_box_autoadd_triage_card(dynamic raw);
 
   @protected
@@ -2426,6 +2436,24 @@ abstract class KansoCoreApiImplPlatform extends BaseApiImpl<KansoCoreWire> {
   List<ThemedIcon> dco_decode_list_themed_icon(dynamic raw);
 
   @protected
+  List<TimelineArrow> dco_decode_list_timeline_arrow(dynamic raw);
+
+  @protected
+  List<TimelineGroupChoice> dco_decode_list_timeline_group_choice(dynamic raw);
+
+  @protected
+  List<TimelinePoint> dco_decode_list_timeline_point(dynamic raw);
+
+  @protected
+  List<TimelineRow> dco_decode_list_timeline_row(dynamic raw);
+
+  @protected
+  List<TimelineTick> dco_decode_list_timeline_tick(dynamic raw);
+
+  @protected
+  List<TimelineTrayItem> dco_decode_list_timeline_tray_item(dynamic raw);
+
+  @protected
   List<TranscriptItem> dco_decode_list_transcript_item(dynamic raw);
 
   @protected
@@ -2834,6 +2862,9 @@ abstract class KansoCoreApiImplPlatform extends BaseApiImpl<KansoCoreWire> {
 
   @protected
   TaskPriority? dco_decode_opt_box_autoadd_task_priority(dynamic raw);
+
+  @protected
+  TimelineEmpty? dco_decode_opt_box_autoadd_timeline_empty(dynamic raw);
 
   @protected
   TriageCard? dco_decode_opt_box_autoadd_triage_card(dynamic raw);
@@ -3587,6 +3618,45 @@ abstract class KansoCoreApiImplPlatform extends BaseApiImpl<KansoCoreWire> {
 
   @protected
   TidyOutcome dco_decode_tidy_outcome(dynamic raw);
+
+  @protected
+  TimelineArrow dco_decode_timeline_arrow(dynamic raw);
+
+  @protected
+  TimelineChart dco_decode_timeline_chart(dynamic raw);
+
+  @protected
+  TimelineEdit dco_decode_timeline_edit(dynamic raw);
+
+  @protected
+  TimelineEmpty dco_decode_timeline_empty(dynamic raw);
+
+  @protected
+  TimelineGroup dco_decode_timeline_group(dynamic raw);
+
+  @protected
+  TimelineGroupChoice dco_decode_timeline_group_choice(dynamic raw);
+
+  @protected
+  TimelinePoint dco_decode_timeline_point(dynamic raw);
+
+  @protected
+  TimelineRequest dco_decode_timeline_request(dynamic raw);
+
+  @protected
+  TimelineRow dco_decode_timeline_row(dynamic raw);
+
+  @protected
+  TimelineRowKind dco_decode_timeline_row_kind(dynamic raw);
+
+  @protected
+  TimelineTick dco_decode_timeline_tick(dynamic raw);
+
+  @protected
+  TimelineTrayItem dco_decode_timeline_tray_item(dynamic raw);
+
+  @protected
+  TimelineZoom dco_decode_timeline_zoom(dynamic raw);
 
   @protected
   TranscriptItem dco_decode_transcript_item(dynamic raw);
@@ -5007,6 +5077,21 @@ abstract class KansoCoreApiImplPlatform extends BaseApiImpl<KansoCoreWire> {
   TextChange sse_decode_box_autoadd_text_change(SseDeserializer deserializer);
 
   @protected
+  TimelineEdit sse_decode_box_autoadd_timeline_edit(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  TimelineEmpty sse_decode_box_autoadd_timeline_empty(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  TimelineRequest sse_decode_box_autoadd_timeline_request(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   TriageCard sse_decode_box_autoadd_triage_card(SseDeserializer deserializer);
 
   @protected
@@ -6181,6 +6266,34 @@ abstract class KansoCoreApiImplPlatform extends BaseApiImpl<KansoCoreWire> {
   List<ThemedIcon> sse_decode_list_themed_icon(SseDeserializer deserializer);
 
   @protected
+  List<TimelineArrow> sse_decode_list_timeline_arrow(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<TimelineGroupChoice> sse_decode_list_timeline_group_choice(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<TimelinePoint> sse_decode_list_timeline_point(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<TimelineRow> sse_decode_list_timeline_row(SseDeserializer deserializer);
+
+  @protected
+  List<TimelineTick> sse_decode_list_timeline_tick(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<TimelineTrayItem> sse_decode_list_timeline_tray_item(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   List<TranscriptItem> sse_decode_list_transcript_item(
     SseDeserializer deserializer,
   );
@@ -6699,6 +6812,11 @@ abstract class KansoCoreApiImplPlatform extends BaseApiImpl<KansoCoreWire> {
 
   @protected
   TaskPriority? sse_decode_opt_box_autoadd_task_priority(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  TimelineEmpty? sse_decode_opt_box_autoadd_timeline_empty(
     SseDeserializer deserializer,
   );
 
@@ -7494,6 +7612,47 @@ abstract class KansoCoreApiImplPlatform extends BaseApiImpl<KansoCoreWire> {
 
   @protected
   TidyOutcome sse_decode_tidy_outcome(SseDeserializer deserializer);
+
+  @protected
+  TimelineArrow sse_decode_timeline_arrow(SseDeserializer deserializer);
+
+  @protected
+  TimelineChart sse_decode_timeline_chart(SseDeserializer deserializer);
+
+  @protected
+  TimelineEdit sse_decode_timeline_edit(SseDeserializer deserializer);
+
+  @protected
+  TimelineEmpty sse_decode_timeline_empty(SseDeserializer deserializer);
+
+  @protected
+  TimelineGroup sse_decode_timeline_group(SseDeserializer deserializer);
+
+  @protected
+  TimelineGroupChoice sse_decode_timeline_group_choice(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  TimelinePoint sse_decode_timeline_point(SseDeserializer deserializer);
+
+  @protected
+  TimelineRequest sse_decode_timeline_request(SseDeserializer deserializer);
+
+  @protected
+  TimelineRow sse_decode_timeline_row(SseDeserializer deserializer);
+
+  @protected
+  TimelineRowKind sse_decode_timeline_row_kind(SseDeserializer deserializer);
+
+  @protected
+  TimelineTick sse_decode_timeline_tick(SseDeserializer deserializer);
+
+  @protected
+  TimelineTrayItem sse_decode_timeline_tray_item(SseDeserializer deserializer);
+
+  @protected
+  TimelineZoom sse_decode_timeline_zoom(SseDeserializer deserializer);
 
   @protected
   TranscriptItem sse_decode_transcript_item(SseDeserializer deserializer);
@@ -9295,6 +9454,24 @@ abstract class KansoCoreApiImplPlatform extends BaseApiImpl<KansoCoreWire> {
   );
 
   @protected
+  void sse_encode_box_autoadd_timeline_edit(
+    TimelineEdit self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_timeline_empty(
+    TimelineEmpty self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_timeline_request(
+    TimelineRequest self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_box_autoadd_triage_card(
     TriageCard self,
     SseSerializer serializer,
@@ -10837,6 +11014,42 @@ abstract class KansoCoreApiImplPlatform extends BaseApiImpl<KansoCoreWire> {
   );
 
   @protected
+  void sse_encode_list_timeline_arrow(
+    List<TimelineArrow> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_timeline_group_choice(
+    List<TimelineGroupChoice> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_timeline_point(
+    List<TimelinePoint> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_timeline_row(
+    List<TimelineRow> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_timeline_tick(
+    List<TimelineTick> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_timeline_tray_item(
+    List<TimelineTrayItem> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_transcript_item(
     List<TranscriptItem> self,
     SseSerializer serializer,
@@ -11482,6 +11695,12 @@ abstract class KansoCoreApiImplPlatform extends BaseApiImpl<KansoCoreWire> {
   @protected
   void sse_encode_opt_box_autoadd_task_priority(
     TaskPriority? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_timeline_empty(
+    TimelineEmpty? self,
     SseSerializer serializer,
   );
 
@@ -12459,6 +12678,57 @@ abstract class KansoCoreApiImplPlatform extends BaseApiImpl<KansoCoreWire> {
 
   @protected
   void sse_encode_tidy_outcome(TidyOutcome self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_timeline_arrow(TimelineArrow self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_timeline_chart(TimelineChart self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_timeline_edit(TimelineEdit self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_timeline_empty(TimelineEmpty self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_timeline_group(TimelineGroup self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_timeline_group_choice(
+    TimelineGroupChoice self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_timeline_point(TimelinePoint self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_timeline_request(
+    TimelineRequest self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_timeline_row(TimelineRow self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_timeline_row_kind(
+    TimelineRowKind self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_timeline_tick(TimelineTick self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_timeline_tray_item(
+    TimelineTrayItem self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_timeline_zoom(TimelineZoom self, SseSerializer serializer);
 
   @protected
   void sse_encode_transcript_item(

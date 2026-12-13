@@ -100,6 +100,18 @@ abstract final class KansoRoutes {
   /// The Schedule: the tasks and dated notes of a month.
   static const String schedule = '/schedule';
 
+  /// A notebook's Timeline: `/timeline?book=`.
+  static const String timeline = '/timeline';
+
+  /// The parameter of [timeline] that names the notebook.
+  static const String timelineBookParameter = 'book';
+
+  /// The Timeline of notebook [bookId].
+  static String timelineOf(String bookId) => Uri(
+    path: timeline,
+    queryParameters: <String, String>{timelineBookParameter: bookId},
+  ).toString();
+
   /// People & Projects: the pages and the names Kanso suggests pages for.
   static const String people = '/people';
 

@@ -56,6 +56,7 @@ import '../../shell/views/widgets/browse_shell.dart';
 import '../../tasks/views/pages/tasks_page.dart';
 import '../../themes/views/pages/icon_themes_page.dart' as icon_themes;
 import '../../themes/views/pages/theme_picker_page.dart';
+import '../../timeline/views/pages/timeline_page.dart';
 import '../../triage/views/pages/triage_page.dart';
 import '../../triage/views/pages/triage_settings_page.dart';
 import '../../voice_settings/views/pages/voice_settings_page.dart';
@@ -310,6 +311,18 @@ class KansoRouter {
           pageBuilder: (context, state) => kansoPage<void>(
             key: state.pageKey,
             child: const SchedulePage(),
+          ),
+        ),
+        GoRoute(
+          path: KansoRoutes.timeline,
+          pageBuilder: (context, state) => kansoPage<void>(
+            key: state.pageKey,
+            child: TimelinePage(
+              bookId:
+                  state.uri.queryParameters[KansoRoutes
+                      .timelineBookParameter] ??
+                  '',
+            ),
           ),
         ),
         GoRoute(

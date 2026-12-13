@@ -2,6 +2,8 @@
 // Created 2026-10-26.
 // Licensed under AGPL-3.0-or-later (see LICENSE).
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -11,6 +13,7 @@ import '../../../core/configs/kanso_icons.dart';
 import '../../../core/configs/kanso_spacing.dart';
 import '../../../core/models/data/browse_location.dart';
 import '../../../core/models/data/list_options.dart';
+import '../../../core/router/kanso_routes.dart';
 import '../../../core/utils/context_extensions.dart';
 import '../../../core/utils/status_label.dart';
 import '../../../core/views/widgets/kanso_check_row.dart';
@@ -167,6 +170,19 @@ class ListOptionsSheet extends StatelessWidget {
                       router.go(location);
                     },
                   ),
+                  if (state.place case ListPlace_Notebook(:final id))
+                    KansoSettingsRow(
+                      icon: KansoIcons.calendarDays,
+                      label: l10n.timelineTitle,
+                      chevron: true,
+                      onTap: () {
+                        final router = GoRouter.of(context);
+                        Navigator.of(context).pop();
+                        unawaited(
+                          router.push<void>(KansoRoutes.timelineOf(id)),
+                        );
+                      },
+                    ),
                 ],
               ),
           ],
