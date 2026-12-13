@@ -115,6 +115,8 @@ pub mod overview;
 #[cfg(feature = "ai")]
 pub mod pages;
 pub mod palette;
+pub mod plan;
+mod plan_model;
 pub mod presets;
 pub mod presets_model;
 pub mod publish;

@@ -236,6 +236,12 @@ fn normalize_book(id: &str, f: &mut Map<String, Value>, now: i64, refs: Refs) ->
     {
         return invalid("The notebook has an invalid board.".into());
     }
+    if let Some(plan) = f.get(kanso_core::plan::PLAN_FIELD)
+        && !plan.is_null()
+        && !plan.is_object()
+    {
+        return invalid("The notebook has invalid plan fields.".into());
+    }
     if let Some(templates) = f.get(kanso_core::schema::TEMPLATES_FIELD)
         && !templates.is_null()
         && !templates.is_array()

@@ -24,6 +24,23 @@ impl Store {
         now_ms: i64,
         origin: Origin,
     ) -> Result<PropertyEdit> {
+        self.edit_note_body(id, now_ms, origin, |body| {
+            Some(properties::set_property(body, key, value))
+        })
+    }
+
+    /// Changes note `id`'s body to what `edit` makes of the body the note
+    /// has when the write starts (so a change made since the caller last
+    /// read it is never lost), in one write: `None` or the same body
+    /// writes nothing. The note's edit time becomes `now_ms`. Refused and
+    /// missing notes are as for [`Store::set_note_property`].
+    pub fn edit_note_body(
+        &self,
+        id: &str,
+        now_ms: i64,
+        origin: Origin,
+        edit: impl FnOnce(&str) -> Option<String>,
+    ) -> Result<PropertyEdit> {
         self.write(|tx, changes| {
             let row = load_row(tx, id)?
                 .filter(|r| !r.deleted)
@@ -42,7 +59,7 @@ impl Store {
                 .get("updatedAt")
                 .and_then(Json::as_i64)
                 .unwrap_or(0);
-            let after = properties::set_property(&before, key, value);
+            let after = edit(&before).unwrap_or_else(|| before.clone());
             let changed = after != before;
             if changed {
                 let body = after.clone();

@@ -6,6 +6,7 @@ use chrono::{Datelike as _, Local, TimeZone as _};
 use kanso_core::dates::{Date, DateTime};
 use kanso_core::embargo;
 use kanso_core::model::LOCK_FIELD;
+use kanso_core::plan::Priority;
 use kanso_core::reminders::{ACK_FIELD, Acks, acknowledge, acks_value, read_acks, task_key};
 use kanso_core::reschedule::set_task_due;
 use kanso_core::tasks::{TaskEdit, set_task_checked_linked, task_items};
@@ -30,6 +31,8 @@ pub struct TaskRow {
     pub text: String,
     /// `YYYY-MM-DD` or `YYYY-MM-DDTHH:MM`.
     pub due: Option<String>,
+    /// The `!high`, `!medium` or `!low` in the words.
+    pub priority: Option<Priority>,
     pub note_updated_at: i64,
 }
 
@@ -47,6 +50,8 @@ pub struct TaskQuery {
     pub due_before: Option<String>,
     /// Only tasks due on a day after this one (`YYYY-MM-DD`).
     pub due_after: Option<String>,
+    /// Only tasks with this priority.
+    pub priority: Option<Priority>,
     pub limit: Option<usize>,
 }
 
@@ -119,7 +124,7 @@ impl Store {
             LIVE_TASKS
         };
         let mut sql = format!(
-            "SELECT t.note_id, d.title, d.book_id, t.line, t.checked, t.text, t.due, d.updated_at {from}"
+            "SELECT t.note_id, d.title, d.book_id, t.line, t.checked, t.text, t.due, d.updated_at, t.priority {from}"
         );
         let mut values: Vec<SqlValue> = Vec::new();
         if let Some(book) = &query.book_id {
@@ -147,6 +152,10 @@ impl Store {
             sql.push_str(" AND t.due IS NOT NULL AND substr(t.due, 1, 10) > ?");
             values.push(SqlValue::Text(after.clone()));
         }
+        if let Some(priority) = query.priority {
+            sql.push_str(" AND t.priority = ?");
+            values.push(SqlValue::Integer(i64::from(priority.rank())));
+        }
         sql.push_str(
             " ORDER BY (t.due IS NULL), t.due, d.updated_at DESC, t.note_id, t.ord LIMIT ?",
         );
@@ -163,6 +172,9 @@ impl Store {
                     text: row.get(5)?,
                     due: row.get(6)?,
                     note_updated_at: row.get::<_, Option<i64>>(7)?.unwrap_or(0),
+                    priority: row
+                        .get::<_, Option<i64>>(8)?
+                        .and_then(Priority::from_rank),
                 })
             })?;
             Ok(rows.collect::<rusqlite::Result<_>>()?)

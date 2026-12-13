@@ -8,6 +8,7 @@
 mod api_keys;
 mod api_keys_model;
 mod backup;
+mod book_plan;
 mod book_properties;
 mod cards;
 mod cards_model;

@@ -219,6 +219,7 @@ mod tests {
                 checked: false,
                 text: "buy flour @2026-10-30".into(),
                 due: Some("2026-10-30".into()),
+                priority: None,
                 note_updated_at: 0,
             }],
             themes: vec![
@@ -241,6 +242,7 @@ mod tests {
                 checked: false,
                 text: "send deck @2026-11-10".into(),
                 due: Some("2026-11-10".into()),
+                priority: None,
                 note_updated_at: 0,
             }],
         }
