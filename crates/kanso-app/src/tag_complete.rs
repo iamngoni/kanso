@@ -178,7 +178,7 @@ impl CompletionProvider for NoteCompletion {
             self.in_mention.set(false);
         }
         (!new_text.contains('\n')
-            && (new_text.contains(['#', '@'])
+            && (new_text.contains(['#', '@', '!'])
                 // A space after a task's date offers its repeats.
                 || new_text == " "
                 || self.in_tag.get()

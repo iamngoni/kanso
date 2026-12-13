@@ -30,6 +30,25 @@ pub struct Loaded {
     /// The notebook is locked and open this session: computed sections
     /// built in memory.
     pub locked_open: bool,
+    /// The notebook's plan in a line ("12 of 30 done · 3 blocked"), when it
+    /// has plan fields.
+    pub plan_line: Option<String>,
+}
+
+/// The notebook's plan in one line, or `None` when it has no plan fields or
+/// the plan can't be read.
+pub fn plan_line(store: &Store, id: &str, now_ms: i64) -> Option<String> {
+    use kanso_engine::plan::{PlanQuery, plan, summary};
+    let read = plan(
+        store,
+        &PlanQuery {
+            books: vec![id.to_owned()],
+            include_children: true,
+            scope: None,
+        },
+    )
+    .ok()?;
+    summary(&read, kanso_store::local_today(now_ms)).text
 }
 
 /// Whether the notebook AI sections are written at all.
@@ -78,6 +97,7 @@ pub fn load(
             view,
             due: Vec::new(),
             locked_open: true,
+            plan_line: None,
         }));
     }
     let Some(page) = NotebookPage::load(store, id, options.now)? else {
@@ -96,6 +116,7 @@ pub fn load(
         view,
         due,
         locked_open: false,
+        plan_line: plan_line(store, id, options.now),
     }))
 }
 

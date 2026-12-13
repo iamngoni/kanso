@@ -15,6 +15,8 @@
 mod comments;
 #[path = "inspector_pickers.rs"]
 mod pickers;
+#[path = "inspector_plan.rs"]
+mod plan_section;
 #[path = "inspector_properties.rs"]
 mod properties_section;
 
@@ -106,6 +108,14 @@ pub struct Inspector {
     property_add: Option<properties_section::PropertyAdd>,
     /// The pickers of the property rows that have one, by row.
     pickers: std::collections::HashMap<usize, pickers::RowPicker>,
+    /// The open note's place in its plan, the note it was read for, whether
+    /// the library changed since, and the read in flight.
+    plan: Option<crate::inspector_plan_model::NotePlan>,
+    plan_for: Option<String>,
+    plan_stale: bool,
+    plan_task: Option<Task<()>>,
+    /// The note picker under the Blocked by row, while it is open.
+    link_add: Option<plan_section::LinkAdd>,
     /// The people a person property offers, in place of the open shared
     /// note's.
     #[cfg(test)]
@@ -150,6 +160,17 @@ impl Inspector {
             }
         })];
         let mut subscriptions = subscriptions;
+        // A note saved anywhere can change what the open note waits for.
+        subscriptions.push(cx.subscribe(&library, |this, _, event, cx| {
+            if let crate::library::LibraryEvent::Changed(change) = event
+                && (change.id.starts_with("note:") || change.id.starts_with("book:"))
+            {
+                this.plan_stale = true;
+                if this.visible {
+                    cx.notify();
+                }
+            }
+        }));
         // Tags suggested for the open note, shown on the Related tab.
         let meaning = editor.read(cx).meaning().clone();
         subscriptions.push(cx.observe(&meaning, |this, _, cx| {
@@ -192,6 +213,11 @@ impl Inspector {
             property_edit: None,
             property_add: None,
             pickers: std::collections::HashMap::new(),
+            plan: None,
+            plan_for: None,
+            plan_stale: false,
+            plan_task: None,
+            link_add: None,
             #[cfg(test)]
             members_for_test: None,
             scroll: ScrollHandle::new(),

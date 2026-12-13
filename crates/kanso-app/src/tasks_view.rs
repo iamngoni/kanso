@@ -23,6 +23,7 @@ use gpui_kit::component::{
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 use kanso_core::dates::DateTime;
+use kanso_core::plan::Priority;
 use kanso_core::tasks::{Due, TaskGroup};
 use kanso_store::{Store, TaskQuery};
 
@@ -33,6 +34,8 @@ use crate::icon_themes::{Slot, library_icon};
 use crate::layout::{BOTTOM_BAND_HEIGHT, TOP_BAND_HEIGHT};
 use crate::library::{Filter, Library, LibraryEvent};
 use crate::note_list::quiet_empty;
+use crate::plan_chips::priority_chip;
+use crate::plan_chips_model::task_priority_tone;
 use crate::theme::{Colors, section_label};
 use crate::zoom::px;
 
@@ -72,7 +75,7 @@ pub fn bind_keys(cx: &mut App) {
     ]);
 }
 
-pub use kanso_engine::tasks::board::{Board, Entry, TaskId, Toggled};
+pub use kanso_engine::tasks::board::{Board, Entry, TaskId, TaskSort, Toggled};
 
 pub use kanso_engine::tasks::display_text;
 
@@ -341,6 +344,18 @@ impl TasksView {
         cx.notify();
     }
 
+    /// Lists only tasks of `priority` (`None` for every task).
+    pub(crate) fn set_priority(&mut self, priority: Option<Priority>, cx: &mut Context<Self>) {
+        self.board.priority = priority;
+        cx.notify();
+    }
+
+    /// Orders the tasks in each group as `sort` says.
+    pub(crate) fn set_sort(&mut self, sort: TaskSort, cx: &mut Context<Self>) {
+        self.board.sort = sort;
+        cx.notify();
+    }
+
     // MARK: Drawing
 
     fn render_top_band(&self, cx: &mut Context<Self>) -> impl IntoElement {
@@ -358,8 +373,24 @@ impl TasksView {
             .as_ref()
             .and_then(|id| library.book(id))
             .map(|b| b.name.clone());
-        let refined = self.board.book.is_some() || self.board.show_done;
+        let refined =
+            self.board.book.is_some() || self.board.show_done || self.board.priority.is_some();
         let view = cx.entity();
+        let sorter = view.clone();
+        let sort_button = Button::new("tasks-sort")
+            .ghost()
+            .small()
+            .icon(
+                Icon::new(Lucide::ArrowUpDown)
+                    .size(px(15.))
+                    .text_color(colors.text_secondary),
+            )
+            .selected(self.board.sort != TaskSort::Order)
+            .tooltip("Sort tasks")
+            .debug_selector(|| "tasks-sort".into())
+            .dropdown_menu_with_anchor(Anchor::TopRight, move |menu, _, cx| {
+                sort_menu(menu, &sorter, cx)
+            });
         let filter = Button::new("tasks-filter")
             .ghost()
             .small()
@@ -370,8 +401,9 @@ impl TasksView {
             )
             .selected(refined)
             .tooltip("Filter tasks")
-            .dropdown_menu_with_anchor(Anchor::TopRight, move |menu, _, cx| {
-                filter_menu(menu, &view, cx)
+            .debug_selector(|| "tasks-filter".into())
+            .dropdown_menu_with_anchor(Anchor::TopRight, move |menu, window, cx| {
+                filter_menu(menu, &view, window, cx)
             });
         h_flex()
             .h(px(TOP_BAND_HEIGHT))
@@ -419,6 +451,7 @@ impl TasksView {
                         window.dispatch_action(Box::new(crate::board_view::ShowTaskBoard), cx)
                     }),
             )
+            .child(sort_button)
             .child(filter)
     }
 
@@ -521,6 +554,10 @@ impl TasksView {
                 .when(tone == Tone::Done, |el| el.line_through())
                 .child(chip_label(due, checked, now))
         });
+        let priority = row.priority.map(|p| {
+            priority_chip(p.label(), task_priority_tone(p), colors)
+                .debug_selector(|| "task-priority".into())
+        });
         div()
             .id(SharedString::from(format!(
                 "task-{}-{}",
@@ -582,6 +619,7 @@ impl TasksView {
                                             .when(checked, |el| el.line_through())
                                             .child(text),
                                     )
+                                    .children(priority)
                                     .children(chip),
                             )
                             .child(
@@ -707,7 +745,12 @@ pub(crate) fn writes_held(cx: &App) -> bool {
 }
 
 /// The filter menu: which notebook's tasks, and whether done ones show.
-fn filter_menu(menu: PopupMenu, view: &Entity<TasksView>, cx: &App) -> PopupMenu {
+fn filter_menu(
+    menu: PopupMenu,
+    view: &Entity<TasksView>,
+    window: &mut Window,
+    cx: &mut Context<PopupMenu>,
+) -> PopupMenu {
     let board = &view.read(cx).board;
     let current = board.book.clone();
     let show_done = board.show_done;
@@ -737,13 +780,49 @@ fn filter_menu(menu: PopupMenu, view: &Entity<TasksView>, cx: &App) -> PopupMenu
         );
     }
     let done = view.clone();
-    menu.separator().item(
-        PopupMenuItem::new("Show Completed")
-            .checked(show_done)
-            .on_click(move |_, _, cx| {
-                done.update(cx, |this, cx| this.set_show_done(!show_done, cx))
-            }),
-    )
+    let current_priority = view.read(cx).board.priority;
+    let by_priority = view.clone();
+    menu.separator()
+        .item(
+            PopupMenuItem::new("Show Completed")
+                .checked(show_done)
+                .on_click(move |_, _, cx| {
+                    done.update(cx, |this, cx| this.set_show_done(!show_done, cx))
+                }),
+        )
+        .submenu("Priority", window, cx, move |sub, _, _| {
+            let any = by_priority.clone();
+            let sub = sub.item(
+                PopupMenuItem::new("Any priority")
+                    .checked(current_priority.is_none())
+                    .on_click(move |_, _, cx| {
+                        any.update(cx, |this, cx| this.set_priority(None, cx))
+                    }),
+            );
+            Priority::ALL.into_iter().fold(sub, |sub, priority| {
+                let view = by_priority.clone();
+                sub.item(
+                    PopupMenuItem::new(priority.label())
+                        .checked(current_priority == Some(priority))
+                        .on_click(move |_, _, cx| {
+                            view.update(cx, |this, cx| this.set_priority(Some(priority), cx))
+                        }),
+                )
+            })
+        })
+}
+
+/// The sort menu: the order the tasks in each group come in.
+fn sort_menu(menu: PopupMenu, view: &Entity<TasksView>, cx: &App) -> PopupMenu {
+    let current = view.read(cx).board.sort;
+    TaskSort::ALL.into_iter().fold(menu, |menu, sort| {
+        let view = view.clone();
+        menu.item(
+            PopupMenuItem::new(sort.label())
+                .checked(current == sort)
+                .on_click(move |_, _, cx| view.update(cx, |this, cx| this.set_sort(sort, cx))),
+        )
+    })
 }
 
 /// Each line's height for the virtual list.

@@ -6,10 +6,11 @@
 use std::collections::{HashMap, HashSet};
 
 use kanso_core::dates::DateTime;
+use kanso_core::plan::Priority;
 use kanso_core::tasks::{Due, TaskGroup, task_group};
 use kanso_store::{CheckOff, Origin, Store, StoreError, TaskRow, TickUndo};
 
-pub use super::board_model::{CheckedOff, Entry, TaskId, Toggled};
+pub use super::board_model::{CheckedOff, Entry, TaskId, TaskSort, Toggled};
 
 /// The tasks, how they are grouped and filtered, the selection and the
 /// last check-off. Pure apart from the store calls it is handed.
@@ -20,6 +21,10 @@ pub struct Board {
     /// Only tasks in this notebook's notes.
     pub book: Option<String>,
     pub show_done: bool,
+    /// Only tasks with this priority.
+    pub priority: Option<Priority>,
+    /// How the tasks in each group are ordered.
+    pub sort: TaskSort,
     pub collapsed: HashSet<TaskGroup>,
     pub selected: Option<TaskId>,
     /// Ticked off here since the view opened: they stay in their group,
@@ -43,6 +48,7 @@ impl Board {
     /// (or done, when done ones show, or ticked off here).
     pub fn listed(&self, row: &TaskRow) -> bool {
         self.book.as_ref().is_none_or(|book| row.book_id == *book)
+            && self.priority.is_none_or(|p| row.priority == Some(p))
             && (!row.checked || self.show_done || self.kept.contains(&TaskId::of(row)))
     }
 
@@ -60,9 +66,12 @@ impl Board {
         }
         let mut entries = Vec::new();
         for group in TaskGroup::ALL {
-            let Some(tasks) = by_group.remove(&group) else {
+            let Some(mut tasks) = by_group.remove(&group) else {
                 continue;
             };
+            if self.sort == TaskSort::Priority {
+                self.sort_by_priority(&mut tasks);
+            }
             let collapsed = self.collapsed.contains(&group);
             entries.push(Entry::Header {
                 group,
@@ -74,6 +83,20 @@ impl Board {
             }
         }
         entries
+    }
+
+    /// Puts `tasks` (indices into the rows) in priority order: high first,
+    /// then the earlier due date, a task without either after those with
+    /// one. Tasks that tie keep the order they came in.
+    fn sort_by_priority(&self, tasks: &mut [usize]) {
+        tasks.sort_by_key(|&ix| {
+            let row = &self.rows[ix];
+            (
+                row.priority.map_or(u8::MAX, Priority::rank),
+                row.due.is_none(),
+                row.due.clone(),
+            )
+        });
     }
 
     /// The selected task's place in `entries`, if it shows.
@@ -241,7 +264,7 @@ impl Board {
 mod tests {
     // Not `super::*`: GPUI's own `test` attribute would shadow the built-in
     // one inside `proptest!`.
-    use super::{Board, Entry, TaskId, Toggled};
+    use super::{Board, Entry, TaskId, TaskSort, Toggled};
     use kanso_core::DocType;
     use kanso_core::dates::{Date, DateTime};
     use kanso_core::tasks::TaskGroup;
@@ -484,6 +507,62 @@ mod tests {
             priority: None,
             note_updated_at: 0,
         }
+    }
+
+    fn with_priority(
+        mut row: kanso_store::TaskRow,
+        priority: Option<kanso_core::plan::Priority>,
+    ) -> kanso_store::TaskRow {
+        row.priority = priority;
+        row
+    }
+
+    #[test]
+    fn priority_sort_puts_high_first_then_the_earlier_due_date() {
+        use kanso_core::plan::Priority::{High, Low, Medium};
+        let rows = vec![
+            with_priority(row(0, Some(25), false, "book:a"), None),
+            with_priority(row(1, Some(24), false, "book:a"), Some(Low)),
+            with_priority(row(2, Some(25), false, "book:a"), Some(High)),
+            with_priority(row(3, Some(23), false, "book:a"), Some(High)),
+            with_priority(row(4, Some(22), false, "book:a"), Some(Medium)),
+        ];
+        let mut board = Board::default();
+        board.set_rows(rows);
+        let order = |board: &Board| -> Vec<usize> {
+            board
+                .entries(now())
+                .into_iter()
+                .filter_map(|e| match e {
+                    Entry::Task(ix) => Some(ix),
+                    Entry::Header { .. } => None,
+                })
+                .collect()
+        };
+        assert_eq!(order(&board), [0, 1, 2, 3, 4]);
+        board.sort = TaskSort::Priority;
+        assert_eq!(order(&board), [3, 2, 4, 1, 0]);
+    }
+
+    #[test]
+    fn the_priority_filter_lists_only_that_priority() {
+        use kanso_core::plan::Priority::{High, Low};
+        let mut board = Board::default();
+        board.set_rows(vec![
+            with_priority(row(0, Some(25), false, "book:a"), Some(High)),
+            with_priority(row(1, Some(24), false, "book:a"), Some(Low)),
+            with_priority(row(2, None, false, "book:a"), None),
+        ]);
+        board.priority = Some(High);
+        let listed: Vec<usize> = board
+            .entries(now())
+            .into_iter()
+            .filter_map(|e| match e {
+                Entry::Task(ix) => Some(ix),
+                Entry::Header { .. } => None,
+            })
+            .collect();
+        assert_eq!(listed, [0]);
     }
 
     fn rows_strategy() -> impl Strategy<Value = Vec<kanso_store::TaskRow>> {

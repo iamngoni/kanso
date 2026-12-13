@@ -75,6 +75,7 @@ impl Inspector {
         let properties = properties::parse(&body);
         let defs = self.property_defs(cx);
         let members = self.property_members(cx);
+        let plan = self.current_plan(cx);
         let section = section_label(div(), colors)
             .px(px(8.))
             .pt(px(10.))
@@ -101,6 +102,15 @@ impl Inspector {
         let mut with_picker = std::collections::HashSet::new();
         for (ix, (key, value)) in properties.iter().enumerate() {
             let duplicate = duplicates.contains(&key.to_lowercase());
+            // The blocked-by property is a row of note chips.
+            if let Some(plan) = plan
+                .as_ref()
+                .filter(|plan| super::plan_section::is_blocked_key(Some(plan), key))
+                .filter(|_| !value.is_raw() && !duplicate)
+            {
+                list = list.child(self.blocked_row(ix, key, Some(value), plan, colors, cx));
+                continue;
+            }
             let def = defs.iter().find(|def| def.key.eq_ignore_ascii_case(key));
             let picker = property_pick::pick_for(def, value, &members);
             if picker.is_some() {
@@ -110,6 +120,19 @@ impl Inspector {
                 .child(self.property_row(ix, key, value, picker, duplicate, colors, window, cx));
         }
         self.pickers.retain(|ix, _| with_picker.contains(ix));
+        if let Some(plan) = &plan {
+            // The notebook has a blocked-by property the note doesn't hold
+            // yet: its row is there to add to.
+            if let Some(key) = &plan.blocked_key
+                && !properties.iter().any(|(k, _)| k.eq_ignore_ascii_case(key))
+            {
+                list =
+                    list.child(self.blocked_row(properties.len() + 1, key, None, plan, colors, cx));
+            }
+            list = list
+                .children(self.blocking_row(plan, colors, cx))
+                .children(self.progress_row(plan, colors));
+        }
         list = list.child(self.add_property_row(properties.len(), colors, cx));
         Some(list.into_any_element())
     }

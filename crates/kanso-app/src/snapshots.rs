@@ -62,6 +62,7 @@ mod library_key;
 mod locking;
 mod new_notebook;
 mod pdf;
+mod plan;
 mod plugins_panel;
 mod plugins_settings;
 mod plugins_sheets;
@@ -7630,6 +7631,7 @@ fn snapshots() {
         .chain(plugins_panel::SHOTS)
         .chain(inspector_properties::SHOTS)
         .chain(new_notebook::SHOTS)
+        .chain(plan::SHOTS)
         .chain(welcome_tour::SHOTS)
     {
         let theme = if name.starts_with("dark-") {
