@@ -237,6 +237,11 @@ import 'pdf_reader/models/repos/impl/rust_pdf_reader_repository.dart' as _i758;
 import 'pdf_reader/state/pdf_reader/pdf_reader_bloc.dart' as _i818;
 import 'people/models/repos/abs/people_repository.dart' as _i755;
 import 'people/models/repos/impl/rust_people_repository.dart' as _i1053;
+import 'plan/models/repos/abs/plan_repository.dart' as _i230;
+import 'plan/models/repos/impl/rust_plan_repository.dart' as _i345;
+import 'plan/state/blocker_picker/blocker_picker_bloc.dart' as _i482;
+import 'plan/state/note_plan/note_plan_bloc.dart' as _i365;
+import 'plan/state/plan_settings/plan_settings_bloc.dart' as _i350;
 import 'publish/models/repos/abs/publish_repository.dart' as _i1047;
 import 'publish/models/repos/impl/rust_publish_repository.dart' as _i99;
 import 'publish/state/publish/publish_bloc.dart' as _i614;
@@ -744,6 +749,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i58.RemindersRepository>(
       () => _i429.RustRemindersRepository(gh<_i455.KansoLibrary>()),
     );
+    gh.lazySingleton<_i230.PlanRepository>(
+      () => _i345.RustPlanRepository(gh<_i455.KansoLibrary>()),
+    );
     gh.factory<_i513.ImportFlowBloc>(
       () => _i513.ImportFlowBloc(
         gh<_i242.ImportRepository>(),
@@ -839,6 +847,12 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i919.NoticesCubit>(
       () => _i919.NoticesCubit(gh<_i691.NoticesRepository>()),
     );
+    gh.factory<_i365.NotePlanBloc>(
+      () => _i365.NotePlanBloc(
+        gh<_i230.PlanRepository>(),
+        gh<_i38.LibraryRepository>(),
+      ),
+    );
     gh.lazySingleton<_i755.PeopleRepository>(
       () => _i1053.RustPeopleRepository(gh<_i455.KansoLibrary>()),
     );
@@ -880,6 +894,12 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i1056.HapticsRepository>(),
         gh<_i985.UndoNoticeBloc>(),
       ),
+    );
+    gh.factory<_i482.BlockerPickerBloc>(
+      () => _i482.BlockerPickerBloc(gh<_i230.PlanRepository>()),
+    );
+    gh.factory<_i350.PlanSettingsBloc>(
+      () => _i350.PlanSettingsBloc(gh<_i230.PlanRepository>()),
     );
     gh.factory<_i284.VoiceNoteBloc>(
       () => _i284.VoiceNoteBloc(gh<_i525.VoiceCaptureRepository>()),

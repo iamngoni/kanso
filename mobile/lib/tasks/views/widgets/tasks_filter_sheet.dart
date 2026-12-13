@@ -18,6 +18,7 @@ import '../../../core/views/widgets/kanso_check_row.dart';
 import '../../../core/views/widgets/kanso_pressable.dart';
 import '../../../core/views/widgets/kanso_settings_row.dart';
 import '../../../core/views/widgets/kanso_sheet_group.dart';
+import '../../../plan/utils/plan_labels.dart';
 import '../../state/tasks/tasks_bloc.dart';
 
 /// Which notebook's tasks to show (All notebooks, or one of the notebooks)
@@ -95,6 +96,42 @@ class TasksFilterSheet extends StatelessWidget {
                       checked: state.showDone,
                       onTap: () => bloc.add(
                         TasksEvent.showDoneChanged(showDone: !state.showDone),
+                      ),
+                    ),
+                  ],
+                ),
+                KansoSheetGroup(
+                  title: l10n.tasksPriorityHeader,
+                  children: <Widget>[
+                    KansoCheckRow(
+                      label: l10n.tasksPriorityAny,
+                      checked: state.priority == null,
+                      onTap: () =>
+                          bloc.add(const TasksEvent.priorityChosen(null)),
+                    ),
+                    for (final priority in TaskPriority.values)
+                      KansoCheckRow(
+                        label: taskPriorityLabel(l10n, priority),
+                        checked: state.priority == priority,
+                        onTap: () =>
+                            bloc.add(TasksEvent.priorityChosen(priority)),
+                      ),
+                  ],
+                ),
+                KansoSheetGroup(
+                  title: l10n.tasksSortHeader,
+                  children: <Widget>[
+                    KansoCheckRow(
+                      label: l10n.tasksSortDue,
+                      checked: state.sort == TaskSort.due,
+                      onTap: () =>
+                          bloc.add(const TasksEvent.sortChosen(TaskSort.due)),
+                    ),
+                    KansoCheckRow(
+                      label: l10n.tasksSortPriority,
+                      checked: state.sort == TaskSort.priority,
+                      onTap: () => bloc.add(
+                        const TasksEvent.sortChosen(TaskSort.priority),
                       ),
                     ),
                   ],

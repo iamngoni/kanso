@@ -27,6 +27,7 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'pdf.dart';
 import 'pdf_types.dart';
 import 'people.dart';
+import 'plan_types.dart';
 import 'player.dart';
 import 'publish.dart';
 import 'recording.dart';
@@ -59,6 +60,13 @@ abstract class KansoLibrary implements RustOpaqueInterface {
   KansoAccount account();
 
   KansoAccountSettings accountSettings();
+
+  /// Makes note `id` wait for note `blocker_id`.
+  Future<void> addBlocker({
+    required String id,
+    required String blockerId,
+    required int nowMs,
+  });
 
   /// The AI features scoped to this library; provider keys stay in Rust's
   /// secret store and are never returned through this bridge.
@@ -325,6 +333,10 @@ abstract class KansoLibrary implements RustOpaqueInterface {
   /// The wiki-link to note `id` to paste elsewhere, and what to say.
   Future<CopiedLink> noteLink({required String id, required bool kanso});
 
+  /// Note `id`'s blocked-by, blocking and progress; `None` when its
+  /// notebook has no plan fields.
+  Future<NotePlan?> notePlan({required String id});
+
   /// The note's own word-goal choice.
   Future<GoalSetting> noteWordGoal({required String id});
 
@@ -446,6 +458,19 @@ abstract class KansoLibrary implements RustOpaqueInterface {
 
   KansoPeople people();
 
+  /// The notes the Add… picker offers for `query`.
+  Future<List<PlanNoteChoice>> planNoteChoices({
+    required String id,
+    required String query,
+  });
+
+  /// Plan settings for notebook `book_id`: each role with the property
+  /// that plays it, the properties that could, and the done rule.
+  Future<PlanSettings> planSettings({required String bookId});
+
+  /// The rows "Use the usual names" sets.
+  Future<PlanDraft> planUsualNames({required String bookId});
+
   /// Playing a note's recording.
   KansoPlayers players();
 
@@ -484,6 +509,14 @@ abstract class KansoLibrary implements RustOpaqueInterface {
     required int nowUtcMs,
     required int offsetMs,
     required bool canNotify,
+  });
+
+  /// Takes the link to the note called `title` out of note `id`'s
+  /// blocked-by.
+  Future<void> removeBlocker({
+    required String id,
+    required String title,
+    required int nowMs,
   });
 
   /// Renames notebook `id`; names needn't be unique.
@@ -529,6 +562,9 @@ abstract class KansoLibrary implements RustOpaqueInterface {
   /// `mobile/docs/capture.md`).
   Future<DropsSaved> saveDrops({required String inbox});
 
+  /// Saves the sheet's rows, with the properties they make, in one write.
+  Future<void> savePlan({required String bookId, required PlanDraft draft});
+
   Future<ReviewSaved> saveReview({required String from, required bool replace});
 
   /// What falls on each day of `request`'s range: tasks by due date (a
@@ -549,6 +585,12 @@ abstract class KansoLibrary implements RustOpaqueInterface {
   /// Groups notebook `book_id`'s board by a select property, or by status
   /// when `by` is `None`.
   Future<void> setBoardGroup({required String bookId, String? by});
+
+  /// The order of the cards in each lane of notebook `book_id`'s board.
+  Future<void> setBoardOrder({
+    required String bookId,
+    required BoardOrderChoice order,
+  });
 
   /// Shows or hides the lane of notes with no value while it is empty.
   Future<void> setBoardShowUnset({required String bookId, required bool show_});

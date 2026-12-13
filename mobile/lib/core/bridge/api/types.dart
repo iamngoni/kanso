@@ -285,6 +285,10 @@ class BoardCard {
   final DueChipRow? dueChip;
   final bool checked;
   final bool locked;
+  final CardPriority? priority;
+  final bool blocked;
+  final List<String> blockedBy;
+  final CardProgress? progress;
 
   const BoardCard({
     required this.key,
@@ -295,6 +299,10 @@ class BoardCard {
     this.dueChip,
     required this.checked,
     required this.locked,
+    this.priority,
+    required this.blocked,
+    required this.blockedBy,
+    this.progress,
   });
 
   @override
@@ -306,7 +314,11 @@ class BoardCard {
       due.hashCode ^
       dueChip.hashCode ^
       checked.hashCode ^
-      locked.hashCode;
+      locked.hashCode ^
+      priority.hashCode ^
+      blocked.hashCode ^
+      blockedBy.hashCode ^
+      progress.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -320,7 +332,11 @@ class BoardCard {
           due == other.due &&
           dueChip == other.dueChip &&
           checked == other.checked &&
-          locked == other.locked;
+          locked == other.locked &&
+          priority == other.priority &&
+          blocked == other.blocked &&
+          blockedBy == other.blockedBy &&
+          progress == other.progress;
 }
 
 class BoardColumn {
@@ -368,12 +384,19 @@ sealed class BoardLane with _$BoardLane {
   const factory BoardLane.unlisted() = BoardLane_Unlisted;
 }
 
+enum BoardOrderChoice {
+  manual,
+  priority,
+  end,
+}
+
 class BoardSetup {
   final String bookId;
   final String? group;
   final List<String> groupable;
   final List<String> lanes;
   final bool showUnset;
+  final BoardOrderChoice order;
 
   const BoardSetup({
     required this.bookId,
@@ -381,6 +404,7 @@ class BoardSetup {
     required this.groupable,
     required this.lanes,
     required this.showUnset,
+    required this.order,
   });
 
   @override
@@ -389,7 +413,8 @@ class BoardSetup {
       group.hashCode ^
       groupable.hashCode ^
       lanes.hashCode ^
-      showUnset.hashCode;
+      showUnset.hashCode ^
+      order.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -400,22 +425,26 @@ class BoardSetup {
           group == other.group &&
           groupable == other.groupable &&
           lanes == other.lanes &&
-          showUnset == other.showUnset;
+          showUnset == other.showUnset &&
+          order == other.order;
 }
 
 class BoardView {
   final BoardKind kind;
   final List<BoardColumn> columns;
+  final String? planBook;
   final BoardSetup? setup;
 
   const BoardView({
     required this.kind,
     required this.columns,
+    this.planBook,
     this.setup,
   });
 
   @override
-  int get hashCode => kind.hashCode ^ columns.hashCode ^ setup.hashCode;
+  int get hashCode =>
+      kind.hashCode ^ columns.hashCode ^ planBook.hashCode ^ setup.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -424,6 +453,7 @@ class BoardView {
           runtimeType == other.runtimeType &&
           kind == other.kind &&
           columns == other.columns &&
+          planBook == other.planBook &&
           setup == other.setup;
 }
 
@@ -1030,6 +1060,48 @@ sealed class CardMoved with _$CardMoved {
   }) = CardMoved_Changed;
   const factory CardMoved.unchanged() = CardMoved_Unchanged;
   const factory CardMoved.missing() = CardMoved_Missing;
+}
+
+class CardPriority {
+  final String label;
+  final int rank;
+
+  const CardPriority({
+    required this.label,
+    required this.rank,
+  });
+
+  @override
+  int get hashCode => label.hashCode ^ rank.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CardPriority &&
+          runtimeType == other.runtimeType &&
+          label == other.label &&
+          rank == other.rank;
+}
+
+class CardProgress {
+  final int done;
+  final int total;
+
+  const CardProgress({
+    required this.done,
+    required this.total,
+  });
+
+  @override
+  int get hashCode => done.hashCode ^ total.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CardProgress &&
+          runtimeType == other.runtimeType &&
+          done == other.done &&
+          total == other.total;
 }
 
 class Changed {
@@ -7133,6 +7205,7 @@ class TaskItem {
   final String? dueLabel;
   final DueTone? dueTone;
   final String? repeatLabel;
+  final TaskPriority? priority;
 
   const TaskItem({
     required this.key,
@@ -7147,6 +7220,7 @@ class TaskItem {
     this.dueLabel,
     this.dueTone,
     this.repeatLabel,
+    this.priority,
   });
 
   @override
@@ -7162,7 +7236,8 @@ class TaskItem {
       checked.hashCode ^
       dueLabel.hashCode ^
       dueTone.hashCode ^
-      repeatLabel.hashCode;
+      repeatLabel.hashCode ^
+      priority.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -7180,22 +7255,32 @@ class TaskItem {
           checked == other.checked &&
           dueLabel == other.dueLabel &&
           dueTone == other.dueTone &&
-          repeatLabel == other.repeatLabel;
+          repeatLabel == other.repeatLabel &&
+          priority == other.priority;
 }
 
 class TaskListQuery {
   final String? notebookId;
   final bool showDone;
   final List<String> kept;
+  final TaskPriority? priority;
+  final TaskSort sort;
 
   const TaskListQuery({
     this.notebookId,
     required this.showDone,
     required this.kept,
+    this.priority,
+    required this.sort,
   });
 
   @override
-  int get hashCode => notebookId.hashCode ^ showDone.hashCode ^ kept.hashCode;
+  int get hashCode =>
+      notebookId.hashCode ^
+      showDone.hashCode ^
+      kept.hashCode ^
+      priority.hashCode ^
+      sort.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -7204,7 +7289,9 @@ class TaskListQuery {
           runtimeType == other.runtimeType &&
           notebookId == other.notebookId &&
           showDone == other.showDone &&
-          kept == other.kept;
+          kept == other.kept &&
+          priority == other.priority &&
+          sort == other.sort;
 }
 
 class TaskPlace {
@@ -7226,6 +7313,12 @@ class TaskPlace {
           runtimeType == other.runtimeType &&
           noteId == other.noteId &&
           line == other.line;
+}
+
+enum TaskPriority {
+  high,
+  medium,
+  low,
 }
 
 class TaskSection {
@@ -7250,6 +7343,11 @@ class TaskSection {
           group == other.group &&
           label == other.label &&
           items == other.items;
+}
+
+enum TaskSort {
+  due,
+  priority,
 }
 
 class TemplateRow {

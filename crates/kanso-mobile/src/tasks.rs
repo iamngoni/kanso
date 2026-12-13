@@ -20,7 +20,9 @@ use kanso_store::{TaskQuery, TaskRow};
 use crate::boundary::guard;
 use crate::errors::KansoError;
 use crate::library::Library;
-use crate::model::{DueTone, TaskBoard, TaskGroupKind, TaskItem, TaskListQuery, TaskSection};
+use crate::model::{
+    DueTone, TaskBoard, TaskGroupKind, TaskItem, TaskListQuery, TaskPriority, TaskSection, TaskSort,
+};
 
 impl Library {
     /// The tasks of the notes outside the trash, in groups, at the phone's
@@ -41,6 +43,7 @@ impl Library {
             let rows = self.open_rows(
                 query.notebook_id.as_deref(),
                 query.show_done || !query.kept.is_empty(),
+                query.priority.map(core_priority),
             )?;
             let names: HashMap<String, String> = self
                 .inner
@@ -79,6 +82,15 @@ impl Library {
                     }
                 }
             }
+            if query.sort == TaskSort::Priority {
+                // High first, then as they came (by due date); a task with
+                // no priority goes last.
+                for section in &mut groups {
+                    section.items.sort_by_key(|item| {
+                        item.priority.map_or(u8::MAX, |p| core_priority(p).rank())
+                    });
+                }
+            }
             Ok(TaskBoard { groups })
         })
     }
@@ -86,7 +98,7 @@ impl Library {
     /// [`Library::overdue_tasks`] at local time `now`.
     pub fn overdue_tasks_at(&self, now: DateTime) -> Result<u32, KansoError> {
         guard(|| {
-            let rows = self.open_rows(None, false)?;
+            let rows = self.open_rows(None, false, None)?;
             let board = Board::default();
             Ok(rows
                 .iter()
@@ -101,6 +113,7 @@ impl Library {
         &self,
         notebook: Option<&str>,
         include_done: bool,
+        priority: Option<kanso_core::plan::Priority>,
     ) -> Result<Vec<TaskRow>, KansoError> {
         let store = &self.inner.store;
         let locked_books = store.locked_books()?;
@@ -110,6 +123,7 @@ impl Library {
         let rows = store.tasks(&TaskQuery {
             book_id: notebook.map(str::to_owned),
             include_done,
+            priority,
             ..TaskQuery::default()
         })?;
         let mut sealed: HashMap<String, bool> = HashMap::new();
@@ -160,6 +174,25 @@ pub(crate) fn item(row: &TaskRow, notebook_name: Option<&String>, now: DateTime)
             Tone::Done => DueTone::Done,
         }),
         repeat_label: repeat_label(&row.text),
+        priority: row.priority.map(priority_of),
+    }
+}
+
+/// The bridge's priority for the core's.
+pub(crate) fn priority_of(priority: kanso_core::plan::Priority) -> TaskPriority {
+    match priority {
+        kanso_core::plan::Priority::High => TaskPriority::High,
+        kanso_core::plan::Priority::Medium => TaskPriority::Medium,
+        kanso_core::plan::Priority::Low => TaskPriority::Low,
+    }
+}
+
+/// The core's priority for the bridge's.
+pub(crate) fn core_priority(priority: TaskPriority) -> kanso_core::plan::Priority {
+    match priority {
+        TaskPriority::High => kanso_core::plan::Priority::High,
+        TaskPriority::Medium => kanso_core::plan::Priority::Medium,
+        TaskPriority::Low => kanso_core::plan::Priority::Low,
     }
 }
 

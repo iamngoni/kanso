@@ -11,10 +11,14 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kanso/injection.dart';
 import 'package:kanso/notebook_home/models/repos/abs/notebook_home_repository.dart';
+import 'package:kanso/plan/state/note_plan/note_plan_bloc.dart';
+import 'package:mocktail/mocktail.dart';
 
 import 'helpers/core_library.dart';
 import 'helpers/fake_notebook_home_repository.dart';
+import 'helpers/fixture_plan_repository.dart';
 import 'helpers/kanso_golden_comparator.dart';
+import 'helpers/mock_repositories.dart';
 
 /// Loads the bundled fonts (the variable ones draw every weight from one
 /// file) from their files before any test runs, so text
@@ -38,6 +42,17 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
     if (!getIt.isRegistered<NotebookHomeRepository>()) {
       getIt.registerSingleton<NotebookHomeRepository>(
         FakeNotebookHomeRepository(),
+      );
+    }
+    // A note's page asks for its plan: unless a test says what it is, the
+    // note's notebook has none and the section draws nothing.
+    if (!getIt.isRegistered<NotePlanBloc>()) {
+      final library = MockLibraryRepository();
+      when(
+        library.changes,
+      ).thenAnswer((_) => const Stream<List<String>>.empty());
+      getIt.registerFactory<NotePlanBloc>(
+        () => NotePlanBloc(FixturePlanRepository(), library),
       );
     }
   });

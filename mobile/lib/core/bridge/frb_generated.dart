@@ -34,6 +34,7 @@ import 'api/pdf.dart';
 import 'api/pdf_types.dart';
 import 'api/people.dart';
 import 'api/people_types.dart';
+import 'api/plan_types.dart';
 import 'api/player.dart';
 import 'api/player_types.dart';
 import 'api/publish.dart';
@@ -123,7 +124,7 @@ class KansoCore
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => 493490882;
+  int get rustContentHash => 735615376;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -1135,6 +1136,13 @@ abstract class KansoCoreApi extends BaseApi {
     required KansoLibrary that,
   });
 
+  Future<void> crateApiLibraryKansoLibraryAddBlocker({
+    required KansoLibrary that,
+    required String id,
+    required String blockerId,
+    required int nowMs,
+  });
+
   KansoAi crateApiLibraryKansoLibraryAi({required KansoLibrary that});
 
   KansoApprovals crateApiLibraryKansoLibraryApprovals({
@@ -1471,6 +1479,11 @@ abstract class KansoCoreApi extends BaseApi {
     required bool kanso,
   });
 
+  Future<NotePlan?> crateApiLibraryKansoLibraryNotePlan({
+    required KansoLibrary that,
+    required String id,
+  });
+
   Future<GoalSetting> crateApiLibraryKansoLibraryNoteWordGoal({
     required KansoLibrary that,
     required String id,
@@ -1606,6 +1619,22 @@ abstract class KansoCoreApi extends BaseApi {
 
   KansoPeople crateApiLibraryKansoLibraryPeople({required KansoLibrary that});
 
+  Future<List<PlanNoteChoice>> crateApiLibraryKansoLibraryPlanNoteChoices({
+    required KansoLibrary that,
+    required String id,
+    required String query,
+  });
+
+  Future<PlanSettings> crateApiLibraryKansoLibraryPlanSettings({
+    required KansoLibrary that,
+    required String bookId,
+  });
+
+  Future<PlanDraft> crateApiLibraryKansoLibraryPlanUsualNames({
+    required KansoLibrary that,
+    required String bookId,
+  });
+
   KansoPlayers crateApiLibraryKansoLibraryPlayers({required KansoLibrary that});
 
   Future<List<Property>> crateApiLibraryKansoLibraryProperties({
@@ -1658,6 +1687,13 @@ abstract class KansoCoreApi extends BaseApi {
     required int nowUtcMs,
     required int offsetMs,
     required bool canNotify,
+  });
+
+  Future<void> crateApiLibraryKansoLibraryRemoveBlocker({
+    required KansoLibrary that,
+    required String id,
+    required String title,
+    required int nowMs,
   });
 
   Future<void> crateApiLibraryKansoLibraryRenameNotebook({
@@ -1726,6 +1762,12 @@ abstract class KansoCoreApi extends BaseApi {
     required String inbox,
   });
 
+  Future<void> crateApiLibraryKansoLibrarySavePlan({
+    required KansoLibrary that,
+    required String bookId,
+    required PlanDraft draft,
+  });
+
   Future<ReviewSaved> crateApiLibraryKansoLibrarySaveReview({
     required KansoLibrary that,
     required String from,
@@ -1753,6 +1795,12 @@ abstract class KansoCoreApi extends BaseApi {
     required KansoLibrary that,
     required String bookId,
     String? by,
+  });
+
+  Future<void> crateApiLibraryKansoLibrarySetBoardOrder({
+    required KansoLibrary that,
+    required String bookId,
+    required BoardOrderChoice order,
   });
 
   Future<void> crateApiLibraryKansoLibrarySetBoardShowUnset({
@@ -11262,6 +11310,48 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
       );
 
   @override
+  Future<void> crateApiLibraryKansoLibraryAddBlocker({
+    required KansoLibrary that,
+    required String id,
+    required String blockerId,
+    required int nowMs,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerKansoLibrary(
+            that,
+            serializer,
+          );
+          sse_encode_String(id, serializer);
+          sse_encode_String(blockerId, serializer);
+          sse_encode_CastedPrimitive_i_64(nowMs, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 196,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_kanso_error,
+        ),
+        constMeta: kCrateApiLibraryKansoLibraryAddBlockerConstMeta,
+        argValues: [that, id, blockerId, nowMs],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiLibraryKansoLibraryAddBlockerConstMeta =>
+      const TaskConstMeta(
+        debugName: "KansoLibrary_add_blocker",
+        argNames: ["that", "id", "blockerId", "nowMs"],
+      );
+
+  @override
   KansoAi crateApiLibraryKansoLibraryAi({required KansoLibrary that}) {
     return handler.executeSync(
       SyncTask(
@@ -11274,7 +11364,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 196,
+            funcId: 197,
           )!;
         },
         codec: SseCodec(
@@ -11310,7 +11400,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 197,
+            funcId: 198,
           )!;
         },
         codec: SseCodec(
@@ -11348,7 +11438,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 198,
+            funcId: 199,
             port: port_,
           );
         },
@@ -11386,7 +11476,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 199,
+            funcId: 200,
             port: port_,
           );
         },
@@ -11422,7 +11512,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 200,
+            funcId: 201,
             port: port_,
           );
         },
@@ -11458,7 +11548,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 201,
+            funcId: 202,
             port: port_,
           );
         },
@@ -11494,7 +11584,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 202,
+            funcId: 203,
             port: port_,
           );
         },
@@ -11534,7 +11624,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 203,
+            funcId: 204,
             port: port_,
           );
         },
@@ -11574,7 +11664,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 204,
+            funcId: 205,
             port: port_,
           );
         },
@@ -11610,7 +11700,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 205,
+            funcId: 206,
             port: port_,
           );
         },
@@ -11648,7 +11738,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 206,
+            funcId: 207,
             port: port_,
           );
         },
@@ -11684,7 +11774,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 207,
+            funcId: 208,
             port: port_,
           );
         },
@@ -11722,7 +11812,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 208,
+            funcId: 209,
             port: port_,
           );
         },
@@ -11761,7 +11851,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 209,
+            funcId: 210,
             port: port_,
           );
         },
@@ -11805,7 +11895,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 210,
+            funcId: 211,
             port: port_,
           );
         },
@@ -11839,7 +11929,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 211,
+            funcId: 212,
           )!;
         },
         codec: SseCodec(
@@ -11879,7 +11969,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 212,
+            funcId: 213,
             port: port_,
           );
         },
@@ -11918,7 +12008,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
             pdeCallFfi(
               generalizedFrbRustBinding,
               serializer,
-              funcId: 213,
+              funcId: 214,
               port: port_,
             );
           },
@@ -11958,7 +12048,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 214,
+            funcId: 215,
             port: port_,
           );
         },
@@ -12002,7 +12092,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 215,
+            funcId: 216,
             port: port_,
           );
         },
@@ -12040,7 +12130,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 216,
+            funcId: 217,
             port: port_,
           );
         },
@@ -12082,7 +12172,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 217,
+            funcId: 218,
             port: port_,
           );
         },
@@ -12122,7 +12212,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 218,
+            funcId: 219,
             port: port_,
           );
         },
@@ -12162,7 +12252,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 219,
+            funcId: 220,
             port: port_,
           );
         },
@@ -12204,7 +12294,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 220,
+            funcId: 221,
             port: port_,
           );
         },
@@ -12242,7 +12332,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 221,
+            funcId: 222,
             port: port_,
           );
         },
@@ -12273,7 +12363,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 222,
+            funcId: 223,
           )!;
         },
         codec: SseCodec(
@@ -12308,7 +12398,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 223,
+            funcId: 224,
             port: port_,
           );
         },
@@ -12344,7 +12434,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 224,
+            funcId: 225,
             port: port_,
           );
         },
@@ -12382,7 +12472,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 225,
+            funcId: 226,
             port: port_,
           );
         },
@@ -12420,7 +12510,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 226,
+            funcId: 227,
             port: port_,
           );
         },
@@ -12458,7 +12548,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 227,
+            funcId: 228,
             port: port_,
           );
         },
@@ -12494,7 +12584,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 228,
+            funcId: 229,
           )!;
         },
         codec: SseCodec(
@@ -12532,7 +12622,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 229,
+            funcId: 230,
             port: port_,
           );
         },
@@ -12568,7 +12658,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 230,
+            funcId: 231,
           )!;
         },
         codec: SseCodec(
@@ -12605,7 +12695,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 231,
+            funcId: 232,
           )!;
         },
         codec: SseCodec(
@@ -12642,7 +12732,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 232,
+            funcId: 233,
             port: port_,
           );
         },
@@ -12680,7 +12770,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 233,
+            funcId: 234,
             port: port_,
           );
         },
@@ -12723,7 +12813,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 234,
+            funcId: 235,
             port: port_,
           );
         },
@@ -12765,7 +12855,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 235,
+            funcId: 236,
             port: port_,
           );
         },
@@ -12801,7 +12891,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 236,
+            funcId: 237,
             port: port_,
           );
         },
@@ -12837,7 +12927,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 237,
+            funcId: 238,
           )!;
         },
         codec: SseCodec(
@@ -12873,7 +12963,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 238,
+            funcId: 239,
           )!;
         },
         codec: SseCodec(
@@ -12911,7 +13001,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 239,
+            funcId: 240,
             port: port_,
           );
         },
@@ -12951,7 +13041,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 240,
+            funcId: 241,
             port: port_,
           );
         },
@@ -12994,7 +13084,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
             pdeCallFfi(
               generalizedFrbRustBinding,
               serializer,
-              funcId: 241,
+              funcId: 242,
               port: port_,
             );
           },
@@ -13040,7 +13130,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 242,
+            funcId: 243,
             port: port_,
           );
         },
@@ -13089,7 +13179,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
             pdeCallFfi(
               generalizedFrbRustBinding,
               serializer,
-              funcId: 243,
+              funcId: 244,
               port: port_,
             );
           },
@@ -13129,7 +13219,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 244,
+            funcId: 245,
           )!;
         },
         codec: SseCodec(
@@ -13172,7 +13262,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 245,
+            funcId: 246,
             port: port_,
           );
         },
@@ -13212,7 +13302,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 246,
+            funcId: 247,
             port: port_,
           );
         },
@@ -13254,7 +13344,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 247,
+            funcId: 248,
             port: port_,
           );
         },
@@ -13292,7 +13382,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 248,
+            funcId: 249,
             port: port_,
           );
         },
@@ -13323,7 +13413,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 249,
+            funcId: 250,
           )!;
         },
         codec: SseCodec(
@@ -13358,7 +13448,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 250,
+            funcId: 251,
           )!;
         },
         codec: SseCodec(
@@ -13396,7 +13486,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 251,
+            funcId: 252,
             port: port_,
           );
         },
@@ -13432,7 +13522,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 252,
+            funcId: 253,
             port: port_,
           );
         },
@@ -13466,7 +13556,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 253,
+            funcId: 254,
           )!;
         },
         codec: SseCodec(
@@ -13504,7 +13594,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 254,
+            funcId: 255,
             port: port_,
           );
         },
@@ -13541,7 +13631,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 255,
+            funcId: 256,
             port: port_,
           );
         },
@@ -13577,7 +13667,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 256,
+            funcId: 257,
           )!;
         },
         codec: SseCodec(
@@ -13619,7 +13709,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 257,
+            funcId: 258,
             port: port_,
           );
         },
@@ -13665,7 +13755,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 258,
+            funcId: 259,
             port: port_,
           );
         },
@@ -13707,7 +13797,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 259,
+            funcId: 260,
             port: port_,
           );
         },
@@ -13743,7 +13833,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 260,
+            funcId: 261,
             port: port_,
           );
         },
@@ -13781,7 +13871,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 261,
+            funcId: 262,
             port: port_,
           );
         },
@@ -13821,7 +13911,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 262,
+            funcId: 263,
             port: port_,
           );
         },
@@ -13843,6 +13933,44 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
       );
 
   @override
+  Future<NotePlan?> crateApiLibraryKansoLibraryNotePlan({
+    required KansoLibrary that,
+    required String id,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerKansoLibrary(
+            that,
+            serializer,
+          );
+          sse_encode_String(id, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 264,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_opt_box_autoadd_note_plan,
+          decodeErrorData: sse_decode_kanso_error,
+        ),
+        constMeta: kCrateApiLibraryKansoLibraryNotePlanConstMeta,
+        argValues: [that, id],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiLibraryKansoLibraryNotePlanConstMeta =>
+      const TaskConstMeta(
+        debugName: "KansoLibrary_note_plan",
+        argNames: ["that", "id"],
+      );
+
+  @override
   Future<GoalSetting> crateApiLibraryKansoLibraryNoteWordGoal({
     required KansoLibrary that,
     required String id,
@@ -13859,7 +13987,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 263,
+            funcId: 265,
             port: port_,
           );
         },
@@ -13905,7 +14033,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 264,
+            funcId: 266,
             port: port_,
           );
         },
@@ -13935,7 +14063,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 265,
+            funcId: 267,
           )!;
         },
         codec: SseCodec(
@@ -13970,7 +14098,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 266,
+            funcId: 268,
           )!;
         },
         codec: SseCodec(
@@ -14003,7 +14131,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 267,
+            funcId: 269,
           )!;
         },
         codec: SseCodec(
@@ -14038,7 +14166,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 268,
+            funcId: 270,
           )!;
         },
         codec: SseCodec(
@@ -14073,7 +14201,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 269,
+            funcId: 271,
             port: port_,
           );
         },
@@ -14104,7 +14232,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 270,
+            funcId: 272,
             port: port_,
           );
         },
@@ -14145,7 +14273,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 271,
+            funcId: 273,
             port: port_,
           );
         },
@@ -14181,7 +14309,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 272,
+            funcId: 274,
             port: port_,
           );
         },
@@ -14217,7 +14345,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 273,
+            funcId: 275,
             port: port_,
           );
         },
@@ -14253,7 +14381,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 274,
+            funcId: 276,
             port: port_,
           );
         },
@@ -14293,7 +14421,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 275,
+            funcId: 277,
             port: port_,
           );
         },
@@ -14333,7 +14461,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 276,
+            funcId: 278,
             port: port_,
           );
         },
@@ -14371,7 +14499,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 277,
+            funcId: 279,
             port: port_,
           );
         },
@@ -14411,7 +14539,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 278,
+            funcId: 280,
             port: port_,
           );
         },
@@ -14450,7 +14578,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 279,
+            funcId: 281,
             port: port_,
           );
         },
@@ -14488,7 +14616,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 280,
+            funcId: 282,
           )!;
         },
         codec: SseCodec(
@@ -14525,7 +14653,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 281,
+            funcId: 283,
             port: port_,
           );
         },
@@ -14562,7 +14690,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 282,
+            funcId: 284,
             port: port_,
           );
         },
@@ -14600,7 +14728,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 283,
+            funcId: 285,
             port: port_,
           );
         },
@@ -14631,7 +14759,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 284,
+            funcId: 286,
           )!;
         },
         codec: SseCodec(
@@ -14664,7 +14792,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 285,
+            funcId: 287,
           )!;
         },
         codec: SseCodec(
@@ -14704,7 +14832,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 286,
+            funcId: 288,
             port: port_,
           );
         },
@@ -14740,7 +14868,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 287,
+            funcId: 289,
           )!;
         },
         codec: SseCodec(
@@ -14785,7 +14913,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 288,
+            funcId: 290,
             port: port_,
           );
         },
@@ -14823,7 +14951,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 289,
+            funcId: 291,
             port: port_,
           );
         },
@@ -14867,7 +14995,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 290,
+            funcId: 292,
             port: port_,
           );
         },
@@ -14901,7 +15029,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 291,
+            funcId: 293,
           )!;
         },
         codec: SseCodec(
@@ -14923,6 +15051,122 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
       );
 
   @override
+  Future<List<PlanNoteChoice>> crateApiLibraryKansoLibraryPlanNoteChoices({
+    required KansoLibrary that,
+    required String id,
+    required String query,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerKansoLibrary(
+            that,
+            serializer,
+          );
+          sse_encode_String(id, serializer);
+          sse_encode_String(query, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 294,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_plan_note_choice,
+          decodeErrorData: sse_decode_kanso_error,
+        ),
+        constMeta: kCrateApiLibraryKansoLibraryPlanNoteChoicesConstMeta,
+        argValues: [that, id, query],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiLibraryKansoLibraryPlanNoteChoicesConstMeta =>
+      const TaskConstMeta(
+        debugName: "KansoLibrary_plan_note_choices",
+        argNames: ["that", "id", "query"],
+      );
+
+  @override
+  Future<PlanSettings> crateApiLibraryKansoLibraryPlanSettings({
+    required KansoLibrary that,
+    required String bookId,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerKansoLibrary(
+            that,
+            serializer,
+          );
+          sse_encode_String(bookId, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 295,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_plan_settings,
+          decodeErrorData: sse_decode_kanso_error,
+        ),
+        constMeta: kCrateApiLibraryKansoLibraryPlanSettingsConstMeta,
+        argValues: [that, bookId],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiLibraryKansoLibraryPlanSettingsConstMeta =>
+      const TaskConstMeta(
+        debugName: "KansoLibrary_plan_settings",
+        argNames: ["that", "bookId"],
+      );
+
+  @override
+  Future<PlanDraft> crateApiLibraryKansoLibraryPlanUsualNames({
+    required KansoLibrary that,
+    required String bookId,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerKansoLibrary(
+            that,
+            serializer,
+          );
+          sse_encode_String(bookId, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 296,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_plan_draft,
+          decodeErrorData: sse_decode_kanso_error,
+        ),
+        constMeta: kCrateApiLibraryKansoLibraryPlanUsualNamesConstMeta,
+        argValues: [that, bookId],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiLibraryKansoLibraryPlanUsualNamesConstMeta =>
+      const TaskConstMeta(
+        debugName: "KansoLibrary_plan_usual_names",
+        argNames: ["that", "bookId"],
+      );
+
+  @override
   KansoPlayers crateApiLibraryKansoLibraryPlayers({
     required KansoLibrary that,
   }) {
@@ -14937,7 +15181,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 292,
+            funcId: 297,
           )!;
         },
         codec: SseCodec(
@@ -14975,7 +15219,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 293,
+            funcId: 298,
             port: port_,
           );
         },
@@ -15011,7 +15255,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 294,
+            funcId: 299,
             port: port_,
           );
         },
@@ -15052,7 +15296,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 295,
+            funcId: 300,
             port: port_,
           );
         },
@@ -15088,7 +15332,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 296,
+            funcId: 301,
           )!;
         },
         codec: SseCodec(
@@ -15124,7 +15368,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 297,
+            funcId: 302,
           )!;
         },
         codec: SseCodec(
@@ -15160,7 +15404,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 298,
+            funcId: 303,
           )!;
         },
         codec: SseCodec(
@@ -15202,7 +15446,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 299,
+            funcId: 304,
             port: port_,
           );
         },
@@ -15242,7 +15486,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 300,
+            funcId: 305,
             port: port_,
           );
         },
@@ -15280,7 +15524,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 301,
+            funcId: 306,
             port: port_,
           );
         },
@@ -15323,7 +15567,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 302,
+            funcId: 307,
             port: port_,
           );
         },
@@ -15345,6 +15589,48 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
       );
 
   @override
+  Future<void> crateApiLibraryKansoLibraryRemoveBlocker({
+    required KansoLibrary that,
+    required String id,
+    required String title,
+    required int nowMs,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerKansoLibrary(
+            that,
+            serializer,
+          );
+          sse_encode_String(id, serializer);
+          sse_encode_String(title, serializer);
+          sse_encode_CastedPrimitive_i_64(nowMs, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 308,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_kanso_error,
+        ),
+        constMeta: kCrateApiLibraryKansoLibraryRemoveBlockerConstMeta,
+        argValues: [that, id, title, nowMs],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiLibraryKansoLibraryRemoveBlockerConstMeta =>
+      const TaskConstMeta(
+        debugName: "KansoLibrary_remove_blocker",
+        argNames: ["that", "id", "title", "nowMs"],
+      );
+
+  @override
   Future<void> crateApiLibraryKansoLibraryRenameNotebook({
     required KansoLibrary that,
     required String id,
@@ -15363,7 +15649,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 303,
+            funcId: 309,
             port: port_,
           );
         },
@@ -15403,7 +15689,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 304,
+            funcId: 310,
             port: port_,
           );
         },
@@ -15439,7 +15725,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 305,
+            funcId: 311,
           )!;
         },
         codec: SseCodec(
@@ -15481,7 +15767,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 306,
+            funcId: 312,
             port: port_,
           );
         },
@@ -15519,7 +15805,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 307,
+            funcId: 313,
             port: port_,
           );
         },
@@ -15557,7 +15843,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 308,
+            funcId: 314,
             port: port_,
           );
         },
@@ -15599,7 +15885,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 309,
+            funcId: 315,
             port: port_,
           );
         },
@@ -15637,7 +15923,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 310,
+            funcId: 316,
             port: port_,
           );
         },
@@ -15675,7 +15961,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 311,
+            funcId: 317,
             port: port_,
           );
         },
@@ -15711,7 +15997,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 312,
+            funcId: 318,
           )!;
         },
         codec: SseCodec(
@@ -15752,7 +16038,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 313,
+            funcId: 319,
             port: port_,
           );
         },
@@ -15790,7 +16076,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 314,
+            funcId: 320,
             port: port_,
           );
         },
@@ -15812,6 +16098,46 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
       );
 
   @override
+  Future<void> crateApiLibraryKansoLibrarySavePlan({
+    required KansoLibrary that,
+    required String bookId,
+    required PlanDraft draft,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerKansoLibrary(
+            that,
+            serializer,
+          );
+          sse_encode_String(bookId, serializer);
+          sse_encode_box_autoadd_plan_draft(draft, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 321,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_kanso_error,
+        ),
+        constMeta: kCrateApiLibraryKansoLibrarySavePlanConstMeta,
+        argValues: [that, bookId, draft],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiLibraryKansoLibrarySavePlanConstMeta =>
+      const TaskConstMeta(
+        debugName: "KansoLibrary_save_plan",
+        argNames: ["that", "bookId", "draft"],
+      );
+
+  @override
   Future<ReviewSaved> crateApiLibraryKansoLibrarySaveReview({
     required KansoLibrary that,
     required String from,
@@ -15830,7 +16156,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 315,
+            funcId: 322,
             port: port_,
           );
         },
@@ -15868,7 +16194,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 316,
+            funcId: 323,
             port: port_,
           );
         },
@@ -15906,7 +16232,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 317,
+            funcId: 324,
             port: port_,
           );
         },
@@ -15948,7 +16274,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 318,
+            funcId: 325,
             port: port_,
           );
         },
@@ -15988,7 +16314,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 319,
+            funcId: 326,
             port: port_,
           );
         },
@@ -16010,6 +16336,46 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
       );
 
   @override
+  Future<void> crateApiLibraryKansoLibrarySetBoardOrder({
+    required KansoLibrary that,
+    required String bookId,
+    required BoardOrderChoice order,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerKansoLibrary(
+            that,
+            serializer,
+          );
+          sse_encode_String(bookId, serializer);
+          sse_encode_board_order_choice(order, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 327,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_kanso_error,
+        ),
+        constMeta: kCrateApiLibraryKansoLibrarySetBoardOrderConstMeta,
+        argValues: [that, bookId, order],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiLibraryKansoLibrarySetBoardOrderConstMeta =>
+      const TaskConstMeta(
+        debugName: "KansoLibrary_set_board_order",
+        argNames: ["that", "bookId", "order"],
+      );
+
+  @override
   Future<void> crateApiLibraryKansoLibrarySetBoardShowUnset({
     required KansoLibrary that,
     required String bookId,
@@ -16028,7 +16394,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 320,
+            funcId: 328,
             port: port_,
           );
         },
@@ -16066,7 +16432,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 321,
+            funcId: 329,
             port: port_,
           );
         },
@@ -16104,7 +16470,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 322,
+            funcId: 330,
             port: port_,
           );
         },
@@ -16142,7 +16508,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 323,
+            funcId: 331,
             port: port_,
           );
         },
@@ -16182,7 +16548,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 324,
+            funcId: 332,
             port: port_,
           );
         },
@@ -16222,7 +16588,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 325,
+            funcId: 333,
             port: port_,
           );
         },
@@ -16262,7 +16628,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 326,
+            funcId: 334,
             port: port_,
           );
         },
@@ -16302,7 +16668,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 327,
+            funcId: 335,
             port: port_,
           );
         },
@@ -16342,7 +16708,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 328,
+            funcId: 336,
             port: port_,
           );
         },
@@ -16386,7 +16752,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 329,
+            funcId: 337,
             port: port_,
           );
         },
@@ -16432,7 +16798,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 330,
+            funcId: 338,
             port: port_,
           );
         },
@@ -16470,7 +16836,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 331,
+            funcId: 339,
             port: port_,
           );
         },
@@ -16508,7 +16874,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 332,
+            funcId: 340,
             port: port_,
           );
         },
@@ -16542,7 +16908,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 333,
+            funcId: 341,
           )!;
         },
         codec: SseCodec(
@@ -16582,7 +16948,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 334,
+            funcId: 342,
             port: port_,
           );
         },
@@ -16629,7 +16995,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 335,
+            funcId: 343,
             port: port_,
           );
         },
@@ -16659,7 +17025,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 336,
+            funcId: 344,
           )!;
         },
         codec: SseCodec(
@@ -16700,7 +17066,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 337,
+            funcId: 345,
             port: port_,
           );
         },
@@ -16734,7 +17100,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 338,
+            funcId: 346,
           )!;
         },
         codec: SseCodec(
@@ -16764,7 +17130,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 339,
+            funcId: 347,
           )!;
         },
         codec: SseCodec(
@@ -16807,7 +17173,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 340,
+            funcId: 348,
             port: port_,
           );
         },
@@ -16843,7 +17209,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 341,
+            funcId: 349,
             port: port_,
           );
         },
@@ -16881,7 +17247,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 342,
+            funcId: 350,
           )!;
         },
         codec: SseCodec(
@@ -16924,7 +17290,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 343,
+            funcId: 351,
             port: port_,
           );
         },
@@ -16962,7 +17328,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 344,
+            funcId: 352,
             port: port_,
           );
         },
@@ -16998,7 +17364,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 345,
+            funcId: 353,
             port: port_,
           );
         },
@@ -17036,7 +17402,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 346,
+            funcId: 354,
             port: port_,
           );
         },
@@ -17070,7 +17436,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 347,
+            funcId: 355,
           )!;
         },
         codec: SseCodec(
@@ -17106,7 +17472,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 348,
+            funcId: 356,
             port: port_,
           );
         },
@@ -17144,7 +17510,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 349,
+            funcId: 357,
             port: port_,
           );
         },
@@ -17186,7 +17552,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 350,
+            funcId: 358,
             port: port_,
           );
         },
@@ -17228,7 +17594,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 351,
+            funcId: 359,
             port: port_,
           );
         },
@@ -17272,7 +17638,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 352,
+            funcId: 360,
             port: port_,
           );
         },
@@ -17312,7 +17678,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 353,
+            funcId: 361,
             port: port_,
           );
         },
@@ -17351,7 +17717,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 354,
+            funcId: 362,
             port: port_,
           );
         },
@@ -17385,7 +17751,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 355,
+            funcId: 363,
           )!;
         },
         codec: SseCodec(
@@ -17423,7 +17789,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 356,
+            funcId: 364,
             port: port_,
           );
         },
@@ -17461,7 +17827,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 357,
+            funcId: 365,
             port: port_,
           );
         },
@@ -17503,7 +17869,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 358,
+            funcId: 366,
             port: port_,
           );
         },
@@ -17539,7 +17905,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 359,
+            funcId: 367,
           )!;
         },
         codec: SseCodec(
@@ -17575,7 +17941,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 360,
+            funcId: 368,
             port: port_,
           );
         },
@@ -17613,7 +17979,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 361,
+            funcId: 369,
             port: port_,
           );
         },
@@ -17643,7 +18009,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 362,
+            funcId: 370,
             port: port_,
           );
         },
@@ -17681,7 +18047,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 363,
+            funcId: 371,
             port: port_,
           );
         },
@@ -17721,7 +18087,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 364,
+            funcId: 372,
           )!;
         },
         codec: SseCodec(
@@ -17762,7 +18128,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 365,
+            funcId: 373,
             port: port_,
           );
         },
@@ -17800,7 +18166,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 366,
+            funcId: 374,
           )!;
         },
         codec: SseCodec(
@@ -17839,7 +18205,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 367,
+            funcId: 375,
             port: port_,
           );
         },
@@ -17879,7 +18245,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 368,
+            funcId: 376,
             port: port_,
           );
         },
@@ -17917,7 +18283,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 369,
+            funcId: 377,
             port: port_,
           );
         },
@@ -17953,7 +18319,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 370,
+            funcId: 378,
             port: port_,
           );
         },
@@ -17989,7 +18355,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 371,
+            funcId: 379,
             port: port_,
           );
         },
@@ -18023,7 +18389,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 372,
+            funcId: 380,
             port: port_,
           );
         },
@@ -18057,7 +18423,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 373,
+            funcId: 381,
             port: port_,
           );
         },
@@ -18097,7 +18463,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 374,
+            funcId: 382,
             port: port_,
           );
         },
@@ -18133,7 +18499,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 375,
+            funcId: 383,
             port: port_,
           );
         },
@@ -18173,7 +18539,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 376,
+            funcId: 384,
             port: port_,
           );
         },
@@ -18211,7 +18577,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 377,
+            funcId: 385,
             port: port_,
           );
         },
@@ -18249,7 +18615,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 378,
+            funcId: 386,
             port: port_,
           );
         },
@@ -18283,7 +18649,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 379,
+            funcId: 387,
             port: port_,
           );
         },
@@ -18317,7 +18683,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 380,
+            funcId: 388,
             port: port_,
           );
         },
@@ -18351,7 +18717,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 381,
+            funcId: 389,
             port: port_,
           );
         },
@@ -18390,7 +18756,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
             pdeCallFfi(
               generalizedFrbRustBinding,
               serializer,
-              funcId: 382,
+              funcId: 390,
               port: port_,
             );
           },
@@ -18428,7 +18794,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 383,
+            funcId: 391,
             port: port_,
           );
         },
@@ -18468,7 +18834,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 384,
+            funcId: 392,
             port: port_,
           );
         },
@@ -18506,7 +18872,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 385,
+            funcId: 393,
             port: port_,
           );
         },
@@ -18546,7 +18912,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 386,
+            funcId: 394,
             port: port_,
           );
         },
@@ -18585,7 +18951,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
             pdeCallFfi(
               generalizedFrbRustBinding,
               serializer,
-              funcId: 387,
+              funcId: 395,
               port: port_,
             );
           },
@@ -18623,7 +18989,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 388,
+            funcId: 396,
             port: port_,
           );
         },
@@ -18661,7 +19027,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 389,
+            funcId: 397,
             port: port_,
           );
         },
@@ -18699,7 +19065,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 390,
+            funcId: 398,
             port: port_,
           );
         },
@@ -18737,7 +19103,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 391,
+            funcId: 399,
             port: port_,
           );
         },
@@ -18773,7 +19139,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 392,
+            funcId: 400,
             port: port_,
           );
         },
@@ -18811,7 +19177,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 393,
+            funcId: 401,
             port: port_,
           );
         },
@@ -18849,7 +19215,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 394,
+            funcId: 402,
             port: port_,
           );
         },
@@ -18887,7 +19253,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 395,
+            funcId: 403,
             port: port_,
           );
         },
@@ -18923,7 +19289,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 396,
+            funcId: 404,
             port: port_,
           );
         },
@@ -18959,7 +19325,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 397,
+            funcId: 405,
             port: port_,
           );
         },
@@ -18995,7 +19361,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 398,
+            funcId: 406,
             port: port_,
           );
         },
@@ -19031,7 +19397,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 399,
+            funcId: 407,
             port: port_,
           );
         },
@@ -19069,7 +19435,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 400,
+            funcId: 408,
             port: port_,
           );
         },
@@ -19109,7 +19475,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 401,
+            funcId: 409,
             port: port_,
           );
         },
@@ -19147,7 +19513,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 402,
+            funcId: 410,
             port: port_,
           );
         },
@@ -19187,7 +19553,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 403,
+            funcId: 411,
             port: port_,
           );
         },
@@ -19227,7 +19593,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 404,
+            funcId: 412,
             port: port_,
           );
         },
@@ -19265,7 +19631,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 405,
+            funcId: 413,
             port: port_,
           );
         },
@@ -19301,7 +19667,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 406,
+            funcId: 414,
             port: port_,
           );
         },
@@ -19337,7 +19703,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 407,
+            funcId: 415,
             port: port_,
           );
         },
@@ -19373,7 +19739,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 408,
+            funcId: 416,
             port: port_,
           );
         },
@@ -19411,7 +19777,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 409,
+            funcId: 417,
             port: port_,
           );
         },
@@ -19459,7 +19825,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 410,
+            funcId: 418,
             port: port_,
           );
         },
@@ -19505,7 +19871,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 411,
+            funcId: 419,
             port: port_,
           );
         },
@@ -19543,7 +19909,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 412,
+            funcId: 420,
             port: port_,
           );
         },
@@ -19581,7 +19947,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 413,
+            funcId: 421,
             port: port_,
           );
         },
@@ -19621,7 +19987,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 414,
+            funcId: 422,
             port: port_,
           );
         },
@@ -19659,7 +20025,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 415,
+            funcId: 423,
             port: port_,
           );
         },
@@ -19699,7 +20065,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 416,
+            funcId: 424,
             port: port_,
           );
         },
@@ -19742,7 +20108,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 417,
+            funcId: 425,
             port: port_,
           );
         },
@@ -19784,7 +20150,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 418,
+            funcId: 426,
             port: port_,
           );
         },
@@ -19822,7 +20188,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 419,
+            funcId: 427,
             port: port_,
           );
         },
@@ -19860,7 +20226,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 420,
+            funcId: 428,
             port: port_,
           );
         },
@@ -19902,7 +20268,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 421,
+            funcId: 429,
             port: port_,
           );
         },
@@ -19940,7 +20306,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 422,
+            funcId: 430,
             port: port_,
           );
         },
@@ -19982,7 +20348,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 423,
+            funcId: 431,
             port: port_,
           );
         },
@@ -20020,7 +20386,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 424,
+            funcId: 432,
             port: port_,
           );
         },
@@ -20060,7 +20426,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 425,
+            funcId: 433,
             port: port_,
           );
         },
@@ -20100,7 +20466,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 426,
+            funcId: 434,
             port: port_,
           );
         },
@@ -20141,7 +20507,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 427,
+            funcId: 435,
             port: port_,
           );
         },
@@ -20182,7 +20548,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 428,
+            funcId: 436,
             port: port_,
           );
         },
@@ -20220,7 +20586,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 429,
+            funcId: 437,
             port: port_,
           );
         },
@@ -20257,7 +20623,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 430,
+            funcId: 438,
             port: port_,
           );
         },
@@ -20297,7 +20663,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 431,
+            funcId: 439,
             port: port_,
           );
         },
@@ -20335,7 +20701,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 432,
+            funcId: 440,
             port: port_,
           );
         },
@@ -20371,7 +20737,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 433,
+            funcId: 441,
             port: port_,
           );
         },
@@ -20417,7 +20783,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 434,
+            funcId: 442,
             port: port_,
           );
         },
@@ -20459,7 +20825,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 435,
+            funcId: 443,
             port: port_,
           );
         },
@@ -20493,7 +20859,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 436,
+            funcId: 444,
           )!;
         },
         codec: SseCodec(
@@ -20536,7 +20902,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 437,
+            funcId: 445,
             port: port_,
           );
         },
@@ -20576,7 +20942,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 438,
+            funcId: 446,
             port: port_,
           );
         },
@@ -20618,7 +20984,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 439,
+            funcId: 447,
             port: port_,
           );
         },
@@ -20660,7 +21026,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 440,
+            funcId: 448,
             port: port_,
           );
         },
@@ -20700,7 +21066,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 441,
+            funcId: 449,
             port: port_,
           );
         },
@@ -20742,7 +21108,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 442,
+            funcId: 450,
             port: port_,
           );
         },
@@ -20782,7 +21148,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 443,
+            funcId: 451,
             port: port_,
           );
         },
@@ -20823,7 +21189,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 444,
+            funcId: 452,
             port: port_,
           );
         },
@@ -20862,7 +21228,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 445,
+            funcId: 453,
             port: port_,
           );
         },
@@ -20902,7 +21268,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 446,
+            funcId: 454,
             port: port_,
           );
         },
@@ -20942,7 +21308,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 447,
+            funcId: 455,
             port: port_,
           );
         },
@@ -20984,7 +21350,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 448,
+            funcId: 456,
             port: port_,
           );
         },
@@ -21022,7 +21388,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 449,
+            funcId: 457,
             port: port_,
           );
         },
@@ -21058,7 +21424,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 450,
+            funcId: 458,
             port: port_,
           );
         },
@@ -21098,7 +21464,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 451,
+            funcId: 459,
             port: port_,
           );
         },
@@ -21134,7 +21500,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 452,
+            funcId: 460,
             port: port_,
           );
         },
@@ -21176,7 +21542,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 453,
+            funcId: 461,
             port: port_,
           );
         },
@@ -21216,7 +21582,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 454,
+            funcId: 462,
             port: port_,
           );
         },
@@ -21258,7 +21624,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 455,
+            funcId: 463,
             port: port_,
           );
         },
@@ -21296,7 +21662,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 456,
+            funcId: 464,
             port: port_,
           );
         },
@@ -21332,7 +21698,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 457,
+            funcId: 465,
             port: port_,
           );
         },
@@ -21374,7 +21740,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 458,
+            funcId: 466,
             port: port_,
           );
         },
@@ -21412,7 +21778,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 459,
+            funcId: 467,
             port: port_,
           );
         },
@@ -21452,7 +21818,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 460,
+            funcId: 468,
             port: port_,
           );
         },
@@ -21492,7 +21858,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 461,
+            funcId: 469,
             port: port_,
           );
         },
@@ -21530,7 +21896,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 462,
+            funcId: 470,
             port: port_,
           );
         },
@@ -21566,7 +21932,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 463,
+            funcId: 471,
             port: port_,
           );
         },
@@ -21606,7 +21972,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 464,
+            funcId: 472,
             port: port_,
           );
         },
@@ -21644,7 +22010,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 465,
+            funcId: 473,
             port: port_,
           );
         },
@@ -21680,7 +22046,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 466,
+            funcId: 474,
             port: port_,
           );
         },
@@ -21718,7 +22084,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 467,
+            funcId: 475,
             port: port_,
           );
         },
@@ -21754,7 +22120,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 468,
+            funcId: 476,
             port: port_,
           );
         },
@@ -21788,7 +22154,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 469,
+            funcId: 477,
           )!;
         },
         codec: SseCodec(
@@ -21821,7 +22187,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 470,
+            funcId: 478,
           )!;
         },
         codec: SseCodec(
@@ -21858,7 +22224,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 471,
+            funcId: 479,
           )!;
         },
         codec: SseCodec(
@@ -21895,7 +22261,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 472,
+            funcId: 480,
           )!;
         },
         codec: SseCodec(
@@ -21932,7 +22298,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 473,
+            funcId: 481,
           )!;
         },
         codec: SseCodec(
@@ -21969,7 +22335,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 474,
+            funcId: 482,
           )!;
         },
         codec: SseCodec(
@@ -22002,7 +22368,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 475,
+            funcId: 483,
           )!;
         },
         codec: SseCodec(
@@ -22035,7 +22401,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 476,
+            funcId: 484,
           )!;
         },
         codec: SseCodec(
@@ -22072,7 +22438,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 477,
+            funcId: 485,
             port: port_,
           );
         },
@@ -22110,7 +22476,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 478,
+            funcId: 486,
             port: port_,
           );
         },
@@ -22149,7 +22515,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 479,
+            funcId: 487,
           )!;
         },
         codec: SseCodec(
@@ -22179,7 +22545,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 480,
+            funcId: 488,
             port: port_,
           );
         },
@@ -22217,7 +22583,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 481,
+            funcId: 489,
             port: port_,
           );
         },
@@ -22255,7 +22621,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 482,
+            funcId: 490,
             port: port_,
           );
         },
@@ -22299,7 +22665,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 483,
+            funcId: 491,
             port: port_,
           );
         },
@@ -22343,7 +22709,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 484,
+            funcId: 492,
             port: port_,
           );
         },
@@ -22381,7 +22747,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 485,
+            funcId: 493,
             port: port_,
           );
         },
@@ -22419,7 +22785,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 486,
+            funcId: 494,
             port: port_,
           );
         },
@@ -22459,7 +22825,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 487,
+            funcId: 495,
             port: port_,
           );
         },
@@ -22497,7 +22863,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 488,
+            funcId: 496,
             port: port_,
           );
         },
@@ -22537,7 +22903,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 489,
+            funcId: 497,
             port: port_,
           );
         },
@@ -22577,7 +22943,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 490,
+            funcId: 498,
             port: port_,
           );
         },
@@ -22617,7 +22983,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 491,
+            funcId: 499,
             port: port_,
           );
         },
@@ -22660,7 +23026,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 492,
+            funcId: 500,
             port: port_,
           );
         },
@@ -22704,7 +23070,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 493,
+            funcId: 501,
             port: port_,
           );
         },
@@ -22743,7 +23109,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 494,
+            funcId: 502,
             port: port_,
           );
         },
@@ -22788,7 +23154,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 495,
+            funcId: 503,
             port: port_,
           );
         },
@@ -22826,7 +23192,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 496,
+            funcId: 504,
             port: port_,
           );
         },
@@ -22860,7 +23226,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 497,
+            funcId: 505,
           )!;
         },
         codec: SseCodec(
@@ -22893,7 +23259,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 498,
+            funcId: 506,
           )!;
         },
         codec: SseCodec(
@@ -22928,7 +23294,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 499,
+            funcId: 507,
           )!;
         },
         codec: SseCodec(
@@ -22963,7 +23329,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 500,
+            funcId: 508,
             port: port_,
           );
         },
@@ -22996,7 +23362,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 501,
+            funcId: 509,
             port: port_,
           );
         },
@@ -23026,7 +23392,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 502,
+            funcId: 510,
             port: port_,
           );
         },
@@ -23066,7 +23432,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 503,
+            funcId: 511,
             port: port_,
           );
         },
@@ -23096,7 +23462,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 504,
+            funcId: 512,
             port: port_,
           );
         },
@@ -23133,7 +23499,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 505,
+            funcId: 513,
             port: port_,
           );
         },
@@ -23170,7 +23536,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 506,
+            funcId: 514,
             port: port_,
           );
         },
@@ -23203,7 +23569,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 507,
+            funcId: 515,
             port: port_,
           );
         },
@@ -23233,7 +23599,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 508,
+            funcId: 516,
             port: port_,
           );
         },
@@ -23273,7 +23639,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 509,
+            funcId: 517,
             port: port_,
           );
         },
@@ -23310,7 +23676,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 510,
+            funcId: 518,
             port: port_,
           );
         },
@@ -23352,7 +23718,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 511,
+            funcId: 519,
             port: port_,
           );
         },
@@ -23394,7 +23760,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 512,
+            funcId: 520,
             port: port_,
           );
         },
@@ -23436,7 +23802,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 513,
+            funcId: 521,
             port: port_,
           );
         },
@@ -23481,7 +23847,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 514,
+            funcId: 522,
             port: port_,
           );
         },
@@ -23522,7 +23888,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 515,
+            funcId: 523,
             port: port_,
           );
         },
@@ -23564,7 +23930,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 516,
+            funcId: 524,
             port: port_,
           );
         },
@@ -23597,7 +23963,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 517,
+            funcId: 525,
             port: port_,
           );
         },
@@ -23630,7 +23996,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 518,
+            funcId: 526,
             port: port_,
           );
         },
@@ -23669,7 +24035,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 519,
+            funcId: 527,
             port: port_,
           );
         },
@@ -23702,7 +24068,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 520,
+            funcId: 528,
             port: port_,
           );
         },
@@ -23740,7 +24106,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 521,
+            funcId: 529,
             port: port_,
           );
         },
@@ -23778,7 +24144,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 522,
+            funcId: 530,
             port: port_,
           );
         },
@@ -23818,7 +24184,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 523,
+            funcId: 531,
             port: port_,
           );
         },
@@ -23862,7 +24228,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 524,
+            funcId: 532,
             port: port_,
           );
         },
@@ -23902,7 +24268,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 525,
+            funcId: 533,
             port: port_,
           );
         },
@@ -23940,7 +24306,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 526,
+            funcId: 534,
             port: port_,
           );
         },
@@ -23978,7 +24344,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 527,
+            funcId: 535,
             port: port_,
           );
         },
@@ -24014,7 +24380,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 528,
+            funcId: 536,
             port: port_,
           );
         },
@@ -24053,7 +24419,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
             pdeCallFfi(
               generalizedFrbRustBinding,
               serializer,
-              funcId: 529,
+              funcId: 537,
               port: port_,
             );
           },
@@ -24093,7 +24459,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 530,
+            funcId: 538,
             port: port_,
           );
         },
@@ -24127,7 +24493,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 531,
+            funcId: 539,
           )!;
         },
         codec: SseCodec(
@@ -24166,7 +24532,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 532,
+            funcId: 540,
           )!;
         },
         codec: SseCodec(
@@ -24203,7 +24569,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 533,
+            funcId: 541,
             port: port_,
           );
         },
@@ -24241,7 +24607,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 534,
+            funcId: 542,
             port: port_,
           );
         },
@@ -24281,7 +24647,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 535,
+            funcId: 543,
             port: port_,
           );
         },
@@ -24319,7 +24685,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 536,
+            funcId: 544,
             port: port_,
           );
         },
@@ -24357,7 +24723,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 537,
+            funcId: 545,
             port: port_,
           );
         },
@@ -24395,7 +24761,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 538,
+            funcId: 546,
             port: port_,
           );
         },
@@ -24437,7 +24803,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 539,
+            funcId: 547,
             port: port_,
           );
         },
@@ -24475,7 +24841,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 540,
+            funcId: 548,
             port: port_,
           );
         },
@@ -24513,7 +24879,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 541,
+            funcId: 549,
             port: port_,
           );
         },
@@ -24553,7 +24919,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 542,
+            funcId: 550,
             port: port_,
           );
         },
@@ -24593,7 +24959,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 543,
+            funcId: 551,
             port: port_,
           );
         },
@@ -24631,7 +24997,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 544,
+            funcId: 552,
             port: port_,
           );
         },
@@ -24673,7 +25039,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 545,
+            funcId: 553,
             port: port_,
           );
         },
@@ -24712,7 +25078,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
             pdeCallFfi(
               generalizedFrbRustBinding,
               serializer,
-              funcId: 546,
+              funcId: 554,
               port: port_,
             );
           },
@@ -24752,7 +25118,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 547,
+            funcId: 555,
             port: port_,
           );
         },
@@ -24788,7 +25154,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 548,
+            funcId: 556,
             port: port_,
           );
         },
@@ -24830,7 +25196,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 549,
+            funcId: 557,
             port: port_,
           );
         },
@@ -24872,7 +25238,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 550,
+            funcId: 558,
             port: port_,
           );
         },
@@ -24910,7 +25276,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 551,
+            funcId: 559,
             port: port_,
           );
         },
@@ -24948,7 +25314,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 552,
+            funcId: 560,
             port: port_,
           );
         },
@@ -24986,7 +25352,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 553,
+            funcId: 561,
             port: port_,
           );
         },
@@ -25024,7 +25390,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 554,
+            funcId: 562,
             port: port_,
           );
         },
@@ -25062,7 +25428,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 555,
+            funcId: 563,
             port: port_,
           );
         },
@@ -25100,7 +25466,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 556,
+            funcId: 564,
             port: port_,
           );
         },
@@ -25138,7 +25504,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 557,
+            funcId: 565,
             port: port_,
           );
         },
@@ -25178,7 +25544,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 558,
+            funcId: 566,
             port: port_,
           );
         },
@@ -25218,7 +25584,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 559,
+            funcId: 567,
             port: port_,
           );
         },
@@ -25260,7 +25626,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 560,
+            funcId: 568,
             port: port_,
           );
         },
@@ -25302,7 +25668,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 561,
+            funcId: 569,
             port: port_,
           );
         },
@@ -25344,7 +25710,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 562,
+            funcId: 570,
             port: port_,
           );
         },
@@ -25384,7 +25750,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 563,
+            funcId: 571,
             port: port_,
           );
         },
@@ -25424,7 +25790,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 564,
+            funcId: 572,
             port: port_,
           );
         },
@@ -25460,7 +25826,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 565,
+            funcId: 573,
             port: port_,
           );
         },
@@ -25498,7 +25864,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 566,
+            funcId: 574,
             port: port_,
           );
         },
@@ -25536,7 +25902,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 567,
+            funcId: 575,
             port: port_,
           );
         },
@@ -25572,7 +25938,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 568,
+            funcId: 576,
             port: port_,
           );
         },
@@ -25610,7 +25976,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 569,
+            funcId: 577,
             port: port_,
           );
         },
@@ -25648,7 +26014,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 570,
+            funcId: 578,
             port: port_,
           );
         },
@@ -25678,7 +26044,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 571,
+            funcId: 579,
             port: port_,
           );
         },
@@ -25709,7 +26075,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 572,
+            funcId: 580,
           )!;
         },
         codec: SseCodec(
@@ -25738,7 +26104,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 573,
+            funcId: 581,
           )!;
         },
         codec: SseCodec(
@@ -25768,7 +26134,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 574,
+            funcId: 582,
           )!;
         },
         codec: SseCodec(
@@ -25801,7 +26167,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 575,
+            funcId: 583,
             port: port_,
           );
         },
@@ -25835,7 +26201,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 576,
+            funcId: 584,
             port: port_,
           );
         },
@@ -25873,7 +26239,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 577,
+            funcId: 585,
             port: port_,
           );
         },
@@ -25911,7 +26277,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 578,
+            funcId: 586,
             port: port_,
           );
         },
@@ -25953,7 +26319,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 579,
+            funcId: 587,
             port: port_,
           );
         },
@@ -25993,7 +26359,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 580,
+            funcId: 588,
             port: port_,
           );
         },
@@ -26029,7 +26395,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 581,
+            funcId: 589,
             port: port_,
           );
         },
@@ -26073,7 +26439,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 582,
+            funcId: 590,
             port: port_,
           );
         },
@@ -26107,7 +26473,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 583,
+            funcId: 591,
             port: port_,
           );
         },
@@ -26141,7 +26507,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 584,
+            funcId: 592,
             port: port_,
           );
         },
@@ -26180,7 +26546,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 585,
+            funcId: 593,
           )!;
         },
         codec: SseCodec(
@@ -26218,7 +26584,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
             pdeCallFfi(
               generalizedFrbRustBinding,
               serializer,
-              funcId: 586,
+              funcId: 594,
               port: port_,
             );
           },
@@ -26256,7 +26622,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 587,
+            funcId: 595,
             port: port_,
           );
         },
@@ -26298,7 +26664,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 588,
+            funcId: 596,
             port: port_,
           );
         },
@@ -26334,7 +26700,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 589,
+            funcId: 597,
             port: port_,
           );
         },
@@ -26372,7 +26738,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 590,
+            funcId: 598,
             port: port_,
           );
         },
@@ -26410,7 +26776,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 591,
+            funcId: 599,
             port: port_,
           );
         },
@@ -26446,7 +26812,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 592,
+            funcId: 600,
             port: port_,
           );
         },
@@ -26482,7 +26848,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 593,
+            funcId: 601,
             port: port_,
           );
         },
@@ -26528,7 +26894,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 594,
+            funcId: 602,
             port: port_,
           );
         },
@@ -26566,7 +26932,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 595,
+            funcId: 603,
             port: port_,
           );
         },
@@ -26604,7 +26970,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 596,
+            funcId: 604,
             port: port_,
           );
         },
@@ -26642,7 +27008,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 597,
+            funcId: 605,
             port: port_,
           );
         },
@@ -26680,7 +27046,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 598,
+            funcId: 606,
             port: port_,
           );
         },
@@ -26718,7 +27084,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 599,
+            funcId: 607,
             port: port_,
           );
         },
@@ -26760,7 +27126,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 600,
+            funcId: 608,
             port: port_,
           );
         },
@@ -26800,7 +27166,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 601,
+            funcId: 609,
             port: port_,
           );
         },
@@ -26838,7 +27204,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 602,
+            funcId: 610,
             port: port_,
           );
         },
@@ -26874,7 +27240,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 603,
+            funcId: 611,
             port: port_,
           );
         },
@@ -26910,7 +27276,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 604,
+            funcId: 612,
             port: port_,
           );
         },
@@ -26952,7 +27318,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 605,
+            funcId: 613,
             port: port_,
           );
         },
@@ -26992,7 +27358,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 606,
+            funcId: 614,
             port: port_,
           );
         },
@@ -27031,7 +27397,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 607,
+            funcId: 615,
             port: port_,
           );
         },
@@ -27069,7 +27435,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 608,
+            funcId: 616,
             port: port_,
           );
         },
@@ -27109,7 +27475,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 609,
+            funcId: 617,
             port: port_,
           );
         },
@@ -27149,7 +27515,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 610,
+            funcId: 618,
             port: port_,
           );
         },
@@ -27193,7 +27559,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 611,
+            funcId: 619,
             port: port_,
           );
         },
@@ -27234,7 +27600,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 612,
+            funcId: 620,
             port: port_,
           );
         },
@@ -27279,7 +27645,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 613,
+            funcId: 621,
             port: port_,
           );
         },
@@ -27310,7 +27676,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 614,
+            funcId: 622,
             port: port_,
           );
         },
@@ -27340,7 +27706,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 615,
+            funcId: 623,
           )!;
         },
         codec: SseCodec(
@@ -27374,7 +27740,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 616,
+            funcId: 624,
           )!;
         },
         codec: SseCodec(
@@ -27410,7 +27776,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 617,
+            funcId: 625,
           )!;
         },
         codec: SseCodec(
@@ -27444,7 +27810,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 618,
+            funcId: 626,
           )!;
         },
         codec: SseCodec(
@@ -27481,7 +27847,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 619,
+            funcId: 627,
           )!;
         },
         codec: SseCodec(
@@ -27510,7 +27876,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 620,
+            funcId: 628,
           )!;
         },
         codec: SseCodec(
@@ -27539,7 +27905,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 621,
+            funcId: 629,
           )!;
         },
         codec: SseCodec(
@@ -27568,7 +27934,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 622,
+            funcId: 630,
           )!;
         },
         codec: SseCodec(
@@ -27598,7 +27964,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 623,
+            funcId: 631,
           )!;
         },
         codec: SseCodec(
@@ -27628,7 +27994,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 624,
+            funcId: 632,
             port: port_,
           );
         },
@@ -27658,7 +28024,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 625,
+            funcId: 633,
             port: port_,
           );
         },
@@ -27693,7 +28059,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 626,
+            funcId: 634,
           )!;
         },
         codec: SseCodec(
@@ -27722,7 +28088,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 627,
+            funcId: 635,
             port: port_,
           );
         },
@@ -27752,7 +28118,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 628,
+            funcId: 636,
           )!;
         },
         codec: SseCodec(
@@ -27781,7 +28147,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 629,
+            funcId: 637,
             port: port_,
           );
         },
@@ -27811,7 +28177,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 630,
+            funcId: 638,
             port: port_,
           );
         },
@@ -27847,7 +28213,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 631,
+            funcId: 639,
           )!;
         },
         codec: SseCodec(
@@ -27876,7 +28242,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 632,
+            funcId: 640,
           )!;
         },
         codec: SseCodec(
@@ -27910,7 +28276,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 633,
+            funcId: 641,
           )!;
         },
         codec: SseCodec(
@@ -27940,7 +28306,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 634,
+            funcId: 642,
           )!;
         },
         codec: SseCodec(
@@ -27969,7 +28335,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 635,
+            funcId: 643,
           )!;
         },
         codec: SseCodec(
@@ -28003,7 +28369,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 636,
+            funcId: 644,
           )!;
         },
         codec: SseCodec(
@@ -28033,7 +28399,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 637,
+            funcId: 645,
           )!;
         },
         codec: SseCodec(
@@ -29920,8 +30286,8 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
   BoardCard dco_decode_board_card(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 8)
-      throw Exception('unexpected arr length: expect 8 but see ${arr.length}');
+    if (arr.length != 12)
+      throw Exception('unexpected arr length: expect 12 but see ${arr.length}');
     return BoardCard(
       key: dco_decode_card_key(arr[0]),
       title: dco_decode_String(arr[1]),
@@ -29931,6 +30297,10 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
       dueChip: dco_decode_opt_box_autoadd_due_chip_row(arr[5]),
       checked: dco_decode_bool(arr[6]),
       locked: dco_decode_bool(arr[7]),
+      priority: dco_decode_opt_box_autoadd_card_priority(arr[8]),
+      blocked: dco_decode_bool(arr[9]),
+      blockedBy: dco_decode_list_String(arr[10]),
+      progress: dco_decode_opt_box_autoadd_card_progress(arr[11]),
     );
   }
 
@@ -29979,17 +30349,24 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
   }
 
   @protected
+  BoardOrderChoice dco_decode_board_order_choice(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return BoardOrderChoice.values[raw as int];
+  }
+
+  @protected
   BoardSetup dco_decode_board_setup(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 5)
-      throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
+    if (arr.length != 6)
+      throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
     return BoardSetup(
       bookId: dco_decode_String(arr[0]),
       group: dco_decode_opt_String(arr[1]),
       groupable: dco_decode_list_String(arr[2]),
       lanes: dco_decode_list_String(arr[3]),
       showUnset: dco_decode_bool(arr[4]),
+      order: dco_decode_board_order_choice(arr[5]),
     );
   }
 
@@ -29997,12 +30374,13 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
   BoardView dco_decode_board_view(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 3)
-      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    if (arr.length != 4)
+      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
     return BoardView(
       kind: dco_decode_board_kind(arr[0]),
       columns: dco_decode_list_board_column(arr[1]),
-      setup: dco_decode_opt_box_autoadd_board_setup(arr[2]),
+      planBook: dco_decode_opt_String(arr[2]),
+      setup: dco_decode_opt_box_autoadd_board_setup(arr[3]),
     );
   }
 
@@ -30270,6 +30648,18 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
   }
 
   @protected
+  CardPriority dco_decode_box_autoadd_card_priority(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_card_priority(raw);
+  }
+
+  @protected
+  CardProgress dco_decode_box_autoadd_card_progress(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_card_progress(raw);
+  }
+
+  @protected
   CardScopeArg dco_decode_box_autoadd_card_scope_arg(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_card_scope_arg(raw);
@@ -30528,6 +30918,12 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
   }
 
   @protected
+  NotePlan dco_decode_box_autoadd_note_plan(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_note_plan(raw);
+  }
+
+  @protected
   NoteRecording dco_decode_box_autoadd_note_recording(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_note_recording(raw);
@@ -30657,6 +31053,12 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
   PhoneWhatsNew dco_decode_box_autoadd_phone_whats_new(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_phone_whats_new(raw);
+  }
+
+  @protected
+  PlanDraft dco_decode_box_autoadd_plan_draft(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_plan_draft(raw);
   }
 
   @protected
@@ -30825,6 +31227,12 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
   TaskPlace dco_decode_box_autoadd_task_place(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_task_place(raw);
+  }
+
+  @protected
+  TaskPriority dco_decode_box_autoadd_task_priority(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_task_priority(raw);
   }
 
   @protected
@@ -31223,6 +31631,30 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
     return CardPair(
       question: dco_decode_String(arr[0]),
       answer: dco_decode_String(arr[1]),
+    );
+  }
+
+  @protected
+  CardPriority dco_decode_card_priority(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 2)
+      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return CardPriority(
+      label: dco_decode_String(arr[0]),
+      rank: dco_decode_u_32(arr[1]),
+    );
+  }
+
+  @protected
+  CardProgress dco_decode_card_progress(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 2)
+      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return CardProgress(
+      done: dco_decode_u_32(arr[0]),
+      total: dco_decode_u_32(arr[1]),
     );
   }
 
@@ -32307,8 +32739,8 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
   HomeHeaderInfo dco_decode_home_header_info(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 6)
-      throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
+    if (arr.length != 7)
+      throw Exception('unexpected arr length: expect 7 but see ${arr.length}');
     return HomeHeaderInfo(
       name: dco_decode_String(arr[0]),
       notes: dco_decode_u_32(arr[1]),
@@ -32316,6 +32748,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
       line: dco_decode_String(arr[3]),
       hasHomeNote: dco_decode_bool(arr[4]),
       homeNoteId: dco_decode_String(arr[5]),
+      planLine: dco_decode_String(arr[6]),
     );
   }
 
@@ -33525,6 +33958,36 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
   }
 
   @protected
+  List<PlanLink> dco_decode_list_plan_link(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_plan_link).toList();
+  }
+
+  @protected
+  List<PlanNoteChoice> dco_decode_list_plan_note_choice(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_plan_note_choice).toList();
+  }
+
+  @protected
+  List<PlanRolePick> dco_decode_list_plan_role_pick(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_plan_role_pick).toList();
+  }
+
+  @protected
+  List<PlanRoleRow> dco_decode_list_plan_role_row(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_plan_role_row).toList();
+  }
+
+  @protected
+  List<PlanSelect> dco_decode_list_plan_select(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_plan_select).toList();
+  }
+
+  @protected
   List<PlannedNote> dco_decode_list_planned_note(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return (raw as List<dynamic>).map(dco_decode_planned_note).toList();
@@ -34579,6 +35042,25 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
   }
 
   @protected
+  NotePlan dco_decode_note_plan(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 9)
+      throw Exception('unexpected arr length: expect 9 but see ${arr.length}');
+    return NotePlan(
+      blockedByKey: dco_decode_opt_String(arr[0]),
+      blockedBy: dco_decode_list_plan_link(arr[1]),
+      blocking: dco_decode_list_plan_link(arr[2]),
+      circular: dco_decode_opt_String(arr[3]),
+      blocked: dco_decode_bool(arr[4]),
+      done: dco_decode_u_32(arr[5]),
+      total: dco_decode_u_32(arr[6]),
+      childNotes: dco_decode_u_32(arr[7]),
+      tasks: dco_decode_u_32(arr[8]),
+    );
+  }
+
+  @protected
   NoteRecording dco_decode_note_recording(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
@@ -34850,6 +35332,18 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
   }
 
   @protected
+  CardPriority? dco_decode_opt_box_autoadd_card_priority(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_card_priority(raw);
+  }
+
+  @protected
+  CardProgress? dco_decode_opt_box_autoadd_card_progress(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_card_progress(raw);
+  }
+
+  @protected
   Completion? dco_decode_opt_box_autoadd_completion(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_box_autoadd_completion(raw);
@@ -34985,6 +35479,12 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
   Moment? dco_decode_opt_box_autoadd_moment(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_box_autoadd_moment(raw);
+  }
+
+  @protected
+  NotePlan? dco_decode_opt_box_autoadd_note_plan(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_note_plan(raw);
   }
 
   @protected
@@ -35177,6 +35677,12 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
   TaskPlace? dco_decode_opt_box_autoadd_task_place(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_box_autoadd_task_place(raw);
+  }
+
+  @protected
+  TaskPriority? dco_decode_opt_box_autoadd_task_priority(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_task_priority(raw);
   }
 
   @protected
@@ -36324,6 +36830,146 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
     return PickOutcome(
       applied: dco_decode_bool(arr[0]),
       properties: dco_decode_list_property(arr[1]),
+    );
+  }
+
+  @protected
+  PlanDoneRow dco_decode_plan_done_row(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 6)
+      throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
+    return PlanDoneRow(
+      label: dco_decode_String(arr[0]),
+      help: dco_decode_String(arr[1]),
+      key: dco_decode_opt_String(arr[2]),
+      missing: dco_decode_bool(arr[3]),
+      candidates: dco_decode_list_plan_select(arr[4]),
+      values: dco_decode_list_String(arr[5]),
+    );
+  }
+
+  @protected
+  PlanDraft dco_decode_plan_draft(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 3)
+      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    return PlanDraft(
+      picks: dco_decode_list_plan_role_pick(arr[0]),
+      doneKey: dco_decode_opt_String(arr[1]),
+      doneValues: dco_decode_list_String(arr[2]),
+    );
+  }
+
+  @protected
+  PlanLink dco_decode_plan_link(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 3)
+      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    return PlanLink(
+      noteId: dco_decode_opt_String(arr[0]),
+      title: dco_decode_String(arr[1]),
+      state: dco_decode_plan_link_state(arr[2]),
+    );
+  }
+
+  @protected
+  PlanLinkState dco_decode_plan_link_state(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return PlanLinkState.values[raw as int];
+  }
+
+  @protected
+  PlanNoteChoice dco_decode_plan_note_choice(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 3)
+      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    return PlanNoteChoice(
+      id: dco_decode_String(arr[0]),
+      title: dco_decode_String(arr[1]),
+      notebook: dco_decode_String(arr[2]),
+    );
+  }
+
+  @protected
+  PlanPick dco_decode_plan_pick(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    switch (raw[0]) {
+      case 0:
+        return PlanPick_Unset();
+      case 1:
+        return PlanPick_Key(
+          key: dco_decode_String(raw[1]),
+        );
+      case 2:
+        return PlanPick_New();
+      default:
+        throw Exception("unreachable");
+    }
+  }
+
+  @protected
+  PlanRole dco_decode_plan_role(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return PlanRole.values[raw as int];
+  }
+
+  @protected
+  PlanRolePick dco_decode_plan_role_pick(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 2)
+      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return PlanRolePick(
+      role: dco_decode_plan_role(arr[0]),
+      pick: dco_decode_plan_pick(arr[1]),
+    );
+  }
+
+  @protected
+  PlanRoleRow dco_decode_plan_role_row(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 7)
+      throw Exception('unexpected arr length: expect 7 but see ${arr.length}');
+    return PlanRoleRow(
+      role: dco_decode_plan_role(arr[0]),
+      label: dco_decode_String(arr[1]),
+      help: dco_decode_String(arr[2]),
+      key: dco_decode_opt_String(arr[3]),
+      missing: dco_decode_bool(arr[4]),
+      candidates: dco_decode_list_String(arr[5]),
+      usualKey: dco_decode_String(arr[6]),
+    );
+  }
+
+  @protected
+  PlanSelect dco_decode_plan_select(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 2)
+      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return PlanSelect(
+      key: dco_decode_String(arr[0]),
+      options: dco_decode_list_String(arr[1]),
+    );
+  }
+
+  @protected
+  PlanSettings dco_decode_plan_settings(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 5)
+      throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
+    return PlanSettings(
+      bookId: dco_decode_String(arr[0]),
+      name: dco_decode_String(arr[1]),
+      subtitle: dco_decode_String(arr[2]),
+      rows: dco_decode_list_plan_role_row(arr[3]),
+      done: dco_decode_plan_done_row(arr[4]),
     );
   }
 
@@ -37538,8 +38184,8 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
   ScheduleRow dco_decode_schedule_row(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 14)
-      throw Exception('unexpected arr length: expect 14 but see ${arr.length}');
+    if (arr.length != 16)
+      throw Exception('unexpected arr length: expect 16 but see ${arr.length}');
     return ScheduleRow(
       kind: dco_decode_schedule_row_kind(arr[0]),
       noteId: dco_decode_String(arr[1]),
@@ -37555,6 +38201,8 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
       done: dco_decode_bool(arr[11]),
       property: dco_decode_opt_String(arr[12]),
       projected: dco_decode_bool(arr[13]),
+      milestone: dco_decode_bool(arr[14]),
+      priority: dco_decode_opt_box_autoadd_task_priority(arr[15]),
     );
   }
 
@@ -38337,8 +38985,8 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
   TaskItem dco_decode_task_item(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 12)
-      throw Exception('unexpected arr length: expect 12 but see ${arr.length}');
+    if (arr.length != 13)
+      throw Exception('unexpected arr length: expect 13 but see ${arr.length}');
     return TaskItem(
       key: dco_decode_String(arr[0]),
       noteId: dco_decode_String(arr[1]),
@@ -38352,6 +39000,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
       dueLabel: dco_decode_opt_String(arr[9]),
       dueTone: dco_decode_opt_box_autoadd_due_tone(arr[10]),
       repeatLabel: dco_decode_opt_String(arr[11]),
+      priority: dco_decode_opt_box_autoadd_task_priority(arr[12]),
     );
   }
 
@@ -38359,12 +39008,14 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
   TaskListQuery dco_decode_task_list_query(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 3)
-      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    if (arr.length != 5)
+      throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
     return TaskListQuery(
       notebookId: dco_decode_opt_String(arr[0]),
       showDone: dco_decode_bool(arr[1]),
       kept: dco_decode_list_String(arr[2]),
+      priority: dco_decode_opt_box_autoadd_task_priority(arr[3]),
+      sort: dco_decode_task_sort(arr[4]),
     );
   }
 
@@ -38378,6 +39029,12 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
       noteId: dco_decode_String(arr[0]),
       line: dco_decode_u_32(arr[1]),
     );
+  }
+
+  @protected
+  TaskPriority dco_decode_task_priority(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return TaskPriority.values[raw as int];
   }
 
   @protected
@@ -38405,6 +39062,12 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
       label: dco_decode_String(arr[1]),
       items: dco_decode_list_task_item(arr[2]),
     );
+  }
+
+  @protected
+  TaskSort dco_decode_task_sort(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return TaskSort.values[raw as int];
   }
 
   @protected
@@ -40811,6 +41474,10 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
     var var_dueChip = sse_decode_opt_box_autoadd_due_chip_row(deserializer);
     var var_checked = sse_decode_bool(deserializer);
     var var_locked = sse_decode_bool(deserializer);
+    var var_priority = sse_decode_opt_box_autoadd_card_priority(deserializer);
+    var var_blocked = sse_decode_bool(deserializer);
+    var var_blockedBy = sse_decode_list_String(deserializer);
+    var var_progress = sse_decode_opt_box_autoadd_card_progress(deserializer);
     return BoardCard(
       key: var_key,
       title: var_title,
@@ -40820,6 +41487,10 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
       dueChip: var_dueChip,
       checked: var_checked,
       locked: var_locked,
+      priority: var_priority,
+      blocked: var_blocked,
+      blockedBy: var_blockedBy,
+      progress: var_progress,
     );
   }
 
@@ -40865,6 +41536,13 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
   }
 
   @protected
+  BoardOrderChoice sse_decode_board_order_choice(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var inner = sse_decode_i_32(deserializer);
+    return BoardOrderChoice.values[inner];
+  }
+
+  @protected
   BoardSetup sse_decode_board_setup(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_bookId = sse_decode_String(deserializer);
@@ -40872,12 +41550,14 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
     var var_groupable = sse_decode_list_String(deserializer);
     var var_lanes = sse_decode_list_String(deserializer);
     var var_showUnset = sse_decode_bool(deserializer);
+    var var_order = sse_decode_board_order_choice(deserializer);
     return BoardSetup(
       bookId: var_bookId,
       group: var_group,
       groupable: var_groupable,
       lanes: var_lanes,
       showUnset: var_showUnset,
+      order: var_order,
     );
   }
 
@@ -40886,8 +41566,14 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_kind = sse_decode_board_kind(deserializer);
     var var_columns = sse_decode_list_board_column(deserializer);
+    var var_planBook = sse_decode_opt_String(deserializer);
     var var_setup = sse_decode_opt_box_autoadd_board_setup(deserializer);
-    return BoardView(kind: var_kind, columns: var_columns, setup: var_setup);
+    return BoardView(
+      kind: var_kind,
+      columns: var_columns,
+      planBook: var_planBook,
+      setup: var_setup,
+    );
   }
 
   @protected
@@ -41193,6 +41879,22 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
   }
 
   @protected
+  CardPriority sse_decode_box_autoadd_card_priority(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_card_priority(deserializer));
+  }
+
+  @protected
+  CardProgress sse_decode_box_autoadd_card_progress(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_card_progress(deserializer));
+  }
+
+  @protected
   CardScopeArg sse_decode_box_autoadd_card_scope_arg(
     SseDeserializer deserializer,
   ) {
@@ -41493,6 +42195,12 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
   }
 
   @protected
+  NotePlan sse_decode_box_autoadd_note_plan(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_note_plan(deserializer));
+  }
+
+  @protected
   NoteRecording sse_decode_box_autoadd_note_recording(
     SseDeserializer deserializer,
   ) {
@@ -41652,6 +42360,12 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_phone_whats_new(deserializer));
+  }
+
+  @protected
+  PlanDraft sse_decode_box_autoadd_plan_draft(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_plan_draft(deserializer));
   }
 
   @protected
@@ -41854,6 +42568,14 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
   TaskPlace sse_decode_box_autoadd_task_place(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_task_place(deserializer));
+  }
+
+  @protected
+  TaskPriority sse_decode_box_autoadd_task_priority(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_task_priority(deserializer));
   }
 
   @protected
@@ -42299,6 +43021,22 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
     var var_question = sse_decode_String(deserializer);
     var var_answer = sse_decode_String(deserializer);
     return CardPair(question: var_question, answer: var_answer);
+  }
+
+  @protected
+  CardPriority sse_decode_card_priority(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_label = sse_decode_String(deserializer);
+    var var_rank = sse_decode_u_32(deserializer);
+    return CardPriority(label: var_label, rank: var_rank);
+  }
+
+  @protected
+  CardProgress sse_decode_card_progress(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_done = sse_decode_u_32(deserializer);
+    var var_total = sse_decode_u_32(deserializer);
+    return CardProgress(done: var_done, total: var_total);
   }
 
   @protected
@@ -43417,6 +44155,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
     var var_line = sse_decode_String(deserializer);
     var var_hasHomeNote = sse_decode_bool(deserializer);
     var var_homeNoteId = sse_decode_String(deserializer);
+    var var_planLine = sse_decode_String(deserializer);
     return HomeHeaderInfo(
       name: var_name,
       notes: var_notes,
@@ -43424,6 +44163,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
       line: var_line,
       hasHomeNote: var_hasHomeNote,
       homeNoteId: var_homeNoteId,
+      planLine: var_planLine,
     );
   }
 
@@ -45416,6 +46156,72 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
   }
 
   @protected
+  List<PlanLink> sse_decode_list_plan_link(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <PlanLink>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_plan_link(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<PlanNoteChoice> sse_decode_list_plan_note_choice(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <PlanNoteChoice>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_plan_note_choice(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<PlanRolePick> sse_decode_list_plan_role_pick(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <PlanRolePick>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_plan_role_pick(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<PlanRoleRow> sse_decode_list_plan_role_row(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <PlanRoleRow>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_plan_role_row(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<PlanSelect> sse_decode_list_plan_select(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <PlanSelect>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_plan_select(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
   List<PlannedNote> sse_decode_list_planned_note(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
@@ -46987,6 +47793,31 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
   }
 
   @protected
+  NotePlan sse_decode_note_plan(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_blockedByKey = sse_decode_opt_String(deserializer);
+    var var_blockedBy = sse_decode_list_plan_link(deserializer);
+    var var_blocking = sse_decode_list_plan_link(deserializer);
+    var var_circular = sse_decode_opt_String(deserializer);
+    var var_blocked = sse_decode_bool(deserializer);
+    var var_done = sse_decode_u_32(deserializer);
+    var var_total = sse_decode_u_32(deserializer);
+    var var_childNotes = sse_decode_u_32(deserializer);
+    var var_tasks = sse_decode_u_32(deserializer);
+    return NotePlan(
+      blockedByKey: var_blockedByKey,
+      blockedBy: var_blockedBy,
+      blocking: var_blocking,
+      circular: var_circular,
+      blocked: var_blocked,
+      done: var_done,
+      total: var_total,
+      childNotes: var_childNotes,
+      tasks: var_tasks,
+    );
+  }
+
+  @protected
   NoteRecording sse_decode_note_recording(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_fileIds = sse_decode_list_String(deserializer);
@@ -47373,6 +48204,32 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
   }
 
   @protected
+  CardPriority? sse_decode_opt_box_autoadd_card_priority(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_card_priority(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  CardProgress? sse_decode_opt_box_autoadd_card_progress(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_card_progress(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
   Completion? sse_decode_opt_box_autoadd_completion(
     SseDeserializer deserializer,
   ) {
@@ -47652,6 +48509,17 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
 
     if (sse_decode_bool(deserializer)) {
       return (sse_decode_box_autoadd_moment(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  NotePlan? sse_decode_opt_box_autoadd_note_plan(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_note_plan(deserializer));
     } else {
       return null;
     }
@@ -48047,6 +48915,19 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
 
     if (sse_decode_bool(deserializer)) {
       return (sse_decode_box_autoadd_task_place(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  TaskPriority? sse_decode_opt_box_autoadd_task_priority(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_task_priority(deserializer));
     } else {
       return null;
     }
@@ -49351,6 +50232,142 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
   }
 
   @protected
+  PlanDoneRow sse_decode_plan_done_row(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_label = sse_decode_String(deserializer);
+    var var_help = sse_decode_String(deserializer);
+    var var_key = sse_decode_opt_String(deserializer);
+    var var_missing = sse_decode_bool(deserializer);
+    var var_candidates = sse_decode_list_plan_select(deserializer);
+    var var_values = sse_decode_list_String(deserializer);
+    return PlanDoneRow(
+      label: var_label,
+      help: var_help,
+      key: var_key,
+      missing: var_missing,
+      candidates: var_candidates,
+      values: var_values,
+    );
+  }
+
+  @protected
+  PlanDraft sse_decode_plan_draft(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_picks = sse_decode_list_plan_role_pick(deserializer);
+    var var_doneKey = sse_decode_opt_String(deserializer);
+    var var_doneValues = sse_decode_list_String(deserializer);
+    return PlanDraft(
+      picks: var_picks,
+      doneKey: var_doneKey,
+      doneValues: var_doneValues,
+    );
+  }
+
+  @protected
+  PlanLink sse_decode_plan_link(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_noteId = sse_decode_opt_String(deserializer);
+    var var_title = sse_decode_String(deserializer);
+    var var_state = sse_decode_plan_link_state(deserializer);
+    return PlanLink(noteId: var_noteId, title: var_title, state: var_state);
+  }
+
+  @protected
+  PlanLinkState sse_decode_plan_link_state(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var inner = sse_decode_i_32(deserializer);
+    return PlanLinkState.values[inner];
+  }
+
+  @protected
+  PlanNoteChoice sse_decode_plan_note_choice(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_id = sse_decode_String(deserializer);
+    var var_title = sse_decode_String(deserializer);
+    var var_notebook = sse_decode_String(deserializer);
+    return PlanNoteChoice(id: var_id, title: var_title, notebook: var_notebook);
+  }
+
+  @protected
+  PlanPick sse_decode_plan_pick(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var tag_ = sse_decode_i_32(deserializer);
+    switch (tag_) {
+      case 0:
+        return PlanPick_Unset();
+      case 1:
+        var var_key = sse_decode_String(deserializer);
+        return PlanPick_Key(key: var_key);
+      case 2:
+        return PlanPick_New();
+      default:
+        throw UnimplementedError('');
+    }
+  }
+
+  @protected
+  PlanRole sse_decode_plan_role(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var inner = sse_decode_i_32(deserializer);
+    return PlanRole.values[inner];
+  }
+
+  @protected
+  PlanRolePick sse_decode_plan_role_pick(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_role = sse_decode_plan_role(deserializer);
+    var var_pick = sse_decode_plan_pick(deserializer);
+    return PlanRolePick(role: var_role, pick: var_pick);
+  }
+
+  @protected
+  PlanRoleRow sse_decode_plan_role_row(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_role = sse_decode_plan_role(deserializer);
+    var var_label = sse_decode_String(deserializer);
+    var var_help = sse_decode_String(deserializer);
+    var var_key = sse_decode_opt_String(deserializer);
+    var var_missing = sse_decode_bool(deserializer);
+    var var_candidates = sse_decode_list_String(deserializer);
+    var var_usualKey = sse_decode_String(deserializer);
+    return PlanRoleRow(
+      role: var_role,
+      label: var_label,
+      help: var_help,
+      key: var_key,
+      missing: var_missing,
+      candidates: var_candidates,
+      usualKey: var_usualKey,
+    );
+  }
+
+  @protected
+  PlanSelect sse_decode_plan_select(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_key = sse_decode_String(deserializer);
+    var var_options = sse_decode_list_String(deserializer);
+    return PlanSelect(key: var_key, options: var_options);
+  }
+
+  @protected
+  PlanSettings sse_decode_plan_settings(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_bookId = sse_decode_String(deserializer);
+    var var_name = sse_decode_String(deserializer);
+    var var_subtitle = sse_decode_String(deserializer);
+    var var_rows = sse_decode_list_plan_role_row(deserializer);
+    var var_done = sse_decode_plan_done_row(deserializer);
+    return PlanSettings(
+      bookId: var_bookId,
+      name: var_name,
+      subtitle: var_subtitle,
+      rows: var_rows,
+      done: var_done,
+    );
+  }
+
+  @protected
   PlannedNote sse_decode_planned_note(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_id = sse_decode_String(deserializer);
@@ -50642,6 +51659,8 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
     var var_done = sse_decode_bool(deserializer);
     var var_property = sse_decode_opt_String(deserializer);
     var var_projected = sse_decode_bool(deserializer);
+    var var_milestone = sse_decode_bool(deserializer);
+    var var_priority = sse_decode_opt_box_autoadd_task_priority(deserializer);
     return ScheduleRow(
       kind: var_kind,
       noteId: var_noteId,
@@ -50657,6 +51676,8 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
       done: var_done,
       property: var_property,
       projected: var_projected,
+      milestone: var_milestone,
+      priority: var_priority,
     );
   }
 
@@ -51454,6 +52475,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
     var var_dueLabel = sse_decode_opt_String(deserializer);
     var var_dueTone = sse_decode_opt_box_autoadd_due_tone(deserializer);
     var var_repeatLabel = sse_decode_opt_String(deserializer);
+    var var_priority = sse_decode_opt_box_autoadd_task_priority(deserializer);
     return TaskItem(
       key: var_key,
       noteId: var_noteId,
@@ -51467,6 +52489,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
       dueLabel: var_dueLabel,
       dueTone: var_dueTone,
       repeatLabel: var_repeatLabel,
+      priority: var_priority,
     );
   }
 
@@ -51476,10 +52499,14 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
     var var_notebookId = sse_decode_opt_String(deserializer);
     var var_showDone = sse_decode_bool(deserializer);
     var var_kept = sse_decode_list_String(deserializer);
+    var var_priority = sse_decode_opt_box_autoadd_task_priority(deserializer);
+    var var_sort = sse_decode_task_sort(deserializer);
     return TaskListQuery(
       notebookId: var_notebookId,
       showDone: var_showDone,
       kept: var_kept,
+      priority: var_priority,
+      sort: var_sort,
     );
   }
 
@@ -51489,6 +52516,13 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
     var var_noteId = sse_decode_String(deserializer);
     var var_line = sse_decode_u_32(deserializer);
     return TaskPlace(noteId: var_noteId, line: var_line);
+  }
+
+  @protected
+  TaskPriority sse_decode_task_priority(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var inner = sse_decode_i_32(deserializer);
+    return TaskPriority.values[inner];
   }
 
   @protected
@@ -51513,6 +52547,13 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
     var var_label = sse_decode_String(deserializer);
     var var_items = sse_decode_list_task_item(deserializer);
     return TaskSection(group: var_group, label: var_label, items: var_items);
+  }
+
+  @protected
+  TaskSort sse_decode_task_sort(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var inner = sse_decode_i_32(deserializer);
+    return TaskSort.values[inner];
   }
 
   @protected
@@ -54140,6 +55181,10 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
     sse_encode_opt_box_autoadd_due_chip_row(self.dueChip, serializer);
     sse_encode_bool(self.checked, serializer);
     sse_encode_bool(self.locked, serializer);
+    sse_encode_opt_box_autoadd_card_priority(self.priority, serializer);
+    sse_encode_bool(self.blocked, serializer);
+    sse_encode_list_String(self.blockedBy, serializer);
+    sse_encode_opt_box_autoadd_card_progress(self.progress, serializer);
   }
 
   @protected
@@ -54178,6 +55223,15 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
   }
 
   @protected
+  void sse_encode_board_order_choice(
+    BoardOrderChoice self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.index, serializer);
+  }
+
+  @protected
   void sse_encode_board_setup(BoardSetup self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.bookId, serializer);
@@ -54185,6 +55239,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
     sse_encode_list_String(self.groupable, serializer);
     sse_encode_list_String(self.lanes, serializer);
     sse_encode_bool(self.showUnset, serializer);
+    sse_encode_board_order_choice(self.order, serializer);
   }
 
   @protected
@@ -54192,6 +55247,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_board_kind(self.kind, serializer);
     sse_encode_list_board_column(self.columns, serializer);
+    sse_encode_opt_String(self.planBook, serializer);
     sse_encode_opt_box_autoadd_board_setup(self.setup, serializer);
   }
 
@@ -54484,6 +55540,24 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
   void sse_encode_box_autoadd_card_key(CardKey self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_card_key(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_card_priority(
+    CardPriority self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_card_priority(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_card_progress(
+    CardProgress self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_card_progress(self, serializer);
   }
 
   @protected
@@ -54856,6 +55930,15 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
   }
 
   @protected
+  void sse_encode_box_autoadd_note_plan(
+    NotePlan self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_note_plan(self, serializer);
+  }
+
+  @protected
   void sse_encode_box_autoadd_note_recording(
     NoteRecording self,
     SseSerializer serializer,
@@ -55048,6 +56131,15 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_phone_whats_new(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_plan_draft(
+    PlanDraft self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_plan_draft(self, serializer);
   }
 
   @protected
@@ -55291,6 +56383,15 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_task_place(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_task_priority(
+    TaskPriority self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_task_priority(self, serializer);
   }
 
   @protected
@@ -55624,6 +56725,20 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.question, serializer);
     sse_encode_String(self.answer, serializer);
+  }
+
+  @protected
+  void sse_encode_card_priority(CardPriority self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.label, serializer);
+    sse_encode_u_32(self.rank, serializer);
+  }
+
+  @protected
+  void sse_encode_card_progress(CardProgress self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_u_32(self.done, serializer);
+    sse_encode_u_32(self.total, serializer);
   }
 
   @protected
@@ -56469,6 +57584,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
     sse_encode_String(self.line, serializer);
     sse_encode_bool(self.hasHomeNote, serializer);
     sse_encode_String(self.homeNoteId, serializer);
+    sse_encode_String(self.planLine, serializer);
   }
 
   @protected
@@ -58173,6 +59289,66 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
   }
 
   @protected
+  void sse_encode_list_plan_link(
+    List<PlanLink> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_plan_link(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_plan_note_choice(
+    List<PlanNoteChoice> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_plan_note_choice(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_plan_role_pick(
+    List<PlanRolePick> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_plan_role_pick(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_plan_role_row(
+    List<PlanRoleRow> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_plan_role_row(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_plan_select(
+    List<PlanSelect> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_plan_select(item, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_list_planned_note(
     List<PlannedNote> self,
     SseSerializer serializer,
@@ -59488,6 +60664,20 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
   }
 
   @protected
+  void sse_encode_note_plan(NotePlan self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_opt_String(self.blockedByKey, serializer);
+    sse_encode_list_plan_link(self.blockedBy, serializer);
+    sse_encode_list_plan_link(self.blocking, serializer);
+    sse_encode_opt_String(self.circular, serializer);
+    sse_encode_bool(self.blocked, serializer);
+    sse_encode_u_32(self.done, serializer);
+    sse_encode_u_32(self.total, serializer);
+    sse_encode_u_32(self.childNotes, serializer);
+    sse_encode_u_32(self.tasks, serializer);
+  }
+
+  @protected
   void sse_encode_note_recording(NoteRecording self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_list_String(self.fileIds, serializer);
@@ -59804,6 +60994,32 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
   }
 
   @protected
+  void sse_encode_opt_box_autoadd_card_priority(
+    CardPriority? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_card_priority(self, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_opt_box_autoadd_card_progress(
+    CardProgress? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_card_progress(self, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_opt_box_autoadd_completion(
     Completion? self,
     SseSerializer serializer,
@@ -60093,6 +61309,19 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
     sse_encode_bool(self != null, serializer);
     if (self != null) {
       sse_encode_box_autoadd_moment(self, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_opt_box_autoadd_note_plan(
+    NotePlan? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_note_plan(self, serializer);
     }
   }
 
@@ -60493,6 +61722,19 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
     sse_encode_bool(self != null, serializer);
     if (self != null) {
       sse_encode_box_autoadd_task_place(self, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_opt_box_autoadd_task_priority(
+    TaskPriority? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_task_priority(self, serializer);
     }
   }
 
@@ -61449,6 +62691,109 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_bool(self.applied, serializer);
     sse_encode_list_property(self.properties, serializer);
+  }
+
+  @protected
+  void sse_encode_plan_done_row(PlanDoneRow self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.label, serializer);
+    sse_encode_String(self.help, serializer);
+    sse_encode_opt_String(self.key, serializer);
+    sse_encode_bool(self.missing, serializer);
+    sse_encode_list_plan_select(self.candidates, serializer);
+    sse_encode_list_String(self.values, serializer);
+  }
+
+  @protected
+  void sse_encode_plan_draft(PlanDraft self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_list_plan_role_pick(self.picks, serializer);
+    sse_encode_opt_String(self.doneKey, serializer);
+    sse_encode_list_String(self.doneValues, serializer);
+  }
+
+  @protected
+  void sse_encode_plan_link(PlanLink self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_opt_String(self.noteId, serializer);
+    sse_encode_String(self.title, serializer);
+    sse_encode_plan_link_state(self.state, serializer);
+  }
+
+  @protected
+  void sse_encode_plan_link_state(
+    PlanLinkState self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.index, serializer);
+  }
+
+  @protected
+  void sse_encode_plan_note_choice(
+    PlanNoteChoice self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.id, serializer);
+    sse_encode_String(self.title, serializer);
+    sse_encode_String(self.notebook, serializer);
+  }
+
+  @protected
+  void sse_encode_plan_pick(PlanPick self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    switch (self) {
+      case PlanPick_Unset():
+        sse_encode_i_32(0, serializer);
+      case PlanPick_Key(key: final key):
+        sse_encode_i_32(1, serializer);
+        sse_encode_String(key, serializer);
+      case PlanPick_New():
+        sse_encode_i_32(2, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_plan_role(PlanRole self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.index, serializer);
+  }
+
+  @protected
+  void sse_encode_plan_role_pick(PlanRolePick self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_plan_role(self.role, serializer);
+    sse_encode_plan_pick(self.pick, serializer);
+  }
+
+  @protected
+  void sse_encode_plan_role_row(PlanRoleRow self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_plan_role(self.role, serializer);
+    sse_encode_String(self.label, serializer);
+    sse_encode_String(self.help, serializer);
+    sse_encode_opt_String(self.key, serializer);
+    sse_encode_bool(self.missing, serializer);
+    sse_encode_list_String(self.candidates, serializer);
+    sse_encode_String(self.usualKey, serializer);
+  }
+
+  @protected
+  void sse_encode_plan_select(PlanSelect self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.key, serializer);
+    sse_encode_list_String(self.options, serializer);
+  }
+
+  @protected
+  void sse_encode_plan_settings(PlanSettings self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.bookId, serializer);
+    sse_encode_String(self.name, serializer);
+    sse_encode_String(self.subtitle, serializer);
+    sse_encode_list_plan_role_row(self.rows, serializer);
+    sse_encode_plan_done_row(self.done, serializer);
   }
 
   @protected
@@ -62494,6 +63839,8 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
     sse_encode_bool(self.done, serializer);
     sse_encode_opt_String(self.property, serializer);
     sse_encode_bool(self.projected, serializer);
+    sse_encode_bool(self.milestone, serializer);
+    sse_encode_opt_box_autoadd_task_priority(self.priority, serializer);
   }
 
   @protected
@@ -63105,6 +64452,7 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
     sse_encode_opt_String(self.dueLabel, serializer);
     sse_encode_opt_box_autoadd_due_tone(self.dueTone, serializer);
     sse_encode_opt_String(self.repeatLabel, serializer);
+    sse_encode_opt_box_autoadd_task_priority(self.priority, serializer);
   }
 
   @protected
@@ -63116,6 +64464,8 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
     sse_encode_opt_String(self.notebookId, serializer);
     sse_encode_bool(self.showDone, serializer);
     sse_encode_list_String(self.kept, serializer);
+    sse_encode_opt_box_autoadd_task_priority(self.priority, serializer);
+    sse_encode_task_sort(self.sort, serializer);
   }
 
   @protected
@@ -63123,6 +64473,12 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.noteId, serializer);
     sse_encode_u_32(self.line, serializer);
+  }
+
+  @protected
+  void sse_encode_task_priority(TaskPriority self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.index, serializer);
   }
 
   @protected
@@ -63140,6 +64496,12 @@ class KansoCoreApiImpl extends KansoCoreApiImplPlatform
     sse_encode_task_group_kind(self.group, serializer);
     sse_encode_String(self.label, serializer);
     sse_encode_list_task_item(self.items, serializer);
+  }
+
+  @protected
+  void sse_encode_task_sort(TaskSort self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.index, serializer);
   }
 
   @protected
@@ -65266,6 +66628,18 @@ class KansoLibraryImpl extends RustOpaque implements KansoLibrary {
         that: this,
       );
 
+  /// Makes note `id` wait for note `blocker_id`.
+  Future<void> addBlocker({
+    required String id,
+    required String blockerId,
+    required int nowMs,
+  }) => KansoCore.instance.api.crateApiLibraryKansoLibraryAddBlocker(
+    that: this,
+    id: id,
+    blockerId: blockerId,
+    nowMs: nowMs,
+  );
+
   /// The AI features scoped to this library; provider keys stay in Rust's
   /// secret store and are never returned through this bridge.
   KansoAi ai() => KansoCore.instance.api.crateApiLibraryKansoLibraryAi(
@@ -65728,6 +67102,11 @@ class KansoLibraryImpl extends RustOpaque implements KansoLibrary {
         kanso: kanso,
       );
 
+  /// Note `id`'s blocked-by, blocking and progress; `None` when its
+  /// notebook has no plan fields.
+  Future<NotePlan?> notePlan({required String id}) => KansoCore.instance.api
+      .crateApiLibraryKansoLibraryNotePlan(that: this, id: id);
+
   /// The note's own word-goal choice.
   Future<GoalSetting> noteWordGoal({required String id}) => KansoCore
       .instance
@@ -65923,6 +67302,29 @@ class KansoLibraryImpl extends RustOpaque implements KansoLibrary {
         that: this,
       );
 
+  /// The notes the Add… picker offers for `query`.
+  Future<List<PlanNoteChoice>> planNoteChoices({
+    required String id,
+    required String query,
+  }) => KansoCore.instance.api.crateApiLibraryKansoLibraryPlanNoteChoices(
+    that: this,
+    id: id,
+    query: query,
+  );
+
+  /// Plan settings for notebook `book_id`: each role with the property
+  /// that plays it, the properties that could, and the done rule.
+  Future<PlanSettings> planSettings({required String bookId}) => KansoCore
+      .instance
+      .api
+      .crateApiLibraryKansoLibraryPlanSettings(that: this, bookId: bookId);
+
+  /// The rows "Use the usual names" sets.
+  Future<PlanDraft> planUsualNames({required String bookId}) => KansoCore
+      .instance
+      .api
+      .crateApiLibraryKansoLibraryPlanUsualNames(that: this, bookId: bookId);
+
   /// Playing a note's recording.
   KansoPlayers players() =>
       KansoCore.instance.api.crateApiLibraryKansoLibraryPlayers(
@@ -66002,6 +67404,19 @@ class KansoLibraryImpl extends RustOpaque implements KansoLibrary {
     nowUtcMs: nowUtcMs,
     offsetMs: offsetMs,
     canNotify: canNotify,
+  );
+
+  /// Takes the link to the note called `title` out of note `id`'s
+  /// blocked-by.
+  Future<void> removeBlocker({
+    required String id,
+    required String title,
+    required int nowMs,
+  }) => KansoCore.instance.api.crateApiLibraryKansoLibraryRemoveBlocker(
+    that: this,
+    id: id,
+    title: title,
+    nowMs: nowMs,
   );
 
   /// Renames notebook `id`; names needn't be unique.
@@ -66090,6 +67505,14 @@ class KansoLibraryImpl extends RustOpaque implements KansoLibrary {
       .api
       .crateApiLibraryKansoLibrarySaveDrops(that: this, inbox: inbox);
 
+  /// Saves the sheet's rows, with the properties they make, in one write.
+  Future<void> savePlan({required String bookId, required PlanDraft draft}) =>
+      KansoCore.instance.api.crateApiLibraryKansoLibrarySavePlan(
+        that: this,
+        bookId: bookId,
+        draft: draft,
+      );
+
   Future<ReviewSaved> saveReview({
     required String from,
     required bool replace,
@@ -66134,6 +67557,16 @@ class KansoLibraryImpl extends RustOpaque implements KansoLibrary {
         bookId: bookId,
         by: by,
       );
+
+  /// The order of the cards in each lane of notebook `book_id`'s board.
+  Future<void> setBoardOrder({
+    required String bookId,
+    required BoardOrderChoice order,
+  }) => KansoCore.instance.api.crateApiLibraryKansoLibrarySetBoardOrder(
+    that: this,
+    bookId: bookId,
+    order: order,
+  );
 
   /// Shows or hides the lane of notes with no value while it is empty.
   Future<void> setBoardShowUnset({

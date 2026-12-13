@@ -19,7 +19,7 @@ import 'home_harness.dart';
 
 const String _book = MockIds.work;
 
-HomePanel _panel() => homePanel(
+HomePanel _panel({String planLine = ''}) => homePanel(
   <PageSection>[
     homeSection(
       'about',
@@ -72,6 +72,7 @@ HomePanel _panel() => homePanel(
   ],
   aiOn: true,
   footer: 'Updated just now',
+  planLine: planLine,
 );
 
 const HomeMap _map = HomeMap(
@@ -140,6 +141,44 @@ void main() {
           blocs.provide(const NotebookHomePage(bookId: _book)),
           name: 'phone_notebook_home_$name',
           size: phoneSize,
+          brightness: brightness,
+        );
+      });
+
+      testWidgets('the homepage of a notebook with a plan', (tester) async {
+        final repo = FakeNotebookHomeRepository(
+          panelAnswer: _panel(
+            planLine:
+                '12 of 30 done · 3 blocked · next milestone Beta in 6 days',
+          ),
+          mapAnswer: _map,
+        );
+        useHomeRepository(repo);
+        final blocs = await BrowseBlocs.start();
+        await expectGoldenOnBothPlatforms(
+          tester,
+          blocs.provide(const NotebookHomePage(bookId: _book)),
+          name: 'phone_notebook_home_plan_$name',
+          size: phoneSize,
+          brightness: brightness,
+        );
+      });
+
+      testWidgets('the same on a tablet, portrait', (tester) async {
+        final repo = FakeNotebookHomeRepository(
+          panelAnswer: _panel(
+            planLine:
+                '12 of 30 done · 3 blocked · next milestone Beta in 6 days',
+          ),
+          mapAnswer: _map,
+        );
+        useHomeRepository(repo);
+        final blocs = await BrowseBlocs.start();
+        await expectGoldenOnBothPlatforms(
+          tester,
+          blocs.provide(const NotebookHomePage(bookId: _book)),
+          name: 'tablet_portrait_notebook_home_plan_$name',
+          size: tabletPortraitSize,
           brightness: brightness,
         );
       });

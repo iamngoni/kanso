@@ -11,10 +11,11 @@ use std::collections::HashSet;
 use kanso_core::NoteStatus;
 use kanso_core::dates::DateTime;
 use kanso_core::model::TRASH_BOOK_ID;
+use kanso_core::plan::Priority as TaskPriorityCore;
 use kanso_core::properties;
-use kanso_core::schema::PropertyType;
+use kanso_core::schema::{BoardOrder, PropertyType};
 use kanso_core::tasks::Due;
-use kanso_engine::board::{self, Board, Card, CardId, Lane, Move, Written};
+use kanso_engine::board::{self, Board, Card, CardId, CardPlan, Lane, Move, Written};
 use kanso_engine::board_settings::{
     self, LaneEdit, edit_words, grouped_spec, notes_in_lane, removal_prompt,
 };
@@ -26,8 +27,9 @@ use crate::due::chip_row;
 use crate::errors::KansoError;
 use crate::library::Library;
 use crate::model::{
-    BoardCard, BoardColumn, BoardKind, BoardLane, BoardSetup, BoardView, CardKey, CardMoved,
-    LaneChange, LaneEdited, LaneRemoval, ListPlace, ListQuery,
+    BoardCard, BoardColumn, BoardKind, BoardLane, BoardOrderChoice, BoardSetup, BoardView, CardKey,
+    CardMoved, CardPriority, CardProgress, LaneChange, LaneEdited, LaneRemoval, ListPlace,
+    ListQuery,
 };
 use crate::tasks::local_now;
 use crate::undo::Undoable;
@@ -104,7 +106,9 @@ impl Library {
                     lane: lane_of(lane),
                     cards: indices
                         .into_iter()
-                        .map(|ix| card_of(&engine.cards[ix], now))
+                        .map(|ix| {
+                            card_of(&engine.cards[ix], engine.plan_of(&engine.cards[ix]), now)
+                        })
                         .collect(),
                 })
                 .collect();
@@ -115,6 +119,7 @@ impl Library {
             Ok(BoardView {
                 kind,
                 columns,
+                plan_book: book.map(str::to_owned),
                 setup,
             })
         })
@@ -143,6 +148,9 @@ impl Library {
                 .map(|group| group.values.clone())
                 .unwrap_or_default(),
             show_unset: group.as_ref().is_none_or(|group| group.show_unset),
+            order: group
+                .as_ref()
+                .map_or(BoardOrderChoice::Manual, |group| order_of(group.order)),
             group: group.map(|group| group.key),
         }))
     }
@@ -170,6 +178,30 @@ impl Library {
                 }
             };
             store.set_notebook_board(book_id, spec.as_ref(), Origin::Ui)?;
+            Ok(())
+        })
+    }
+
+    /// Orders the cards in each lane of notebook `book_id`'s board: as
+    /// arranged, by priority or by end date (`kansoBoard.order`). A notebook
+    /// with no board of its own has nothing to set
+    /// ([`KansoError::Invalid`]).
+    pub fn set_board_order(
+        &self,
+        book_id: &str,
+        order: BoardOrderChoice,
+    ) -> Result<(), KansoError> {
+        guard(|| {
+            let store = &self.inner.store;
+            let mut spec = store
+                .notebook_board(book_id)?
+                .ok_or_else(|| KansoError::invalid("This notebook has no board."))?;
+            spec.order = match order {
+                BoardOrderChoice::Manual => BoardOrder::Manual,
+                BoardOrderChoice::Priority => BoardOrder::Priority,
+                BoardOrderChoice::End => BoardOrder::End,
+            };
+            store.set_notebook_board(book_id, Some(&spec), Origin::Ui)?;
             Ok(())
         })
     }
@@ -385,6 +417,13 @@ impl Library {
             return Ok(CardMoved::Unchanged);
         }
         let label = group.label(&to);
+        // A blocked note may go in a done lane, but it is said what it
+        // still waits for (and the move can be taken back).
+        let waiting = if group.is_done_lane(&to) {
+            self.still_waiting(id)?
+        } else {
+            Vec::new()
+        };
         let (written, undo) = board::write_move_undoable(
             store,
             &Move {
@@ -398,10 +437,48 @@ impl Library {
         Ok(match written {
             Written::Moved => CardMoved::Missing,
             Written::Done => CardMoved::Changed {
-                message: Some(format!("Moved to {label}.")),
+                message: Some(if waiting.is_empty() {
+                    format!("Moved to {label}.")
+                } else {
+                    not_done_words(&waiting)
+                }),
                 undo: undo.map(|undo| self.keep_undo(Undoable::Property(undo))),
             },
         })
+    }
+
+    /// The names of the notes note `id` waits for that are not done; empty
+    /// for a note that isn't blocked.
+    fn still_waiting(&self, id: &str) -> Result<Vec<String>, KansoError> {
+        let Some(item) = kanso_engine::plan::note_plan(&self.inner.store, id)? else {
+            return Ok(Vec::new());
+        };
+        if !item.blocked {
+            return Ok(Vec::new());
+        }
+        Ok(item
+            .blocked_by
+            .iter()
+            .filter(|dep| !dep.done && !dep.circular)
+            .filter(|dep| !matches!(dep.target, kanso_engine::plan::DepTarget::Missing(_)))
+            .map(|dep| dep.title.clone())
+            .collect())
+    }
+}
+
+/// "API contract isn't done yet", "A, B aren't done yet".
+fn not_done_words(titles: &[String]) -> String {
+    match titles {
+        [one] => format!("{one} isn't done yet"),
+        many => format!("{} aren't done yet", many.join(", ")),
+    }
+}
+
+fn order_of(order: BoardOrder) -> BoardOrderChoice {
+    match order {
+        BoardOrder::Manual => BoardOrderChoice::Manual,
+        BoardOrder::Priority => BoardOrderChoice::Priority,
+        BoardOrder::End => BoardOrderChoice::End,
     }
 }
 
@@ -433,9 +510,26 @@ fn engine_lane(lane: &BoardLane) -> Result<Lane, KansoError> {
 }
 
 /// A card as the app draws it, its due chip worded at local time `now`.
-fn card_of(card: &Card, now: DateTime) -> BoardCard {
+fn card_of(card: &Card, plan: Option<&CardPlan>, now: DateTime) -> BoardCard {
     match card {
         Card::Note(note) => BoardCard {
+            priority: plan.and_then(|plan| {
+                plan.priority.as_ref().map(|(rank, label)| CardPriority {
+                    label: label.clone(),
+                    rank: *rank as u32,
+                })
+            }),
+            // A locked note has no plan: it is not read.
+            blocked: !note.locked && plan.is_some_and(|plan| plan.blocked),
+            blocked_by: plan
+                .map(|plan| plan.blocked_by_titles.clone())
+                .unwrap_or_default(),
+            progress: plan
+                .filter(|plan| plan.progress.total > 0)
+                .map(|plan| CardProgress {
+                    done: plan.progress.done,
+                    total: plan.progress.total,
+                }),
             key: CardKey::Note {
                 id: note.id.clone(),
             },
@@ -462,6 +556,17 @@ fn card_of(card: &Card, now: DateTime) -> BoardCard {
                 due_chip: due.map(|due| chip_row(due, task.checked, now)),
                 checked: task.checked,
                 locked: false,
+                priority: task.priority.map(|priority| CardPriority {
+                    label: priority.label().to_owned(),
+                    rank: match priority {
+                        TaskPriorityCore::High => 0,
+                        TaskPriorityCore::Medium => 1,
+                        TaskPriorityCore::Low => 2,
+                    },
+                }),
+                blocked: false,
+                blocked_by: Vec::new(),
+                progress: None,
             }
         }
     }

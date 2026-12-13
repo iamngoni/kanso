@@ -34,6 +34,10 @@ sealed class BoardEvent with _$BoardEvent {
   /// property, or null for the status lanes.
   const factory BoardEvent.groupChanged(String? by) = BoardGroupChangedEvent;
 
+  /// The person chose how the cards in each lane are ordered.
+  const factory BoardEvent.orderChanged(BoardOrderChoice order) =
+      BoardOrderChangedEvent;
+
   /// The person turned the lane of cards without a value on or off.
   const factory BoardEvent.showUnsetChanged({required bool show}) =
       BoardShowUnsetChangedEvent;

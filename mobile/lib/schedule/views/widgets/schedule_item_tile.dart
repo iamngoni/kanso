@@ -14,6 +14,9 @@ import '../../../core/views/widgets/kanso_checkbox.dart';
 import '../../../core/views/widgets/kanso_icon.dart';
 import '../../../core/views/widgets/kanso_icon_button.dart';
 import '../../../core/views/widgets/kanso_pressable.dart';
+import '../../../plan/utils/plan_labels.dart';
+import '../../../plan/views/widgets/milestone_diamond.dart';
+import '../../../plan/views/widgets/priority_chip.dart';
 import '../../utils/schedule_days.dart';
 
 /// One thing on a day: a task with its box, or a note with the mark of the
@@ -56,6 +59,7 @@ class ScheduleItemTile extends StatelessWidget {
     final zone = row.zone;
     final time = row.time;
     final repeat = row.repeat;
+    final priority = row.priority;
     final when = <String>[
       ?time,
       if (zone != null) zone.split('/').last.replaceAll('_', ' '),
@@ -68,6 +72,9 @@ class ScheduleItemTile extends StatelessWidget {
         l10n.scheduleRowSemantics(row.title, when),
       if (repeat != null) l10n.tasksRepeatSemantics(repeat),
       if (row.projected) l10n.scheduleProjectedSemantics,
+      if (row.milestone) l10n.scheduleMilestone,
+      if (priority != null)
+        l10n.boardCardPriorityLabel(taskPriorityLabel(l10n, priority)),
       context1,
     ].join(', ');
     final ink = row.done ? colors.textMuted : colors.text;
@@ -102,6 +109,8 @@ class ScheduleItemTile extends StatelessWidget {
                   child: IgnorePointer(
                     child: isTask
                         ? KansoCheckbox(value: row.done)
+                        : row.milestone
+                        ? const MilestoneDiamond(size: 20)
                         : _NoteMark(property: row.property),
                   ),
                 ),
@@ -143,6 +152,11 @@ class ScheduleItemTile extends StatelessWidget {
                                 ),
                               ),
                             if (repeat != null) _RepeatMark(repeat: repeat),
+                            if (priority != null)
+                              PriorityChip(
+                                label: taskPriorityLabel(l10n, priority),
+                                rank: taskPriorityRank(priority),
+                              ),
                             Text(
                               context1,
                               maxLines: 1,

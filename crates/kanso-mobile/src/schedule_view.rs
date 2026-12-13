@@ -131,6 +131,11 @@ impl Library {
 }
 
 fn row_of(item: ScheduleItem) -> ScheduleRow {
+    let priority = match item.kind {
+        ScheduleKind::Task => kanso_core::plan::priority_token(&item.text)
+            .map(|(_, priority)| crate::tasks::priority_of(priority)),
+        ScheduleKind::Note => None,
+    };
     let title = match item.kind {
         ScheduleKind::Task => kanso_engine::tasks::display_text(&item.text),
         ScheduleKind::Note => item.note_title.clone(),
@@ -155,6 +160,8 @@ fn row_of(item: ScheduleItem) -> ScheduleRow {
         done: item.done,
         property: item.property,
         projected: item.projected,
+        milestone: item.milestone,
+        priority,
     }
 }
 

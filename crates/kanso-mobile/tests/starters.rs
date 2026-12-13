@@ -53,7 +53,7 @@ fn lock_book(store: &Store, id: &str) {
 
 // no-prop-test: the catalogue is fixed text.
 #[test]
-fn the_catalogue_lists_the_eight_starters_in_order() {
+fn the_catalogue_lists_the_starters_in_order() {
     let phone = lone_phone();
     let starters = phone.library.notebook_starters();
     let kinds: Vec<NewNotebookKind> = starters.iter().map(|s| s.kind).collect();
@@ -70,6 +70,7 @@ fn the_catalogue_lists_the_eight_starters_in_order() {
             "Reading",
             "Writing & publishing",
             "Video studio",
+            "Projects",
         ]
     );
 

@@ -28,6 +28,12 @@ abstract interface class BoardRepository {
   /// status when it is null.
   Future<Either<ApplicationError, Unit>> setGroup(String bookId, String? by);
 
+  /// Orders the cards in each lane of notebook [bookId]'s board.
+  Future<Either<ApplicationError, Unit>> setOrder(
+    String bookId,
+    BoardOrderChoice order,
+  );
+
   /// Shows or hides the lane of notes with no value while it is empty.
   Future<Either<ApplicationError, Unit>> setShowUnset(
     String bookId, {

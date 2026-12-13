@@ -34,6 +34,7 @@ import 'api/pdf.dart';
 import 'api/pdf_types.dart';
 import 'api/people.dart';
 import 'api/people_types.dart';
+import 'api/plan_types.dart';
 import 'api/player.dart';
 import 'api/player_types.dart';
 import 'api/publish.dart';
@@ -1031,6 +1032,9 @@ abstract class KansoCoreApiImplPlatform extends BaseApiImpl<KansoCoreWire> {
   BoardLane dco_decode_board_lane(dynamic raw);
 
   @protected
+  BoardOrderChoice dco_decode_board_order_choice(dynamic raw);
+
+  @protected
   BoardSetup dco_decode_board_setup(dynamic raw);
 
   @protected
@@ -1131,6 +1135,12 @@ abstract class KansoCoreApiImplPlatform extends BaseApiImpl<KansoCoreWire> {
 
   @protected
   CardKey dco_decode_box_autoadd_card_key(dynamic raw);
+
+  @protected
+  CardPriority dco_decode_box_autoadd_card_priority(dynamic raw);
+
+  @protected
+  CardProgress dco_decode_box_autoadd_card_progress(dynamic raw);
 
   @protected
   CardScopeArg dco_decode_box_autoadd_card_scope_arg(dynamic raw);
@@ -1262,6 +1272,9 @@ abstract class KansoCoreApiImplPlatform extends BaseApiImpl<KansoCoreWire> {
   NoteChange dco_decode_box_autoadd_note_change(dynamic raw);
 
   @protected
+  NotePlan dco_decode_box_autoadd_note_plan(dynamic raw);
+
+  @protected
   NoteRecording dco_decode_box_autoadd_note_recording(dynamic raw);
 
   @protected
@@ -1326,6 +1339,9 @@ abstract class KansoCoreApiImplPlatform extends BaseApiImpl<KansoCoreWire> {
 
   @protected
   PhoneWhatsNew dco_decode_box_autoadd_phone_whats_new(dynamic raw);
+
+  @protected
+  PlanDraft dco_decode_box_autoadd_plan_draft(dynamic raw);
 
   @protected
   PreviewCanvasShown dco_decode_box_autoadd_preview_canvas_shown(dynamic raw);
@@ -1410,6 +1426,9 @@ abstract class KansoCoreApiImplPlatform extends BaseApiImpl<KansoCoreWire> {
 
   @protected
   TaskPlace dco_decode_box_autoadd_task_place(dynamic raw);
+
+  @protected
+  TaskPriority dco_decode_box_autoadd_task_priority(dynamic raw);
 
   @protected
   TextChange dco_decode_box_autoadd_text_change(dynamic raw);
@@ -1506,6 +1525,12 @@ abstract class KansoCoreApiImplPlatform extends BaseApiImpl<KansoCoreWire> {
 
   @protected
   CardPair dco_decode_card_pair(dynamic raw);
+
+  @protected
+  CardPriority dco_decode_card_priority(dynamic raw);
+
+  @protected
+  CardProgress dco_decode_card_progress(dynamic raw);
 
   @protected
   CardScopeArg dco_decode_card_scope_arg(dynamic raw);
@@ -2180,6 +2205,21 @@ abstract class KansoCoreApiImplPlatform extends BaseApiImpl<KansoCoreWire> {
   ListPlace dco_decode_list_place(dynamic raw);
 
   @protected
+  List<PlanLink> dco_decode_list_plan_link(dynamic raw);
+
+  @protected
+  List<PlanNoteChoice> dco_decode_list_plan_note_choice(dynamic raw);
+
+  @protected
+  List<PlanRolePick> dco_decode_list_plan_role_pick(dynamic raw);
+
+  @protected
+  List<PlanRoleRow> dco_decode_list_plan_role_row(dynamic raw);
+
+  @protected
+  List<PlanSelect> dco_decode_list_plan_select(dynamic raw);
+
+  @protected
   List<PlannedNote> dco_decode_list_planned_note(dynamic raw);
 
   @protected
@@ -2536,6 +2576,9 @@ abstract class KansoCoreApiImplPlatform extends BaseApiImpl<KansoCoreWire> {
   NoteMeaning dco_decode_note_meaning(dynamic raw);
 
   @protected
+  NotePlan dco_decode_note_plan(dynamic raw);
+
+  @protected
   NoteRecording dco_decode_note_recording(dynamic raw);
 
   @protected
@@ -2617,6 +2660,12 @@ abstract class KansoCoreApiImplPlatform extends BaseApiImpl<KansoCoreWire> {
   CanvasView? dco_decode_opt_box_autoadd_canvas_view(dynamic raw);
 
   @protected
+  CardPriority? dco_decode_opt_box_autoadd_card_priority(dynamic raw);
+
+  @protected
+  CardProgress? dco_decode_opt_box_autoadd_card_progress(dynamic raw);
+
+  @protected
   Completion? dco_decode_opt_box_autoadd_completion(dynamic raw);
 
   @protected
@@ -2684,6 +2733,9 @@ abstract class KansoCoreApiImplPlatform extends BaseApiImpl<KansoCoreWire> {
 
   @protected
   Moment? dco_decode_opt_box_autoadd_moment(dynamic raw);
+
+  @protected
+  NotePlan? dco_decode_opt_box_autoadd_note_plan(dynamic raw);
 
   @protected
   NoteRecording? dco_decode_opt_box_autoadd_note_recording(dynamic raw);
@@ -2779,6 +2831,9 @@ abstract class KansoCoreApiImplPlatform extends BaseApiImpl<KansoCoreWire> {
 
   @protected
   TaskPlace? dco_decode_opt_box_autoadd_task_place(dynamic raw);
+
+  @protected
+  TaskPriority? dco_decode_opt_box_autoadd_task_priority(dynamic raw);
 
   @protected
   TriageCard? dco_decode_opt_box_autoadd_triage_card(dynamic raw);
@@ -3031,6 +3086,39 @@ abstract class KansoCoreApiImplPlatform extends BaseApiImpl<KansoCoreWire> {
 
   @protected
   PickOutcome dco_decode_pick_outcome(dynamic raw);
+
+  @protected
+  PlanDoneRow dco_decode_plan_done_row(dynamic raw);
+
+  @protected
+  PlanDraft dco_decode_plan_draft(dynamic raw);
+
+  @protected
+  PlanLink dco_decode_plan_link(dynamic raw);
+
+  @protected
+  PlanLinkState dco_decode_plan_link_state(dynamic raw);
+
+  @protected
+  PlanNoteChoice dco_decode_plan_note_choice(dynamic raw);
+
+  @protected
+  PlanPick dco_decode_plan_pick(dynamic raw);
+
+  @protected
+  PlanRole dco_decode_plan_role(dynamic raw);
+
+  @protected
+  PlanRolePick dco_decode_plan_role_pick(dynamic raw);
+
+  @protected
+  PlanRoleRow dco_decode_plan_role_row(dynamic raw);
+
+  @protected
+  PlanSelect dco_decode_plan_select(dynamic raw);
+
+  @protected
+  PlanSettings dco_decode_plan_settings(dynamic raw);
 
   @protected
   PlannedNote dco_decode_planned_note(dynamic raw);
@@ -3453,10 +3541,16 @@ abstract class KansoCoreApiImplPlatform extends BaseApiImpl<KansoCoreWire> {
   TaskPlace dco_decode_task_place(dynamic raw);
 
   @protected
+  TaskPriority dco_decode_task_priority(dynamic raw);
+
+  @protected
   TaskReview dco_decode_task_review(dynamic raw);
 
   @protected
   TaskSection dco_decode_task_section(dynamic raw);
+
+  @protected
+  TaskSort dco_decode_task_sort(dynamic raw);
 
   @protected
   TaskView dco_decode_task_view(dynamic raw);
@@ -4403,6 +4497,9 @@ abstract class KansoCoreApiImplPlatform extends BaseApiImpl<KansoCoreWire> {
   BoardLane sse_decode_board_lane(SseDeserializer deserializer);
 
   @protected
+  BoardOrderChoice sse_decode_board_order_choice(SseDeserializer deserializer);
+
+  @protected
   BoardSetup sse_decode_board_setup(SseDeserializer deserializer);
 
   @protected
@@ -4523,6 +4620,16 @@ abstract class KansoCoreApiImplPlatform extends BaseApiImpl<KansoCoreWire> {
 
   @protected
   CardKey sse_decode_box_autoadd_card_key(SseDeserializer deserializer);
+
+  @protected
+  CardPriority sse_decode_box_autoadd_card_priority(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  CardProgress sse_decode_box_autoadd_card_progress(
+    SseDeserializer deserializer,
+  );
 
   @protected
   CardScopeArg sse_decode_box_autoadd_card_scope_arg(
@@ -4682,6 +4789,9 @@ abstract class KansoCoreApiImplPlatform extends BaseApiImpl<KansoCoreWire> {
   NoteChange sse_decode_box_autoadd_note_change(SseDeserializer deserializer);
 
   @protected
+  NotePlan sse_decode_box_autoadd_note_plan(SseDeserializer deserializer);
+
+  @protected
   NoteRecording sse_decode_box_autoadd_note_recording(
     SseDeserializer deserializer,
   );
@@ -4770,6 +4880,9 @@ abstract class KansoCoreApiImplPlatform extends BaseApiImpl<KansoCoreWire> {
   PhoneWhatsNew sse_decode_box_autoadd_phone_whats_new(
     SseDeserializer deserializer,
   );
+
+  @protected
+  PlanDraft sse_decode_box_autoadd_plan_draft(SseDeserializer deserializer);
 
   @protected
   PreviewCanvasShown sse_decode_box_autoadd_preview_canvas_shown(
@@ -4886,6 +4999,11 @@ abstract class KansoCoreApiImplPlatform extends BaseApiImpl<KansoCoreWire> {
   TaskPlace sse_decode_box_autoadd_task_place(SseDeserializer deserializer);
 
   @protected
+  TaskPriority sse_decode_box_autoadd_task_priority(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   TextChange sse_decode_box_autoadd_text_change(SseDeserializer deserializer);
 
   @protected
@@ -4988,6 +5106,12 @@ abstract class KansoCoreApiImplPlatform extends BaseApiImpl<KansoCoreWire> {
 
   @protected
   CardPair sse_decode_card_pair(SseDeserializer deserializer);
+
+  @protected
+  CardPriority sse_decode_card_priority(SseDeserializer deserializer);
+
+  @protected
+  CardProgress sse_decode_card_progress(SseDeserializer deserializer);
 
   @protected
   CardScopeArg sse_decode_card_scope_arg(SseDeserializer deserializer);
@@ -5768,6 +5892,25 @@ abstract class KansoCoreApiImplPlatform extends BaseApiImpl<KansoCoreWire> {
   ListPlace sse_decode_list_place(SseDeserializer deserializer);
 
   @protected
+  List<PlanLink> sse_decode_list_plan_link(SseDeserializer deserializer);
+
+  @protected
+  List<PlanNoteChoice> sse_decode_list_plan_note_choice(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<PlanRolePick> sse_decode_list_plan_role_pick(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<PlanRoleRow> sse_decode_list_plan_role_row(SseDeserializer deserializer);
+
+  @protected
+  List<PlanSelect> sse_decode_list_plan_select(SseDeserializer deserializer);
+
+  @protected
   List<PlannedNote> sse_decode_list_planned_note(SseDeserializer deserializer);
 
   @protected
@@ -6196,6 +6339,9 @@ abstract class KansoCoreApiImplPlatform extends BaseApiImpl<KansoCoreWire> {
   NoteMeaning sse_decode_note_meaning(SseDeserializer deserializer);
 
   @protected
+  NotePlan sse_decode_note_plan(SseDeserializer deserializer);
+
+  @protected
   NoteRecording sse_decode_note_recording(SseDeserializer deserializer);
 
   @protected
@@ -6287,6 +6433,16 @@ abstract class KansoCoreApiImplPlatform extends BaseApiImpl<KansoCoreWire> {
 
   @protected
   CanvasView? sse_decode_opt_box_autoadd_canvas_view(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  CardPriority? sse_decode_opt_box_autoadd_card_priority(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  CardProgress? sse_decode_opt_box_autoadd_card_progress(
     SseDeserializer deserializer,
   );
 
@@ -6390,6 +6546,9 @@ abstract class KansoCoreApiImplPlatform extends BaseApiImpl<KansoCoreWire> {
 
   @protected
   Moment? sse_decode_opt_box_autoadd_moment(SseDeserializer deserializer);
+
+  @protected
+  NotePlan? sse_decode_opt_box_autoadd_note_plan(SseDeserializer deserializer);
 
   @protected
   NoteRecording? sse_decode_opt_box_autoadd_note_recording(
@@ -6535,6 +6694,11 @@ abstract class KansoCoreApiImplPlatform extends BaseApiImpl<KansoCoreWire> {
 
   @protected
   TaskPlace? sse_decode_opt_box_autoadd_task_place(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  TaskPriority? sse_decode_opt_box_autoadd_task_priority(
     SseDeserializer deserializer,
   );
 
@@ -6805,6 +6969,39 @@ abstract class KansoCoreApiImplPlatform extends BaseApiImpl<KansoCoreWire> {
 
   @protected
   PickOutcome sse_decode_pick_outcome(SseDeserializer deserializer);
+
+  @protected
+  PlanDoneRow sse_decode_plan_done_row(SseDeserializer deserializer);
+
+  @protected
+  PlanDraft sse_decode_plan_draft(SseDeserializer deserializer);
+
+  @protected
+  PlanLink sse_decode_plan_link(SseDeserializer deserializer);
+
+  @protected
+  PlanLinkState sse_decode_plan_link_state(SseDeserializer deserializer);
+
+  @protected
+  PlanNoteChoice sse_decode_plan_note_choice(SseDeserializer deserializer);
+
+  @protected
+  PlanPick sse_decode_plan_pick(SseDeserializer deserializer);
+
+  @protected
+  PlanRole sse_decode_plan_role(SseDeserializer deserializer);
+
+  @protected
+  PlanRolePick sse_decode_plan_role_pick(SseDeserializer deserializer);
+
+  @protected
+  PlanRoleRow sse_decode_plan_role_row(SseDeserializer deserializer);
+
+  @protected
+  PlanSelect sse_decode_plan_select(SseDeserializer deserializer);
+
+  @protected
+  PlanSettings sse_decode_plan_settings(SseDeserializer deserializer);
 
   @protected
   PlannedNote sse_decode_planned_note(SseDeserializer deserializer);
@@ -7251,10 +7448,16 @@ abstract class KansoCoreApiImplPlatform extends BaseApiImpl<KansoCoreWire> {
   TaskPlace sse_decode_task_place(SseDeserializer deserializer);
 
   @protected
+  TaskPriority sse_decode_task_priority(SseDeserializer deserializer);
+
+  @protected
   TaskReview sse_decode_task_review(SseDeserializer deserializer);
 
   @protected
   TaskSection sse_decode_task_section(SseDeserializer deserializer);
+
+  @protected
+  TaskSort sse_decode_task_sort(SseDeserializer deserializer);
 
   @protected
   TaskView sse_decode_task_view(SseDeserializer deserializer);
@@ -8362,6 +8565,12 @@ abstract class KansoCoreApiImplPlatform extends BaseApiImpl<KansoCoreWire> {
   void sse_encode_board_lane(BoardLane self, SseSerializer serializer);
 
   @protected
+  void sse_encode_board_order_choice(
+    BoardOrderChoice self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_board_setup(BoardSetup self, SseSerializer serializer);
 
   @protected
@@ -8523,6 +8732,18 @@ abstract class KansoCoreApiImplPlatform extends BaseApiImpl<KansoCoreWire> {
 
   @protected
   void sse_encode_box_autoadd_card_key(CardKey self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_card_priority(
+    CardPriority self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_card_progress(
+    CardProgress self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_box_autoadd_card_scope_arg(
@@ -8762,6 +8983,12 @@ abstract class KansoCoreApiImplPlatform extends BaseApiImpl<KansoCoreWire> {
   );
 
   @protected
+  void sse_encode_box_autoadd_note_plan(
+    NotePlan self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_box_autoadd_note_recording(
     NoteRecording self,
     SseSerializer serializer,
@@ -8887,6 +9114,12 @@ abstract class KansoCoreApiImplPlatform extends BaseApiImpl<KansoCoreWire> {
   @protected
   void sse_encode_box_autoadd_phone_whats_new(
     PhoneWhatsNew self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_plan_draft(
+    PlanDraft self,
     SseSerializer serializer,
   );
 
@@ -9050,6 +9283,12 @@ abstract class KansoCoreApiImplPlatform extends BaseApiImpl<KansoCoreWire> {
   );
 
   @protected
+  void sse_encode_box_autoadd_task_priority(
+    TaskPriority self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_box_autoadd_text_change(
     TextChange self,
     SseSerializer serializer,
@@ -9171,6 +9410,12 @@ abstract class KansoCoreApiImplPlatform extends BaseApiImpl<KansoCoreWire> {
 
   @protected
   void sse_encode_card_pair(CardPair self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_card_priority(CardPriority self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_card_progress(CardProgress self, SseSerializer serializer);
 
   @protected
   void sse_encode_card_scope_arg(CardScopeArg self, SseSerializer serializer);
@@ -10193,6 +10438,33 @@ abstract class KansoCoreApiImplPlatform extends BaseApiImpl<KansoCoreWire> {
   void sse_encode_list_place(ListPlace self, SseSerializer serializer);
 
   @protected
+  void sse_encode_list_plan_link(List<PlanLink> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_plan_note_choice(
+    List<PlanNoteChoice> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_plan_role_pick(
+    List<PlanRolePick> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_plan_role_row(
+    List<PlanRoleRow> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_plan_select(
+    List<PlanSelect> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_planned_note(
     List<PlannedNote> self,
     SseSerializer serializer,
@@ -10757,6 +11029,9 @@ abstract class KansoCoreApiImplPlatform extends BaseApiImpl<KansoCoreWire> {
   void sse_encode_note_meaning(NoteMeaning self, SseSerializer serializer);
 
   @protected
+  void sse_encode_note_plan(NotePlan self, SseSerializer serializer);
+
+  @protected
   void sse_encode_note_recording(NoteRecording self, SseSerializer serializer);
 
   @protected
@@ -10868,6 +11143,18 @@ abstract class KansoCoreApiImplPlatform extends BaseApiImpl<KansoCoreWire> {
   @protected
   void sse_encode_opt_box_autoadd_canvas_view(
     CanvasView? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_card_priority(
+    CardPriority? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_card_progress(
+    CardProgress? self,
     SseSerializer serializer,
   );
 
@@ -11000,6 +11287,12 @@ abstract class KansoCoreApiImplPlatform extends BaseApiImpl<KansoCoreWire> {
   @protected
   void sse_encode_opt_box_autoadd_moment(
     Moment? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_note_plan(
+    NotePlan? self,
     SseSerializer serializer,
   );
 
@@ -11183,6 +11476,12 @@ abstract class KansoCoreApiImplPlatform extends BaseApiImpl<KansoCoreWire> {
   @protected
   void sse_encode_opt_box_autoadd_task_place(
     TaskPlace? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_task_priority(
+    TaskPriority? self,
     SseSerializer serializer,
   );
 
@@ -11521,6 +11820,42 @@ abstract class KansoCoreApiImplPlatform extends BaseApiImpl<KansoCoreWire> {
 
   @protected
   void sse_encode_pick_outcome(PickOutcome self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_plan_done_row(PlanDoneRow self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_plan_draft(PlanDraft self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_plan_link(PlanLink self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_plan_link_state(PlanLinkState self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_plan_note_choice(
+    PlanNoteChoice self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_plan_pick(PlanPick self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_plan_role(PlanRole self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_plan_role_pick(PlanRolePick self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_plan_role_row(PlanRoleRow self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_plan_select(PlanSelect self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_plan_settings(PlanSettings self, SseSerializer serializer);
 
   @protected
   void sse_encode_planned_note(PlannedNote self, SseSerializer serializer);
@@ -12078,10 +12413,16 @@ abstract class KansoCoreApiImplPlatform extends BaseApiImpl<KansoCoreWire> {
   void sse_encode_task_place(TaskPlace self, SseSerializer serializer);
 
   @protected
+  void sse_encode_task_priority(TaskPriority self, SseSerializer serializer);
+
+  @protected
   void sse_encode_task_review(TaskReview self, SseSerializer serializer);
 
   @protected
   void sse_encode_task_section(TaskSection self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_task_sort(TaskSort self, SseSerializer serializer);
 
   @protected
   void sse_encode_task_view(TaskView self, SseSerializer serializer);

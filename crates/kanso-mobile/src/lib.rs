@@ -158,6 +158,8 @@ mod pdf_reader;
 mod pdf_reader_model;
 mod people;
 mod people_model;
+mod plan;
+mod plan_model;
 mod player;
 mod player_model;
 mod preview;
@@ -261,6 +263,7 @@ pub use pdf_reader::{FIND_HITS_SHOWN, PDF_IN_LOCKED_NOTE_OPEN, PdfOpening, PdfRe
 pub use pdf_reader_model::*;
 pub use people::People;
 pub use people_model::*;
+pub use plan_model::*;
 pub use player::PhonePlayer;
 pub use player_model::*;
 pub use property_pick::zone_rows as property_zones;

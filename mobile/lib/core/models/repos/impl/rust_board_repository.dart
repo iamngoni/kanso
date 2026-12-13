@@ -39,6 +39,15 @@ class RustBoardRepository implements BoardRepository {
       });
 
   @override
+  Future<Either<ApplicationError, Unit>> setOrder(
+    String bookId,
+    BoardOrderChoice order,
+  ) => attempt(() async {
+    await _library.setBoardOrder(bookId: bookId, order: order);
+    return unit;
+  });
+
+  @override
   Future<Either<ApplicationError, Unit>> setShowUnset(
     String bookId, {
     required bool show,

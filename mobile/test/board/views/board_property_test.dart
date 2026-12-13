@@ -9,14 +9,21 @@ import 'package:kanso/board/views/widgets/board_pane.dart';
 import 'package:kanso/board/views/widgets/board_settings_sheet.dart';
 import 'package:kanso/core/bridge/api/types.dart';
 
+import 'package:kanso/plan/views/widgets/plan_settings_sheet.dart';
+
 import '../../helpers/browse_blocs.dart';
 import '../../helpers/fixture_library_repository.dart';
+import '../../helpers/fixture_plan_repository.dart';
 import '../../helpers/library_fixtures.dart';
 import '../../helpers/page_fixtures.dart';
 import '../../helpers/pump_browse_app.dart';
+import '../../plan/views/plan_harness.dart';
 
 const Size _phone = Size(393, 852);
 const Size _ipad = Size(1180, 820);
+
+/// Tall enough that the whole settings sheet is on the screen.
+const Size _tall = Size(393, 2400);
 const String _board = '/notebooks/book%3Aprojects/board';
 
 PageFixtures _studio() => PageFixtures()..boards.studio = true;
@@ -200,6 +207,30 @@ void main() {
         await tester.tap(_inSettings('Done'));
         await tester.pumpAndSettle();
         expect(find.byType(BoardSettingsSheet), findsNothing);
+      });
+
+      testWidgets('the order of the cards is chosen from the sheet', (
+        tester,
+      ) async {
+        final fixtures = _studio();
+        await _pump(tester, fixtures, size: _tall);
+        await _openSettings(tester);
+        expect(_inSettings('Order cards'), findsOneWidget);
+        expect(_inSettings('Manual'), findsOneWidget);
+        expect(_inSettings('End date'), findsOneWidget);
+        await tester.tap(_inSettings('Priority'));
+        await tester.pumpAndSettle();
+        expect(fixtures.boards.settingsCalls, <String>['order priority']);
+      });
+
+      testWidgets('Plan settings… is a row of the sheet', (tester) async {
+        usePlanRepository(FixturePlanRepository());
+        await _pump(tester, _studio(), size: _tall);
+        await _openSettings(tester);
+        await tester.tap(_inSettings('Plan settings…'));
+        await tester.pumpAndSettle();
+        expect(find.byType(BoardSettingsSheet), findsNothing);
+        expect(find.byType(PlanSettingsSheet), findsOneWidget);
       });
 
       testWidgets('group by Status hides the lanes, a property brings '

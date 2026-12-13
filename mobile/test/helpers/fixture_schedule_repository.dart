@@ -29,6 +29,8 @@ ScheduleRow scheduleRow({
   bool done = false,
   String? property,
   bool projected = false,
+  bool milestone = false,
+  TaskPriority? priority,
 }) => ScheduleRow(
   kind: kind,
   noteId: noteId,
@@ -44,6 +46,8 @@ ScheduleRow scheduleRow({
   done: done,
   property: property,
   projected: projected,
+  milestone: milestone,
+  priority: priority,
 );
 
 /// The Schedule over rows a test lays out in October 2026 (today is the

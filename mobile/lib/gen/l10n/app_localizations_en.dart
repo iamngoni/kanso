@@ -8637,4 +8637,166 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get planSettingsAction => 'Plan settings…';
+
+  @override
+  String get planSettingsTitle => 'Plan settings';
+
+  @override
+  String get planSettingsCancel => 'Cancel';
+
+  @override
+  String get planSettingsSave => 'Save';
+
+  @override
+  String get planSettingsUsualNames => 'Use the usual names';
+
+  @override
+  String get planSettingsNone => 'None';
+
+  @override
+  String get planSettingsNewProperty => 'New property…';
+
+  @override
+  String planSettingsMissing(String key) {
+    return '$key (missing)';
+  }
+
+  @override
+  String planSettingsPickTitle(String role) {
+    return '$role';
+  }
+
+  @override
+  String get planSettingsFailed => 'Plan settings couldn’t be saved.';
+
+  @override
+  String get planSettingsLoadFailed => 'Plan settings couldn’t be read.';
+
+  @override
+  String get boardOrderTitle => 'Order cards';
+
+  @override
+  String get boardOrderManual => 'Manual';
+
+  @override
+  String get boardOrderPriority => 'Priority';
+
+  @override
+  String get boardOrderEnd => 'End date';
+
+  @override
+  String boardCardBlockedBy(String titles) {
+    return 'Blocked by $titles';
+  }
+
+  @override
+  String boardCardProgress(int done, int total) {
+    return '$done/$total';
+  }
+
+  @override
+  String boardCardProgressLabel(int done, int total) {
+    return '$done of $total done';
+  }
+
+  @override
+  String boardCardPriorityLabel(String priority) {
+    return 'Priority $priority';
+  }
+
+  @override
+  String get taskPriorityHigh => 'High';
+
+  @override
+  String get taskPriorityMedium => 'Medium';
+
+  @override
+  String get taskPriorityLow => 'Low';
+
+  @override
+  String get tasksSortHeader => 'Sort';
+
+  @override
+  String get tasksSortDue => 'Due date';
+
+  @override
+  String get tasksSortPriority => 'Priority';
+
+  @override
+  String get tasksPriorityHeader => 'Priority';
+
+  @override
+  String get tasksPriorityAny => 'Any priority';
+
+  @override
+  String get notePlanBlockedBy => 'Blocked by';
+
+  @override
+  String get notePlanBlocking => 'Blocking';
+
+  @override
+  String get notePlanProgress => 'Progress';
+
+  @override
+  String get notePlanAdd => 'Add…';
+
+  @override
+  String notePlanMissingNote(String title) {
+    return 'No note called “$title”';
+  }
+
+  @override
+  String notePlanRemove(String title) {
+    return 'Remove $title';
+  }
+
+  @override
+  String notePlanDone(String title) {
+    return '$title, done';
+  }
+
+  @override
+  String notePlanNotDone(String title) {
+    return '$title, not done';
+  }
+
+  @override
+  String notePlanProgressWords(int done, int total) {
+    return '$done of $total done';
+  }
+
+  @override
+  String notePlanProgressDetail(int children, int tasks) {
+    String _temp0 = intl.Intl.pluralLogic(
+      children,
+      locale: localeName,
+      other: '$children child notes',
+      one: '1 child note',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      tasks,
+      locale: localeName,
+      other: '$tasks tasks',
+      one: '1 task',
+    );
+    return '$_temp0, $_temp1';
+  }
+
+  @override
+  String get notePlanPickerTitle => 'Blocked by';
+
+  @override
+  String get notePlanPickerHint => 'Search notes';
+
+  @override
+  String get notePlanPickerEmpty => 'No notes found.';
+
+  @override
+  String get notePlanFailed => 'That couldn’t be changed.';
+
+  @override
+  String get scheduleMilestone => 'Milestone';
 }

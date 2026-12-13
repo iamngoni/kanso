@@ -29,7 +29,9 @@ void main() {
   late StreamController<List<String>> changes;
 
   setUpAll(() {
-    registerFallbackValue(const TaskListQuery(showDone: false, kept: []));
+    registerFallbackValue(
+      const TaskListQuery(showDone: false, kept: [], sort: TaskSort.due),
+    );
     registerFallbackValue(const UndoNoticeEvent.dismissed());
   });
 
@@ -113,6 +115,33 @@ void main() {
         ).captured.cast<TaskListQuery>();
         expect(queries.last.notebookId, 'b-work');
         expect(bloc.state.notebookId, 'b-work');
+      },
+    );
+
+    blocTest<TasksBloc, TasksState>(
+      'choosing a priority and a sort reads with them',
+      build: build,
+      act: (bloc) async {
+        bloc.add(const TasksEvent.started());
+        await bloc.stream.firstWhere(
+          (state) => state.status == TasksStatus.ready,
+        );
+        bloc.add(const TasksEvent.priorityChosen(TaskPriority.high));
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        bloc.add(const TasksEvent.sortChosen(TaskSort.priority));
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        bloc.add(const TasksEvent.priorityChosen(null));
+      },
+      verify: (bloc) {
+        final queries = verify(
+          () => library.tasks(captureAny()),
+        ).captured.cast<TaskListQuery>();
+        expect(queries[queries.length - 3].priority, TaskPriority.high);
+        expect(queries[queries.length - 3].sort, TaskSort.due);
+        expect(queries[queries.length - 2].sort, TaskSort.priority);
+        expect(queries.last.priority, isNull);
+        expect(queries.last.sort, TaskSort.priority);
+        expect(bloc.state.priority, isNull);
       },
     );
 

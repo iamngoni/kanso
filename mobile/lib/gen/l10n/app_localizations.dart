@@ -14205,6 +14205,258 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 person} other{{count} people}}'**
   String sharedNotebookMembers(int count);
+
+  /// The menu row that opens a notebook’s plan settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan settings…'**
+  String get planSettingsAction;
+
+  /// The title of the sheet that says which properties a notebook’s plan reads.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan settings'**
+  String get planSettingsTitle;
+
+  /// The button that closes plan settings without saving.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get planSettingsCancel;
+
+  /// The button that saves plan settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get planSettingsSave;
+
+  /// The button that sets every plan row to the property with its usual name.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the usual names'**
+  String get planSettingsUsualNames;
+
+  /// The choice that leaves a plan row without a property.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get planSettingsNone;
+
+  /// The choice that makes the property a plan row usually reads.
+  ///
+  /// In en, this message translates to:
+  /// **'New property…'**
+  String get planSettingsNewProperty;
+
+  /// A plan row whose property is gone or no longer fits.
+  ///
+  /// In en, this message translates to:
+  /// **'{key} (missing)'**
+  String planSettingsMissing(String key);
+
+  /// The title of the sheet that picks the property for a plan row.
+  ///
+  /// In en, this message translates to:
+  /// **'{role}'**
+  String planSettingsPickTitle(String role);
+
+  /// Shown when saving plan settings failed for no reason of the person’s.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan settings couldn’t be saved.'**
+  String get planSettingsFailed;
+
+  /// Shown when plan settings can’t be loaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan settings couldn’t be read.'**
+  String get planSettingsLoadFailed;
+
+  /// The heading over the choice of how cards are ordered in a lane.
+  ///
+  /// In en, this message translates to:
+  /// **'Order cards'**
+  String get boardOrderTitle;
+
+  /// Cards stay where the person put them.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual'**
+  String get boardOrderManual;
+
+  /// Cards are ordered highest priority first.
+  ///
+  /// In en, this message translates to:
+  /// **'Priority'**
+  String get boardOrderPriority;
+
+  /// Cards are ordered earliest end date first.
+  ///
+  /// In en, this message translates to:
+  /// **'End date'**
+  String get boardOrderEnd;
+
+  /// The words on a blocked card, and its tooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked by {titles}'**
+  String boardCardBlockedBy(String titles);
+
+  /// A card’s progress, done of total.
+  ///
+  /// In en, this message translates to:
+  /// **'{done}/{total}'**
+  String boardCardProgress(int done, int total);
+
+  /// What a screen reader says for a card’s progress bar.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} done'**
+  String boardCardProgressLabel(int done, int total);
+
+  /// What a screen reader says for a card’s priority chip.
+  ///
+  /// In en, this message translates to:
+  /// **'Priority {priority}'**
+  String boardCardPriorityLabel(String priority);
+
+  /// The chip of a task marked !high.
+  ///
+  /// In en, this message translates to:
+  /// **'High'**
+  String get taskPriorityHigh;
+
+  /// The chip of a task marked !medium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get taskPriorityMedium;
+
+  /// The chip of a task marked !low.
+  ///
+  /// In en, this message translates to:
+  /// **'Low'**
+  String get taskPriorityLow;
+
+  /// The heading over the choice of how tasks are ordered.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort'**
+  String get tasksSortHeader;
+
+  /// Tasks are ordered by due date.
+  ///
+  /// In en, this message translates to:
+  /// **'Due date'**
+  String get tasksSortDue;
+
+  /// Tasks are ordered high priority first, then by due date.
+  ///
+  /// In en, this message translates to:
+  /// **'Priority'**
+  String get tasksSortPriority;
+
+  /// The heading over the choice of a priority to filter tasks by.
+  ///
+  /// In en, this message translates to:
+  /// **'Priority'**
+  String get tasksPriorityHeader;
+
+  /// The choice that shows tasks of every priority.
+  ///
+  /// In en, this message translates to:
+  /// **'Any priority'**
+  String get tasksPriorityAny;
+
+  /// The label of the row of notes a note waits for.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked by'**
+  String get notePlanBlockedBy;
+
+  /// The label of the row of notes that wait for this note.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocking'**
+  String get notePlanBlocking;
+
+  /// The label of the row that shows how much of a note’s work is done.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress'**
+  String get notePlanProgress;
+
+  /// The button that picks a note this note waits for.
+  ///
+  /// In en, this message translates to:
+  /// **'Add…'**
+  String get notePlanAdd;
+
+  /// The tooltip of a link to a note that does not exist.
+  ///
+  /// In en, this message translates to:
+  /// **'No note called “{title}”'**
+  String notePlanMissingNote(String title);
+
+  /// What a screen reader says for the button that takes a blocker away.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {title}'**
+  String notePlanRemove(String title);
+
+  /// What a screen reader says for a blocker that is done.
+  ///
+  /// In en, this message translates to:
+  /// **'{title}, done'**
+  String notePlanDone(String title);
+
+  /// What a screen reader says for a blocker that is not done.
+  ///
+  /// In en, this message translates to:
+  /// **'{title}, not done'**
+  String notePlanNotDone(String title);
+
+  /// The words beside a note’s progress bar.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} done'**
+  String notePlanProgressWords(int done, int total);
+
+  /// What a note’s progress is made of.
+  ///
+  /// In en, this message translates to:
+  /// **'{children, plural, =1{1 child note} other{{children} child notes}}, {tasks, plural, =1{1 task} other{{tasks} tasks}}'**
+  String notePlanProgressDetail(int children, int tasks);
+
+  /// The title of the sheet that picks the note this note waits for.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked by'**
+  String get notePlanPickerTitle;
+
+  /// The hint of the field that searches the notes to wait for.
+  ///
+  /// In en, this message translates to:
+  /// **'Search notes'**
+  String get notePlanPickerHint;
+
+  /// Shown when no note has the typed title.
+  ///
+  /// In en, this message translates to:
+  /// **'No notes found.'**
+  String get notePlanPickerEmpty;
+
+  /// Shown when adding or removing a blocker failed.
+  ///
+  /// In en, this message translates to:
+  /// **'That couldn’t be changed.'**
+  String get notePlanFailed;
+
+  /// What a screen reader says for a milestone’s diamond.
+  ///
+  /// In en, this message translates to:
+  /// **'Milestone'**
+  String get scheduleMilestone;
 }
 
 class _AppLocalizationsDelegate

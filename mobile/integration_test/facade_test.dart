@@ -36,6 +36,7 @@ import '../test/core/bridge/suites/metrics_suite.dart';
 import '../test/core/bridge/suites/notebook_home_suite.dart';
 import '../test/core/bridge/suites/pdf_suite.dart';
 import '../test/core/bridge/suites/people_suite.dart';
+import '../test/core/bridge/suites/plan_suite.dart';
 import '../test/core/bridge/suites/publish_suite.dart';
 import '../test/core/bridge/suites/recording_speakers_suite.dart';
 import '../test/core/bridge/suites/recording_suite.dart';
@@ -104,6 +105,7 @@ void main() {
   gallerySuite(openDeviceLibrary);
   editorSuite(openDeviceLibrary);
   boardsSuite(openDeviceLibrary);
+  planSuite(openDeviceLibrary);
   canvasSuite(openDeviceLibrary);
   briefSuite(openDeviceLibrary);
   discoverySuite(openDeviceLibrary);

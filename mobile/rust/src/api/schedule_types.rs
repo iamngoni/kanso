@@ -4,7 +4,7 @@
 
 use flutter_rust_bridge::frb;
 // Public: the generated code names these types by this module's path.
-pub use kanso_mobile::{DayDate, ScheduleRequest, ScheduleRow, ScheduleRowKind};
+pub use kanso_mobile::{DayDate, ScheduleRequest, ScheduleRow, ScheduleRowKind, TaskPriority};
 
 #[frb(mirror(ScheduleRowKind))]
 pub enum _ScheduleRowKind {
@@ -37,4 +37,6 @@ pub struct _ScheduleRow {
     pub done: bool,
     pub property: Option<String>,
     pub projected: bool,
+    pub milestone: bool,
+    pub priority: Option<TaskPriority>,
 }

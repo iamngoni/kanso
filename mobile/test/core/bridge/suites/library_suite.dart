@@ -972,6 +972,7 @@ void librarySuite(OpenLibrary open) {
         query: const TaskListQuery(
           showDone: false,
           kept: <String>[],
+          sort: TaskSort.due,
         ),
       );
       expect(
@@ -1008,6 +1009,7 @@ void librarySuite(OpenLibrary open) {
         query: TaskListQuery(
           showDone: false,
           kept: <String>[rent.key],
+          sort: TaskSort.due,
         ),
       );
       expect(kept.groups.first.group, TaskGroupKind.overdue);
@@ -1026,7 +1028,11 @@ void librarySuite(OpenLibrary open) {
         '- [ ] Film Pixel review @2020-01-01T15:00 every week\n'
             '- [ ] Plain @2020-01-01\n',
       );
-      const query = TaskListQuery(showDone: false, kept: <String>[]);
+      const query = TaskListQuery(
+        showDone: false,
+        kept: <String>[],
+        sort: TaskSort.due,
+      );
       final board = await library.tasks(query: query);
       final items = board.groups.expand((group) => group.items).toList();
       final film = items.singleWhere(
@@ -1126,6 +1132,7 @@ void librarySuite(OpenLibrary open) {
           query: const TaskListQuery(
             showDone: true,
             kept: <String>[],
+            sort: TaskSort.due,
           ),
         );
         final items = board.groups.expand((group) => group.items).toList();
@@ -1164,59 +1171,60 @@ void librarySuite(OpenLibrary open) {
     test(
       'linked nested ticks follow the setting and cascade cleanly',
       () async {
-      final library = await open();
-      expect(await library.tickNested(), TickNested.ask);
-      expect(
-        await library.setTickNested(setting: TickNested.always),
-        TickNested.always,
-      );
-      expect(await library.tickNested(), TickNested.always);
+        final library = await open();
+        expect(await library.tickNested(), TickNested.ask);
+        expect(
+          await library.setTickNested(setting: TickNested.always),
+          TickNested.always,
+        );
+        expect(await library.tickNested(), TickNested.always);
 
-      final id = await makeNote(
-        library,
-        'Nested',
-        '- [ ] Parent\n  - [ ] Child\n',
-      );
-      expect(
-        await library.taskWouldCascade(
+        final id = await makeNote(
+          library,
+          'Nested',
+          '- [ ] Parent\n  - [ ] Child\n',
+        );
+        expect(
+          await library.taskWouldCascade(
+            noteId: id,
+            line: 0,
+            text: 'Parent',
+            checked: true,
+          ),
+          isTrue,
+        );
+        expect(
+          await library.toggleTaskWouldCascade(noteId: id, index: 0),
+          isTrue,
+        );
+
+        final ticked = await library.setTaskLinked(
           noteId: id,
           line: 0,
           text: 'Parent',
           checked: true,
-        ),
-        isTrue,
-      );
-      expect(
-        await library.toggleTaskWouldCascade(noteId: id, index: 0),
-        isTrue,
-      );
+          link: true,
+        );
+        expect(ticked, isA<Ticked_Changed>());
+        expect(
+          (await library.note(id: id)).body,
+          '- [x] Parent\n  - [x] Child\n',
+        );
 
-      final ticked = await library.setTaskLinked(
-        noteId: id,
-        line: 0,
-        text: 'Parent',
-        checked: true,
-        link: true,
-      );
-      expect(ticked, isA<Ticked_Changed>());
-      expect(
-        (await library.note(id: id)).body,
-        '- [x] Parent\n  - [x] Child\n',
-      );
-
-      final rev = (ticked as Ticked_Changed).rev;
-      final toggled = await library.toggleTaskAtLinked(
-        noteId: id,
-        index: 1,
-        baseRev: rev,
-        link: true,
-      );
-      expect(toggled, isA<Ticked_Changed>());
-      expect(
-        (await library.note(id: id)).body,
-        '- [ ] Parent\n  - [ ] Child\n',
-      );
-    });
+        final rev = (ticked as Ticked_Changed).rev;
+        final toggled = await library.toggleTaskAtLinked(
+          noteId: id,
+          index: 1,
+          baseRev: rev,
+          link: true,
+        );
+        expect(toggled, isA<Ticked_Changed>());
+        expect(
+          (await library.note(id: id)).body,
+          '- [ ] Parent\n  - [ ] Child\n',
+        );
+      },
+    );
 
     test('"Stop repeating" drops the every words, keeps the date, and '
         'Undo puts them back', () async {

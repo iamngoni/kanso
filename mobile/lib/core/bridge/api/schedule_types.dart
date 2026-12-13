@@ -57,6 +57,8 @@ class ScheduleRow {
   final bool done;
   final String? property;
   final bool projected;
+  final bool milestone;
+  final TaskPriority? priority;
 
   const ScheduleRow({
     required this.kind,
@@ -73,6 +75,8 @@ class ScheduleRow {
     required this.done,
     this.property,
     required this.projected,
+    required this.milestone,
+    this.priority,
   });
 
   @override
@@ -90,7 +94,9 @@ class ScheduleRow {
       repeat.hashCode ^
       done.hashCode ^
       property.hashCode ^
-      projected.hashCode;
+      projected.hashCode ^
+      milestone.hashCode ^
+      priority.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -110,7 +116,9 @@ class ScheduleRow {
           repeat == other.repeat &&
           done == other.done &&
           property == other.property &&
-          projected == other.projected;
+          projected == other.projected &&
+          milestone == other.milestone &&
+          priority == other.priority;
 }
 
 enum ScheduleRowKind {

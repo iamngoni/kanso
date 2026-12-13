@@ -213,6 +213,7 @@ impl NotebookHome {
                 line: view.header.line.clone(),
                 has_home_note: view.header.has_home_note,
                 home_note_id: String::new(),
+                plan_line: String::new(),
             },
             sections: view.page.sections.iter().map(section_of).collect(),
             hidden: view
@@ -276,6 +277,7 @@ impl NotebookHome {
                         line: String::new(),
                         has_home_note: false,
                         home_note_id: String::new(),
+                        plan_line: String::new(),
                     },
                     sections: Vec::new(),
                     hidden: Vec::new(),
@@ -306,6 +308,7 @@ impl NotebookHome {
             .home_note(book_id)?
             .map(|m| m.id)
             .unwrap_or_default();
+        panel.header.plan_line = crate::plan::summary_line(self.store(), book_id)?;
         Ok(Some(panel))
     }
 
