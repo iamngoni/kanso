@@ -47,6 +47,7 @@ import '../test/core/bridge/suites/shortcuts_suite.dart';
 import '../test/core/bridge/suites/sync_suite.dart';
 import '../test/core/bridge/suites/templates_suite.dart';
 import '../test/core/bridge/suites/themes_suite.dart';
+import '../test/core/bridge/suites/timeline_suite.dart';
 import '../test/core/bridge/suites/triage_suite.dart';
 import '../test/core/bridge/suites/voice_suite.dart';
 import '../test/core/bridge/suites/when_suite.dart';
@@ -106,6 +107,7 @@ void main() {
   editorSuite(openDeviceLibrary);
   boardsSuite(openDeviceLibrary);
   planSuite(openDeviceLibrary);
+  timelineSuite(openDeviceLibrary);
   canvasSuite(openDeviceLibrary);
   briefSuite(openDeviceLibrary);
   discoverySuite(openDeviceLibrary);

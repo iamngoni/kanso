@@ -8,8 +8,8 @@
 use std::collections::{HashMap, HashSet};
 use std::ops::Range;
 
+use crate::plan::{DateEdit, DepTarget, PlanItem, Progress};
 use kanso_core::dates::{Date, MONTHS};
-use kanso_engine::plan::{DateEdit, DepTarget, PlanItem, Progress};
 
 /// The height of a row of a note.
 pub const ROW_HEIGHT: f32 = 32.;
@@ -562,7 +562,7 @@ fn by_parent(items: &[PlanItem], collapsed: &HashSet<String>) -> Vec<Draft> {
         let mut at_ix = Some(ix);
         let mut steps = 0;
         while let Some(i) = at_ix {
-            if keep[i] || steps > kanso_engine::plan::MAX_DEPTH {
+            if keep[i] || steps > crate::plan::MAX_DEPTH {
                 break;
             }
             keep[i] = true;
@@ -893,5 +893,5 @@ pub fn drop_edit(day: i64) -> DateEdit {
 }
 
 #[cfg(test)]
-#[path = "timeline_model_tests.rs"]
+#[path = "timeline_tests.rs"]
 mod tests;

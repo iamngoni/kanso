@@ -8799,4 +8799,143 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get scheduleMilestone => 'Milestone';
+
+  @override
+  String get timelineTitle => 'Timeline';
+
+  @override
+  String get timelineBack => 'Close Timeline';
+
+  @override
+  String get timelineZoomLabel => 'Zoom';
+
+  @override
+  String get timelineZoomWeek => 'Week';
+
+  @override
+  String get timelineZoomMonth => 'Month';
+
+  @override
+  String get timelineZoomQuarter => 'Quarter';
+
+  @override
+  String get timelineToday => 'Today';
+
+  @override
+  String get timelineGroupBy => 'Group by';
+
+  @override
+  String get timelineGroupNone => 'None';
+
+  @override
+  String get timelineGroupParent => 'Parent';
+
+  @override
+  String timelineGroupButton(String group) {
+    return 'Group: $group';
+  }
+
+  @override
+  String get timelineIncludeChildren => 'Include notebooks inside';
+
+  @override
+  String get timelineOptions => 'Timeline options';
+
+  @override
+  String get timelineEmptyNoDates =>
+      'Nothing on the timeline yet. Give notes a start or end date, or drag them in from Unscheduled.';
+
+  @override
+  String get timelineEmptyNoRole =>
+      'This notebook has no start or end property.';
+
+  @override
+  String timelineUnscheduled(int count) {
+    return 'Unscheduled · $count';
+  }
+
+  @override
+  String get timelineUnscheduledHint =>
+      'Touch and hold a note, then drag it onto a day.';
+
+  @override
+  String get timelineHint =>
+      'Touch and hold a bar to move it. Pinch to change the zoom.';
+
+  @override
+  String get timelineTruncated => 'Showing the first 5,000 notes';
+
+  @override
+  String get timelineFailedTitle => 'The Timeline couldn’t be read';
+
+  @override
+  String get timelineFailedMessage => 'Try again in a moment.';
+
+  @override
+  String get timelineNoticeFailed => 'That couldn’t be changed.';
+
+  @override
+  String get timelineNoticeLocked => 'That note is locked.';
+
+  @override
+  String get timelineNoticeMoved =>
+      'That note changed. The Timeline is up to date.';
+
+  @override
+  String get timelineNoticeDismiss => 'OK';
+
+  @override
+  String get timelineActions => 'Actions';
+
+  @override
+  String get timelineActionOpen => 'Open';
+
+  @override
+  String get timelineActionMarkDone => 'Mark done';
+
+  @override
+  String get timelineActionClearDates => 'Clear dates';
+
+  @override
+  String get timelineActionScheduleToday => 'Schedule for today';
+
+  @override
+  String timelineSelectedBar(String title) {
+    return '$title selected';
+  }
+
+  @override
+  String timelineBarLabel(String title, String first, String last) {
+    return '$title, $first to $last';
+  }
+
+  @override
+  String timelineMilestoneBarLabel(String title, String day) {
+    return '$title, milestone on $day';
+  }
+
+  @override
+  String timelineDragStart(String title) {
+    return 'Start of $title';
+  }
+
+  @override
+  String timelineDragEnd(String title) {
+    return 'End of $title';
+  }
+
+  @override
+  String timelineFold(String title) {
+    return 'Fold $title';
+  }
+
+  @override
+  String timelineUnfold(String title) {
+    return 'Unfold $title';
+  }
+
+  @override
+  String timelineGroupProgress(int done, int total) {
+    return '$done/$total';
+  }
 }

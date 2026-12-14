@@ -69,7 +69,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 735615376;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -1294043381;
 
 // Section: executor
 
@@ -13591,6 +13591,59 @@ fn wire__crate__api__library__KansoLibrary_locks_impl(
         },
     )
 }
+fn wire__crate__api__library__KansoLibrary_mark_plan_done_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "KansoLibrary_mark_plan_done",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<KansoLibrary>,
+            >>::sse_decode(&mut deserializer);
+            let api_note_id = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::api::types::KansoError>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ =
+                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                &api_that, 0, false,
+                            ),
+                        ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok = crate::api::library::KansoLibrary::mark_plan_done(
+                        &*api_that_guard,
+                        api_note_id,
+                    )?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
 fn wire__crate__api__library__KansoLibrary_mark_update_notice_fixed_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -13791,6 +13844,62 @@ fn wire__crate__api__library__KansoLibrary_move_card_impl(
                         api_card,
                         api_to,
                         api_now_ms,
+                    )?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__library__KansoLibrary_move_plan_dates_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "KansoLibrary_move_plan_dates",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<KansoLibrary>,
+            >>::sse_decode(&mut deserializer);
+            let api_note_id = <String>::sse_decode(&mut deserializer);
+            let api_edit =
+                <crate::api::timeline_types::TimelineEdit>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::api::types::KansoError>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ =
+                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                &api_that, 0, false,
+                            ),
+                        ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok = crate::api::library::KansoLibrary::move_plan_dates(
+                        &*api_that_guard,
+                        api_note_id,
+                        api_edit,
                     )?;
                     std::result::Result::Ok(output_ok)
                 })())
@@ -18865,6 +18974,58 @@ fn wire__crate__api__library__KansoLibrary_tick_nested_impl(
                     let api_that_guard = api_that_guard.unwrap();
                     let output_ok =
                         crate::api::library::KansoLibrary::tick_nested(&*api_that_guard)?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__library__KansoLibrary_timeline_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "KansoLibrary_timeline",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<KansoLibrary>,
+            >>::sse_decode(&mut deserializer);
+            let api_request =
+                <crate::api::timeline_types::TimelineRequest>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::api::types::KansoError>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ =
+                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                &api_that, 0, false,
+                            ),
+                        ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok =
+                        crate::api::library::KansoLibrary::timeline(&*api_that_guard, api_request)?;
                     std::result::Result::Ok(output_ok)
                 })())
             }
@@ -36614,6 +36775,123 @@ const _: fn() = || {
         let _: Option<u64> = TidyOutcome.undo;
     }
     {
+        let TimelineArrow = None::<crate::api::timeline_types::TimelineArrow>.unwrap();
+        let _: String = TimelineArrow.blocker_id;
+        let _: String = TimelineArrow.blocked_id;
+        let _: Vec<crate::api::timeline_types::TimelinePoint> = TimelineArrow.points;
+        let _: bool = TimelineArrow.conflict;
+        let _: Option<String> = TimelineArrow.warning;
+    }
+    {
+        let TimelineChart = None::<crate::api::timeline_types::TimelineChart>.unwrap();
+        let _: String = TimelineChart.book_id;
+        let _: String = TimelineChart.book_name;
+        let _: crate::api::timeline_types::TimelineZoom = TimelineChart.zoom;
+        let _: f32 = TimelineChart.px_per_day;
+        let _: i64 = TimelineChart.first_day;
+        let _: i64 = TimelineChart.days;
+        let _: f32 = TimelineChart.width;
+        let _: f32 = TimelineChart.height;
+        let _: i64 = TimelineChart.today;
+        let _: Vec<crate::api::timeline_types::TimelineTick> = TimelineChart.month_ticks;
+        let _: Vec<crate::api::timeline_types::TimelineTick> = TimelineChart.day_ticks;
+        let _: Vec<crate::api::timeline_types::TimelineRow> = TimelineChart.rows;
+        let _: Vec<crate::api::timeline_types::TimelineArrow> = TimelineChart.arrows;
+        let _: Vec<crate::api::timeline_types::TimelineTrayItem> = TimelineChart.tray;
+        let _: Vec<crate::api::timeline_types::TimelineGroupChoice> = TimelineChart.groups;
+        let _: crate::api::timeline_types::TimelineGroup = TimelineChart.group;
+        let _: Option<crate::api::timeline_types::TimelineEmpty> = TimelineChart.empty;
+        let _: bool = TimelineChart.has_dates;
+        let _: bool = TimelineChart.truncated;
+    }
+    match None::<crate::api::timeline_types::TimelineEdit>.unwrap() {
+        crate::api::timeline_types::TimelineEdit::Move { days } => {
+            let _: i64 = days;
+        }
+        crate::api::timeline_types::TimelineEdit::Start { day } => {
+            let _: i64 = day;
+        }
+        crate::api::timeline_types::TimelineEdit::End { day } => {
+            let _: i64 = day;
+        }
+        crate::api::timeline_types::TimelineEdit::Set { day } => {
+            let _: i64 = day;
+        }
+        crate::api::timeline_types::TimelineEdit::Clear => {}
+    }
+    match None::<crate::api::timeline_types::TimelineGroup>.unwrap() {
+        crate::api::timeline_types::TimelineGroup::None => {}
+        crate::api::timeline_types::TimelineGroup::Parent => {}
+        crate::api::timeline_types::TimelineGroup::Property { key } => {
+            let _: String = key;
+        }
+    }
+    {
+        let TimelineGroupChoice = None::<crate::api::timeline_types::TimelineGroupChoice>.unwrap();
+        let _: crate::api::timeline_types::TimelineGroup = TimelineGroupChoice.group;
+        let _: String = TimelineGroupChoice.label;
+    }
+    {
+        let TimelinePoint = None::<crate::api::timeline_types::TimelinePoint>.unwrap();
+        let _: f32 = TimelinePoint.x;
+        let _: f32 = TimelinePoint.y;
+    }
+    {
+        let TimelineRequest = None::<crate::api::timeline_types::TimelineRequest>.unwrap();
+        let _: String = TimelineRequest.book_id;
+        let _: bool = TimelineRequest.include_children;
+        let _: crate::api::timeline_types::TimelineZoom = TimelineRequest.zoom;
+        let _: crate::api::timeline_types::TimelineGroup = TimelineRequest.group;
+        let _: Vec<String> = TimelineRequest.collapsed;
+        let _: i64 = TimelineRequest.today;
+        let _: u32 = TimelineRequest.min_days;
+    }
+    {
+        let TimelineRow = None::<crate::api::timeline_types::TimelineRow>.unwrap();
+        let _: crate::api::timeline_types::TimelineRowKind = TimelineRow.kind;
+        let _: f32 = TimelineRow.y;
+        let _: f32 = TimelineRow.height;
+        let _: String = TimelineRow.key;
+        let _: String = TimelineRow.title;
+        let _: u32 = TimelineRow.group_count;
+        let _: u32 = TimelineRow.group_done;
+        let _: bool = TimelineRow.collapsed;
+        let _: u32 = TimelineRow.depth;
+        let _: bool = TimelineRow.bracket;
+        let _: bool = TimelineRow.foldable;
+        let _: u32 = TimelineRow.fold_count;
+        let _: Option<i64> = TimelineRow.first_day;
+        let _: Option<i64> = TimelineRow.last_day;
+        let _: f32 = TimelineRow.x;
+        let _: f32 = TimelineRow.width;
+        let _: Option<u32> = TimelineRow.priority_rank;
+        let _: Option<String> = TimelineRow.priority_label;
+        let _: bool = TimelineRow.milestone;
+        let _: bool = TimelineRow.done;
+        let _: bool = TimelineRow.blocked;
+        let _: Vec<String> = TimelineRow.blocked_by;
+        let _: u32 = TimelineRow.progress_done;
+        let _: u32 = TimelineRow.progress_total;
+        let _: Option<u32> = TimelineRow.color;
+        let _: String = TimelineRow.book_id;
+    }
+    {
+        let TimelineTick = None::<crate::api::timeline_types::TimelineTick>.unwrap();
+        let _: f32 = TimelineTick.x;
+        let _: f32 = TimelineTick.width;
+        let _: String = TimelineTick.label;
+        let _: i64 = TimelineTick.day;
+        let _: bool = TimelineTick.weekend;
+    }
+    {
+        let TimelineTrayItem = None::<crate::api::timeline_types::TimelineTrayItem>.unwrap();
+        let _: String = TimelineTrayItem.note_id;
+        let _: String = TimelineTrayItem.title;
+        let _: Option<u32> = TimelineTrayItem.priority_rank;
+        let _: Option<String> = TimelineTrayItem.priority_label;
+        let _: Option<u32> = TimelineTrayItem.color;
+    }
+    {
         let TriageCard = None::<crate::api::triage_types::TriageCard>.unwrap();
         let _: String = TriageCard.note_id;
         let _: String = TriageCard.rev;
@@ -43599,6 +43877,88 @@ impl SseDecode for Vec<crate::api::types::ThemedIcon> {
     }
 }
 
+impl SseDecode for Vec<crate::api::timeline_types::TimelineArrow> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::timeline_types::TimelineArrow>::sse_decode(
+                deserializer,
+            ));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::timeline_types::TimelineGroupChoice> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::timeline_types::TimelineGroupChoice>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::timeline_types::TimelinePoint> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::timeline_types::TimelinePoint>::sse_decode(
+                deserializer,
+            ));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::timeline_types::TimelineRow> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::timeline_types::TimelineRow>::sse_decode(
+                deserializer,
+            ));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::timeline_types::TimelineTick> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::timeline_types::TimelineTick>::sse_decode(
+                deserializer,
+            ));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::timeline_types::TimelineTrayItem> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::timeline_types::TimelineTrayItem>::sse_decode(
+                deserializer,
+            ));
+        }
+        return ans_;
+    }
+}
+
 impl SseDecode for Vec<crate::api::agent_tasks::TranscriptItem> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -45573,6 +45933,19 @@ impl SseDecode for Option<crate::api::types::TaskPriority> {
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
             return Some(<crate::api::types::TaskPriority>::sse_decode(deserializer));
+        } else {
+            return None;
+        }
+    }
+}
+
+impl SseDecode for Option<crate::api::timeline_types::TimelineEmpty> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<crate::api::timeline_types::TimelineEmpty>::sse_decode(
+                deserializer,
+            ));
         } else {
             return None;
         }
@@ -49241,11 +49614,12 @@ impl SseDecode for crate::api::types::ShortcutPlace {
             5 => crate::api::types::ShortcutPlace::Palette,
             6 => crate::api::types::ShortcutPlace::TasksView,
             7 => crate::api::types::ShortcutPlace::BoardView,
-            8 => crate::api::types::ShortcutPlace::CalendarView,
-            9 => crate::api::types::ShortcutPlace::GraphView,
-            10 => crate::api::types::ShortcutPlace::Settings,
-            11 => crate::api::types::ShortcutPlace::SettingsNav,
-            12 => crate::api::types::ShortcutPlace::Capture,
+            8 => crate::api::types::ShortcutPlace::TimelineView,
+            9 => crate::api::types::ShortcutPlace::CalendarView,
+            10 => crate::api::types::ShortcutPlace::GraphView,
+            11 => crate::api::types::ShortcutPlace::Settings,
+            12 => crate::api::types::ShortcutPlace::SettingsNav,
+            13 => crate::api::types::ShortcutPlace::Capture,
             _ => unreachable!("Invalid variant for ShortcutPlace: {}", inner),
         };
     }
@@ -49270,9 +49644,10 @@ impl SseDecode for crate::api::types::ShortcutSection {
             11 => crate::api::types::ShortcutSection::Calendar,
             12 => crate::api::types::ShortcutSection::Tasks,
             13 => crate::api::types::ShortcutSection::Board,
-            14 => crate::api::types::ShortcutSection::Graph,
-            15 => crate::api::types::ShortcutSection::Settings,
-            16 => crate::api::types::ShortcutSection::Capture,
+            14 => crate::api::types::ShortcutSection::Timeline,
+            15 => crate::api::types::ShortcutSection::Graph,
+            16 => crate::api::types::ShortcutSection::Settings,
+            17 => crate::api::types::ShortcutSection::Capture,
             _ => unreachable!("Invalid variant for ShortcutSection: {}", inner),
         };
     }
@@ -50280,6 +50655,306 @@ impl SseDecode for crate::api::voice_capture_types::TidyOutcome {
             inserted_above: var_insertedAbove,
             dropped: var_dropped,
             undo: var_undo,
+        };
+    }
+}
+
+impl SseDecode for crate::api::timeline_types::TimelineArrow {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_blockerId = <String>::sse_decode(deserializer);
+        let mut var_blockedId = <String>::sse_decode(deserializer);
+        let mut var_points =
+            <Vec<crate::api::timeline_types::TimelinePoint>>::sse_decode(deserializer);
+        let mut var_conflict = <bool>::sse_decode(deserializer);
+        let mut var_warning = <Option<String>>::sse_decode(deserializer);
+        return crate::api::timeline_types::TimelineArrow {
+            blocker_id: var_blockerId,
+            blocked_id: var_blockedId,
+            points: var_points,
+            conflict: var_conflict,
+            warning: var_warning,
+        };
+    }
+}
+
+impl SseDecode for crate::api::timeline_types::TimelineChart {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_bookId = <String>::sse_decode(deserializer);
+        let mut var_bookName = <String>::sse_decode(deserializer);
+        let mut var_zoom = <crate::api::timeline_types::TimelineZoom>::sse_decode(deserializer);
+        let mut var_pxPerDay = <f32>::sse_decode(deserializer);
+        let mut var_firstDay = <i64>::sse_decode(deserializer);
+        let mut var_days = <i64>::sse_decode(deserializer);
+        let mut var_width = <f32>::sse_decode(deserializer);
+        let mut var_height = <f32>::sse_decode(deserializer);
+        let mut var_today = <i64>::sse_decode(deserializer);
+        let mut var_monthTicks =
+            <Vec<crate::api::timeline_types::TimelineTick>>::sse_decode(deserializer);
+        let mut var_dayTicks =
+            <Vec<crate::api::timeline_types::TimelineTick>>::sse_decode(deserializer);
+        let mut var_rows = <Vec<crate::api::timeline_types::TimelineRow>>::sse_decode(deserializer);
+        let mut var_arrows =
+            <Vec<crate::api::timeline_types::TimelineArrow>>::sse_decode(deserializer);
+        let mut var_tray =
+            <Vec<crate::api::timeline_types::TimelineTrayItem>>::sse_decode(deserializer);
+        let mut var_groups =
+            <Vec<crate::api::timeline_types::TimelineGroupChoice>>::sse_decode(deserializer);
+        let mut var_group = <crate::api::timeline_types::TimelineGroup>::sse_decode(deserializer);
+        let mut var_empty =
+            <Option<crate::api::timeline_types::TimelineEmpty>>::sse_decode(deserializer);
+        let mut var_hasDates = <bool>::sse_decode(deserializer);
+        let mut var_truncated = <bool>::sse_decode(deserializer);
+        return crate::api::timeline_types::TimelineChart {
+            book_id: var_bookId,
+            book_name: var_bookName,
+            zoom: var_zoom,
+            px_per_day: var_pxPerDay,
+            first_day: var_firstDay,
+            days: var_days,
+            width: var_width,
+            height: var_height,
+            today: var_today,
+            month_ticks: var_monthTicks,
+            day_ticks: var_dayTicks,
+            rows: var_rows,
+            arrows: var_arrows,
+            tray: var_tray,
+            groups: var_groups,
+            group: var_group,
+            empty: var_empty,
+            has_dates: var_hasDates,
+            truncated: var_truncated,
+        };
+    }
+}
+
+impl SseDecode for crate::api::timeline_types::TimelineEdit {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut tag_ = <i32>::sse_decode(deserializer);
+        match tag_ {
+            0 => {
+                let mut var_days = <i64>::sse_decode(deserializer);
+                return crate::api::timeline_types::TimelineEdit::Move { days: var_days };
+            }
+            1 => {
+                let mut var_day = <i64>::sse_decode(deserializer);
+                return crate::api::timeline_types::TimelineEdit::Start { day: var_day };
+            }
+            2 => {
+                let mut var_day = <i64>::sse_decode(deserializer);
+                return crate::api::timeline_types::TimelineEdit::End { day: var_day };
+            }
+            3 => {
+                let mut var_day = <i64>::sse_decode(deserializer);
+                return crate::api::timeline_types::TimelineEdit::Set { day: var_day };
+            }
+            4 => {
+                return crate::api::timeline_types::TimelineEdit::Clear;
+            }
+            _ => {
+                unimplemented!("");
+            }
+        }
+    }
+}
+
+impl SseDecode for crate::api::timeline_types::TimelineEmpty {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => crate::api::timeline_types::TimelineEmpty::NoRole,
+            1 => crate::api::timeline_types::TimelineEmpty::NoDates,
+            _ => unreachable!("Invalid variant for TimelineEmpty: {}", inner),
+        };
+    }
+}
+
+impl SseDecode for crate::api::timeline_types::TimelineGroup {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut tag_ = <i32>::sse_decode(deserializer);
+        match tag_ {
+            0 => {
+                return crate::api::timeline_types::TimelineGroup::None;
+            }
+            1 => {
+                return crate::api::timeline_types::TimelineGroup::Parent;
+            }
+            2 => {
+                let mut var_key = <String>::sse_decode(deserializer);
+                return crate::api::timeline_types::TimelineGroup::Property { key: var_key };
+            }
+            _ => {
+                unimplemented!("");
+            }
+        }
+    }
+}
+
+impl SseDecode for crate::api::timeline_types::TimelineGroupChoice {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_group = <crate::api::timeline_types::TimelineGroup>::sse_decode(deserializer);
+        let mut var_label = <String>::sse_decode(deserializer);
+        return crate::api::timeline_types::TimelineGroupChoice {
+            group: var_group,
+            label: var_label,
+        };
+    }
+}
+
+impl SseDecode for crate::api::timeline_types::TimelinePoint {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_x = <f32>::sse_decode(deserializer);
+        let mut var_y = <f32>::sse_decode(deserializer);
+        return crate::api::timeline_types::TimelinePoint { x: var_x, y: var_y };
+    }
+}
+
+impl SseDecode for crate::api::timeline_types::TimelineRequest {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_bookId = <String>::sse_decode(deserializer);
+        let mut var_includeChildren = <bool>::sse_decode(deserializer);
+        let mut var_zoom = <crate::api::timeline_types::TimelineZoom>::sse_decode(deserializer);
+        let mut var_group = <crate::api::timeline_types::TimelineGroup>::sse_decode(deserializer);
+        let mut var_collapsed = <Vec<String>>::sse_decode(deserializer);
+        let mut var_today = <i64>::sse_decode(deserializer);
+        let mut var_minDays = <u32>::sse_decode(deserializer);
+        return crate::api::timeline_types::TimelineRequest {
+            book_id: var_bookId,
+            include_children: var_includeChildren,
+            zoom: var_zoom,
+            group: var_group,
+            collapsed: var_collapsed,
+            today: var_today,
+            min_days: var_minDays,
+        };
+    }
+}
+
+impl SseDecode for crate::api::timeline_types::TimelineRow {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_kind = <crate::api::timeline_types::TimelineRowKind>::sse_decode(deserializer);
+        let mut var_y = <f32>::sse_decode(deserializer);
+        let mut var_height = <f32>::sse_decode(deserializer);
+        let mut var_key = <String>::sse_decode(deserializer);
+        let mut var_title = <String>::sse_decode(deserializer);
+        let mut var_groupCount = <u32>::sse_decode(deserializer);
+        let mut var_groupDone = <u32>::sse_decode(deserializer);
+        let mut var_collapsed = <bool>::sse_decode(deserializer);
+        let mut var_depth = <u32>::sse_decode(deserializer);
+        let mut var_bracket = <bool>::sse_decode(deserializer);
+        let mut var_foldable = <bool>::sse_decode(deserializer);
+        let mut var_foldCount = <u32>::sse_decode(deserializer);
+        let mut var_firstDay = <Option<i64>>::sse_decode(deserializer);
+        let mut var_lastDay = <Option<i64>>::sse_decode(deserializer);
+        let mut var_x = <f32>::sse_decode(deserializer);
+        let mut var_width = <f32>::sse_decode(deserializer);
+        let mut var_priorityRank = <Option<u32>>::sse_decode(deserializer);
+        let mut var_priorityLabel = <Option<String>>::sse_decode(deserializer);
+        let mut var_milestone = <bool>::sse_decode(deserializer);
+        let mut var_done = <bool>::sse_decode(deserializer);
+        let mut var_blocked = <bool>::sse_decode(deserializer);
+        let mut var_blockedBy = <Vec<String>>::sse_decode(deserializer);
+        let mut var_progressDone = <u32>::sse_decode(deserializer);
+        let mut var_progressTotal = <u32>::sse_decode(deserializer);
+        let mut var_color = <Option<u32>>::sse_decode(deserializer);
+        let mut var_bookId = <String>::sse_decode(deserializer);
+        return crate::api::timeline_types::TimelineRow {
+            kind: var_kind,
+            y: var_y,
+            height: var_height,
+            key: var_key,
+            title: var_title,
+            group_count: var_groupCount,
+            group_done: var_groupDone,
+            collapsed: var_collapsed,
+            depth: var_depth,
+            bracket: var_bracket,
+            foldable: var_foldable,
+            fold_count: var_foldCount,
+            first_day: var_firstDay,
+            last_day: var_lastDay,
+            x: var_x,
+            width: var_width,
+            priority_rank: var_priorityRank,
+            priority_label: var_priorityLabel,
+            milestone: var_milestone,
+            done: var_done,
+            blocked: var_blocked,
+            blocked_by: var_blockedBy,
+            progress_done: var_progressDone,
+            progress_total: var_progressTotal,
+            color: var_color,
+            book_id: var_bookId,
+        };
+    }
+}
+
+impl SseDecode for crate::api::timeline_types::TimelineRowKind {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => crate::api::timeline_types::TimelineRowKind::Group,
+            1 => crate::api::timeline_types::TimelineRowKind::Note,
+            _ => unreachable!("Invalid variant for TimelineRowKind: {}", inner),
+        };
+    }
+}
+
+impl SseDecode for crate::api::timeline_types::TimelineTick {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_x = <f32>::sse_decode(deserializer);
+        let mut var_width = <f32>::sse_decode(deserializer);
+        let mut var_label = <String>::sse_decode(deserializer);
+        let mut var_day = <i64>::sse_decode(deserializer);
+        let mut var_weekend = <bool>::sse_decode(deserializer);
+        return crate::api::timeline_types::TimelineTick {
+            x: var_x,
+            width: var_width,
+            label: var_label,
+            day: var_day,
+            weekend: var_weekend,
+        };
+    }
+}
+
+impl SseDecode for crate::api::timeline_types::TimelineTrayItem {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_noteId = <String>::sse_decode(deserializer);
+        let mut var_title = <String>::sse_decode(deserializer);
+        let mut var_priorityRank = <Option<u32>>::sse_decode(deserializer);
+        let mut var_priorityLabel = <Option<String>>::sse_decode(deserializer);
+        let mut var_color = <Option<u32>>::sse_decode(deserializer);
+        return crate::api::timeline_types::TimelineTrayItem {
+            note_id: var_noteId,
+            title: var_title,
+            priority_rank: var_priorityRank,
+            priority_label: var_priorityLabel,
+            color: var_color,
+        };
+    }
+}
+
+impl SseDecode for crate::api::timeline_types::TimelineZoom {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => crate::api::timeline_types::TimelineZoom::Week,
+            1 => crate::api::timeline_types::TimelineZoom::Month,
+            2 => crate::api::timeline_types::TimelineZoom::Quarter,
+            _ => unreachable!("Invalid variant for TimelineZoom: {}", inner),
         };
     }
 }
@@ -51698,1556 +52373,1571 @@ fn pde_ffi_dispatcher_primary_impl(
             rust_vec_len,
             data_len,
         ),
-        255 => wire__crate__api__library__KansoLibrary_mark_update_notice_fixed_impl(
+        255 => wire__crate__api__library__KansoLibrary_mark_plan_done_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        256 => wire__crate__api__library__KansoLibrary_mark_whats_new_seen_impl(
+        256 => wire__crate__api__library__KansoLibrary_mark_update_notice_fixed_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        258 => wire__crate__api__library__KansoLibrary_move_card_impl(
+        257 => wire__crate__api__library__KansoLibrary_mark_whats_new_seen_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        259 => wire__crate__api__library__KansoLibrary_move_scheduled_impl(
+        259 => wire__crate__api__library__KansoLibrary_move_card_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        260 => wire__crate__api__library__KansoLibrary_new_from_template_impl(
+        260 => wire__crate__api__library__KansoLibrary_move_plan_dates_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        261 => wire__crate__api__library__KansoLibrary_new_template_impl(
+        261 => wire__crate__api__library__KansoLibrary_move_scheduled_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        262 => wire__crate__api__library__KansoLibrary_note_impl(port, ptr, rust_vec_len, data_len),
-        263 => wire__crate__api__library__KansoLibrary_note_link_impl(
+        262 => wire__crate__api__library__KansoLibrary_new_from_template_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        264 => wire__crate__api__library__KansoLibrary_note_plan_impl(
+        263 => wire__crate__api__library__KansoLibrary_new_template_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        265 => wire__crate__api__library__KansoLibrary_note_word_goal_impl(
+        264 => wire__crate__api__library__KansoLibrary_note_impl(port, ptr, rust_vec_len, data_len),
+        265 => wire__crate__api__library__KansoLibrary_note_link_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        266 => wire__crate__api__library__KansoLibrary_note_writing_impl(
+        266 => wire__crate__api__library__KansoLibrary_note_plan_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        271 => wire__crate__api__library__KansoLibrary_notebooks_impl(
+        267 => wire__crate__api__library__KansoLibrary_note_word_goal_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        272 => wire__crate__api__library__KansoLibrary_open_impl(port, ptr, rust_vec_len, data_len),
-        273 => wire__crate__api__library__KansoLibrary_open_documents_impl(
+        268 => wire__crate__api__library__KansoLibrary_note_writing_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        274 => wire__crate__api__library__KansoLibrary_open_loops_impl(
+        273 => wire__crate__api__library__KansoLibrary_notebooks_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        275 => wire__crate__api__library__KansoLibrary_overdue_tasks_impl(
+        274 => wire__crate__api__library__KansoLibrary_open_impl(port, ptr, rust_vec_len, data_len),
+        275 => wire__crate__api__library__KansoLibrary_open_documents_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        276 => {
+        276 => wire__crate__api__library__KansoLibrary_open_loops_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        277 => wire__crate__api__library__KansoLibrary_overdue_tasks_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        278 => {
             wire__crate__api__library__KansoLibrary_overview_impl(port, ptr, rust_vec_len, data_len)
         }
-        277 => wire__crate__api__library__KansoLibrary_overview_create_meeting_note_impl(
+        279 => wire__crate__api__library__KansoLibrary_overview_create_meeting_note_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        278 => wire__crate__api__library__KansoLibrary_overview_dismiss_past_impl(
+        280 => wire__crate__api__library__KansoLibrary_overview_dismiss_past_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        279 => wire__crate__api__library__KansoLibrary_overview_hide_place_impl(
+        281 => wire__crate__api__library__KansoLibrary_overview_hide_place_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        280 => wire__crate__api__library__KansoLibrary_overview_link_meeting_note_impl(
+        282 => wire__crate__api__library__KansoLibrary_overview_link_meeting_note_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        281 => wire__crate__api__library__KansoLibrary_overview_put_calendar_events_impl(
+        283 => wire__crate__api__library__KansoLibrary_overview_put_calendar_events_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        283 => wire__crate__api__library__KansoLibrary_overview_snooze_waiting_impl(
+        285 => wire__crate__api__library__KansoLibrary_overview_snooze_waiting_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        284 => wire__crate__api__library__KansoLibrary_overview_today_impl(
+        286 => wire__crate__api__library__KansoLibrary_overview_today_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        285 => wire__crate__api__library__KansoLibrary_overview_week_impl(
+        287 => wire__crate__api__library__KansoLibrary_overview_week_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        288 => wire__crate__api__library__KansoLibrary_pdf_export_copy_impl(
+        290 => wire__crate__api__library__KansoLibrary_pdf_export_copy_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        290 => wire__crate__api__library__KansoLibrary_pdf_highlight_change_impl(
+        292 => wire__crate__api__library__KansoLibrary_pdf_highlight_change_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        291 => wire__crate__api__library__KansoLibrary_pdf_highlights_impl(
+        293 => wire__crate__api__library__KansoLibrary_pdf_highlights_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        292 => wire__crate__api__library__KansoLibrary_pdf_ink_clear_impl(
+        294 => wire__crate__api__library__KansoLibrary_pdf_ink_clear_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        294 => wire__crate__api__library__KansoLibrary_plan_note_choices_impl(
+        296 => wire__crate__api__library__KansoLibrary_plan_note_choices_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        295 => wire__crate__api__library__KansoLibrary_plan_settings_impl(
+        297 => wire__crate__api__library__KansoLibrary_plan_settings_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        296 => wire__crate__api__library__KansoLibrary_plan_usual_names_impl(
+        298 => wire__crate__api__library__KansoLibrary_plan_usual_names_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        298 => wire__crate__api__library__KansoLibrary_properties_impl(
+        300 => wire__crate__api__library__KansoLibrary_properties_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        299 => wire__crate__api__library__KansoLibrary_publisher_impl(
+        301 => wire__crate__api__library__KansoLibrary_publisher_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        300 => wire__crate__api__library__KansoLibrary_query_view_impl(
+        302 => wire__crate__api__library__KansoLibrary_query_view_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        304 => wire__crate__api__library__KansoLibrary_reminder_answer_impl(
+        306 => wire__crate__api__library__KansoLibrary_reminder_answer_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        305 => wire__crate__api__library__KansoLibrary_reminders_forget_impl(
+        307 => wire__crate__api__library__KansoLibrary_reminders_forget_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        306 => wire__crate__api__library__KansoLibrary_reminders_forget_future_impl(
+        308 => wire__crate__api__library__KansoLibrary_reminders_forget_future_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        307 => wire__crate__api__library__KansoLibrary_reminders_plan_impl(
+        309 => wire__crate__api__library__KansoLibrary_reminders_plan_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        308 => wire__crate__api__library__KansoLibrary_remove_blocker_impl(
+        310 => wire__crate__api__library__KansoLibrary_remove_blocker_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        309 => wire__crate__api__library__KansoLibrary_rename_notebook_impl(
+        311 => wire__crate__api__library__KansoLibrary_rename_notebook_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        310 => wire__crate__api__library__KansoLibrary_rename_tag_impl(
+        312 => wire__crate__api__library__KansoLibrary_rename_tag_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        312 => wire__crate__api__library__KansoLibrary_replace_apply_impl(
+        314 => wire__crate__api__library__KansoLibrary_replace_apply_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        313 => wire__crate__api__library__KansoLibrary_replace_preview_impl(
+        315 => wire__crate__api__library__KansoLibrary_replace_preview_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        314 => wire__crate__api__library__KansoLibrary_replace_undo_impl(
+        316 => wire__crate__api__library__KansoLibrary_replace_undo_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        315 => wire__crate__api__library__KansoLibrary_restore_version_impl(
+        317 => wire__crate__api__library__KansoLibrary_restore_version_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        316 => {
+        318 => {
             wire__crate__api__library__KansoLibrary_review_impl(port, ptr, rust_vec_len, data_len)
         }
-        317 => wire__crate__api__library__KansoLibrary_revisit_of_impl(
+        319 => wire__crate__api__library__KansoLibrary_revisit_of_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        319 => wire__crate__api__library__KansoLibrary_save_impl(port, ptr, rust_vec_len, data_len),
-        320 => wire__crate__api__library__KansoLibrary_save_drops_impl(
+        321 => wire__crate__api__library__KansoLibrary_save_impl(port, ptr, rust_vec_len, data_len),
+        322 => wire__crate__api__library__KansoLibrary_save_drops_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        321 => wire__crate__api__library__KansoLibrary_save_plan_impl(
+        323 => wire__crate__api__library__KansoLibrary_save_plan_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        322 => wire__crate__api__library__KansoLibrary_save_review_impl(
-            port,
-            ptr,
-            rust_vec_len,
-            data_len,
-        ),
-        323 => {
-            wire__crate__api__library__KansoLibrary_schedule_impl(port, ptr, rust_vec_len, data_len)
-        }
-        324 => wire__crate__api__library__KansoLibrary_schedule_date_keys_impl(
+        324 => wire__crate__api__library__KansoLibrary_save_review_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
         325 => {
+            wire__crate__api__library__KansoLibrary_schedule_impl(port, ptr, rust_vec_len, data_len)
+        }
+        326 => wire__crate__api__library__KansoLibrary_schedule_date_keys_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        327 => {
             wire__crate__api__library__KansoLibrary_search_impl(port, ptr, rust_vec_len, data_len)
         }
-        326 => wire__crate__api__library__KansoLibrary_set_board_group_impl(
+        328 => wire__crate__api__library__KansoLibrary_set_board_group_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        327 => wire__crate__api__library__KansoLibrary_set_board_order_impl(
+        329 => wire__crate__api__library__KansoLibrary_set_board_order_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        328 => wire__crate__api__library__KansoLibrary_set_board_show_unset_impl(
+        330 => wire__crate__api__library__KansoLibrary_set_board_show_unset_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        329 => wire__crate__api__library__KansoLibrary_set_brief_prefs_impl(
+        331 => wire__crate__api__library__KansoLibrary_set_brief_prefs_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        330 => wire__crate__api__library__KansoLibrary_set_daily_template_impl(
+        332 => wire__crate__api__library__KansoLibrary_set_daily_template_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        331 => wire__crate__api__library__KansoLibrary_set_default_word_goal_impl(
+        333 => wire__crate__api__library__KansoLibrary_set_default_word_goal_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        332 => wire__crate__api__library__KansoLibrary_set_note_word_goal_impl(
+        334 => wire__crate__api__library__KansoLibrary_set_note_word_goal_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        333 => wire__crate__api__library__KansoLibrary_set_notebook_color_impl(
+        335 => wire__crate__api__library__KansoLibrary_set_notebook_color_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        334 => wire__crate__api__library__KansoLibrary_set_notebook_icon_impl(
+        336 => wire__crate__api__library__KansoLibrary_set_notebook_icon_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        335 => wire__crate__api__library__KansoLibrary_set_revisit_impl(
+        337 => wire__crate__api__library__KansoLibrary_set_revisit_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        336 => wire__crate__api__library__KansoLibrary_set_tag_color_impl(
+        338 => wire__crate__api__library__KansoLibrary_set_tag_color_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        337 => {
+        339 => {
             wire__crate__api__library__KansoLibrary_set_task_impl(port, ptr, rust_vec_len, data_len)
         }
-        338 => wire__crate__api__library__KansoLibrary_set_task_linked_impl(
+        340 => wire__crate__api__library__KansoLibrary_set_task_linked_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        339 => wire__crate__api__library__KansoLibrary_set_tick_nested_impl(
+        341 => wire__crate__api__library__KansoLibrary_set_tick_nested_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        340 => wire__crate__api__library__KansoLibrary_set_voice_settings_impl(
+        342 => wire__crate__api__library__KansoLibrary_set_voice_settings_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        342 => {
+        344 => {
             wire__crate__api__library__KansoLibrary_sketch_impl(port, ptr, rust_vec_len, data_len)
         }
-        343 => wire__crate__api__library__KansoLibrary_sketch_insert_impl(
+        345 => wire__crate__api__library__KansoLibrary_sketch_insert_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        345 => wire__crate__api__library__KansoLibrary_stop_repeating_at_impl(
+        347 => wire__crate__api__library__KansoLibrary_stop_repeating_at_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        348 => wire__crate__api__library__KansoLibrary_tag_places_impl(
+        350 => wire__crate__api__library__KansoLibrary_tag_places_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        349 => wire__crate__api__library__KansoLibrary_tags_impl(port, ptr, rust_vec_len, data_len),
-        351 => wire__crate__api__library__KansoLibrary_task_would_cascade_impl(
+        351 => wire__crate__api__library__KansoLibrary_tags_impl(port, ptr, rust_vec_len, data_len),
+        353 => wire__crate__api__library__KansoLibrary_task_would_cascade_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        352 => {
+        354 => {
             wire__crate__api__library__KansoLibrary_tasks_impl(port, ptr, rust_vec_len, data_len)
         }
-        353 => wire__crate__api__library__KansoLibrary_templates_impl(
+        355 => wire__crate__api__library__KansoLibrary_templates_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        354 => wire__crate__api__library__KansoLibrary_templates_for_impl(
+        356 => wire__crate__api__library__KansoLibrary_templates_for_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        356 => wire__crate__api__library__KansoLibrary_tick_nested_impl(
+        358 => wire__crate__api__library__KansoLibrary_tick_nested_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        357 => wire__crate__api__library__KansoLibrary_today_note_impl(
+        359 => {
+            wire__crate__api__library__KansoLibrary_timeline_impl(port, ptr, rust_vec_len, data_len)
+        }
+        360 => wire__crate__api__library__KansoLibrary_today_note_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        358 => wire__crate__api__library__KansoLibrary_toggle_fold_impl(
+        361 => wire__crate__api__library__KansoLibrary_toggle_fold_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        359 => wire__crate__api__library__KansoLibrary_toggle_task_at_impl(
+        362 => wire__crate__api__library__KansoLibrary_toggle_task_at_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        360 => wire__crate__api__library__KansoLibrary_toggle_task_at_linked_impl(
+        363 => wire__crate__api__library__KansoLibrary_toggle_task_at_linked_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        361 => wire__crate__api__library__KansoLibrary_toggle_task_would_cascade_impl(
+        364 => wire__crate__api__library__KansoLibrary_toggle_task_would_cascade_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        362 => {
+        365 => {
             wire__crate__api__library__KansoLibrary_trash_impl(port, ptr, rust_vec_len, data_len)
         }
-        364 => wire__crate__api__library__KansoLibrary_undo_impl(port, ptr, rust_vec_len, data_len),
-        365 => wire__crate__api__library__KansoLibrary_update_notices_impl(
+        367 => wire__crate__api__library__KansoLibrary_undo_impl(port, ptr, rust_vec_len, data_len),
+        368 => wire__crate__api__library__KansoLibrary_update_notices_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        366 => wire__crate__api__library__KansoLibrary_visible_notebooks_impl(
+        369 => wire__crate__api__library__KansoLibrary_visible_notebooks_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        368 => wire__crate__api__library__KansoLibrary_voice_settings_impl(
+        371 => wire__crate__api__library__KansoLibrary_voice_settings_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        369 => wire__crate__api__library__KansoLibrary_whats_new_impl(
+        372 => wire__crate__api__library__KansoLibrary_whats_new_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        370 => wire__crate__api__library__KansoLibrary_word_goal_presets_impl(
+        373 => wire__crate__api__library__KansoLibrary_word_goal_presets_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        371 => wire__crate__api__linking__KansoLinking_backlinks_impl(
+        374 => wire__crate__api__linking__KansoLinking_backlinks_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        373 => wire__crate__api__linking__KansoLinking_link_mention_impl(
+        376 => wire__crate__api__linking__KansoLinking_link_mention_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        375 => {
+        378 => {
             wire__crate__api__linking__KansoLinking_palette_impl(port, ptr, rust_vec_len, data_len)
         }
-        376 => wire__crate__api__linking__KansoLinking_quick_open_impl(
+        379 => wire__crate__api__linking__KansoLinking_quick_open_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        377 => wire__crate__api__linking__KansoLinking_unlinked_mentions_impl(
+        380 => wire__crate__api__linking__KansoLinking_unlinked_mentions_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        378 => wire__crate__api__locks__KansoLocks_begin_biometric_enrollment_impl(
+        381 => wire__crate__api__locks__KansoLocks_begin_biometric_enrollment_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        379 => wire__crate__api__locks__KansoLocks_begin_biometric_unlock_impl(
+        382 => wire__crate__api__locks__KansoLocks_begin_biometric_unlock_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        380 => wire__crate__api__locks__KansoLocks_biometrics_on_impl(
+        383 => wire__crate__api__locks__KansoLocks_biometrics_on_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        381 => {
+        384 => {
             wire__crate__api__locks__KansoLocks_cancel_lock_impl(port, ptr, rust_vec_len, data_len)
         }
-        382 => wire__crate__api__locks__KansoLocks_change_password_impl(
+        385 => wire__crate__api__locks__KansoLocks_change_password_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        383 => wire__crate__api__locks__KansoLocks_files_migration_impl(
+        386 => wire__crate__api__locks__KansoLocks_files_migration_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        384 => wire__crate__api__locks__KansoLocks_finish_locking_impl(
+        387 => wire__crate__api__locks__KansoLocks_finish_locking_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        385 => wire__crate__api__locks__KansoLocks_interrupted_lock_impl(
+        388 => wire__crate__api__locks__KansoLocks_interrupted_lock_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        386 => wire__crate__api__locks__KansoLocks_is_note_unlocked_impl(
+        389 => wire__crate__api__locks__KansoLocks_is_note_unlocked_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        387 => {
+        390 => {
             wire__crate__api__locks__KansoLocks_is_unlocked_impl(port, ptr, rust_vec_len, data_len)
         }
-        388 => {
+        391 => {
             wire__crate__api__locks__KansoLocks_library_id_impl(port, ptr, rust_vec_len, data_len)
         }
-        389 => wire__crate__api__locks__KansoLocks_lock_impl(port, ptr, rust_vec_len, data_len),
-        390 => {
+        392 => wire__crate__api__locks__KansoLocks_lock_impl(port, ptr, rust_vec_len, data_len),
+        393 => {
             wire__crate__api__locks__KansoLocks_lock_events_impl(port, ptr, rust_vec_len, data_len)
         }
-        391 => wire__crate__api__locks__KansoLocks_lock_for_background_impl(
+        394 => wire__crate__api__locks__KansoLocks_lock_for_background_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        392 => {
+        395 => {
             wire__crate__api__locks__KansoLocks_lock_note_impl(port, ptr, rust_vec_len, data_len)
         }
-        393 => wire__crate__api__locks__KansoLocks_lock_note_with_session_impl(
+        396 => wire__crate__api__locks__KansoLocks_lock_note_with_session_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        394 => wire__crate__api__locks__KansoLocks_lock_notebook_impl(
+        397 => wire__crate__api__locks__KansoLocks_lock_notebook_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        395 => wire__crate__api__locks__KansoLocks_lock_progress_impl(
+        398 => wire__crate__api__locks__KansoLocks_lock_progress_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        396 => {
+        399 => {
             wire__crate__api__locks__KansoLocks_lock_status_impl(port, ptr, rust_vec_len, data_len)
         }
-        397 => wire__crate__api__locks__KansoLocks_note_lock_summary_impl(
+        400 => wire__crate__api__locks__KansoLocks_note_lock_summary_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        398 => wire__crate__api__locks__KansoLocks_notebook_is_open_impl(
+        401 => wire__crate__api__locks__KansoLocks_notebook_is_open_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        399 => wire__crate__api__locks__KansoLocks_notebook_lock_summary_impl(
+        402 => wire__crate__api__locks__KansoLocks_notebook_lock_summary_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        400 => wire__crate__api__locks__KansoLocks_postpone_files_migration_impl(
+        403 => wire__crate__api__locks__KansoLocks_postpone_files_migration_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        401 => wire__crate__api__locks__KansoLocks_remove_note_lock_impl(
+        404 => wire__crate__api__locks__KansoLocks_remove_note_lock_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        402 => wire__crate__api__locks__KansoLocks_remove_notebook_lock_impl(
+        405 => wire__crate__api__locks__KansoLocks_remove_notebook_lock_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        403 => wire__crate__api__locks__KansoLocks_seal_locked_attachments_impl(
+        406 => wire__crate__api__locks__KansoLocks_seal_locked_attachments_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        404 => wire__crate__api__locks__KansoLocks_take_copy_notice_impl(
+        407 => wire__crate__api__locks__KansoLocks_take_copy_notice_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        405 => wire__crate__api__locks__KansoLocks_take_seal_failure_notice_impl(
+        408 => wire__crate__api__locks__KansoLocks_take_seal_failure_notice_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        406 => wire__crate__api__locks__KansoLocks_take_sealed_files_notice_impl(
+        409 => wire__crate__api__locks__KansoLocks_take_sealed_files_notice_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        407 => wire__crate__api__locks__KansoLocks_turn_off_biometrics_impl(
+        410 => wire__crate__api__locks__KansoLocks_turn_off_biometrics_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        408 => wire__crate__api__locks__KansoLocks_undo_files_migration_impl(
+        411 => wire__crate__api__locks__KansoLocks_undo_files_migration_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        409 => {
+        412 => {
             wire__crate__api__locks__KansoLocks_undo_locking_impl(port, ptr, rust_vec_len, data_len)
         }
-        410 => wire__crate__api__locks__KansoLocks_unlock_impl(port, ptr, rust_vec_len, data_len),
-        411 => {
+        413 => wire__crate__api__locks__KansoLocks_unlock_impl(port, ptr, rust_vec_len, data_len),
+        414 => {
             wire__crate__api__locks__KansoLocks_unlock_note_impl(port, ptr, rust_vec_len, data_len)
         }
-        412 => wire__crate__api__locks__KansoLocks_unlock_notebook_impl(
+        415 => wire__crate__api__locks__KansoLocks_unlock_notebook_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        413 => wire__crate__api__metrics__KansoMetrics_end_session_impl(
-            port,
-            ptr,
-            rust_vec_len,
-            data_len,
-        ),
-        414 => {
-            wire__crate__api__metrics__KansoMetrics_launched_impl(port, ptr, rust_vec_len, data_len)
-        }
-        415 => wire__crate__api__metrics__KansoMetrics_mark_notice_seen_impl(
-            port,
-            ptr,
-            rust_vec_len,
-            data_len,
-        ),
-        416 => wire__crate__api__metrics__KansoMetrics_notice_seen_impl(
+        416 => wire__crate__api__metrics__KansoMetrics_end_session_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
         417 => {
+            wire__crate__api__metrics__KansoMetrics_launched_impl(port, ptr, rust_vec_len, data_len)
+        }
+        418 => wire__crate__api__metrics__KansoMetrics_mark_notice_seen_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        419 => wire__crate__api__metrics__KansoMetrics_notice_seen_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        420 => {
             wire__crate__api__metrics__KansoMetrics_record_impl(port, ptr, rust_vec_len, data_len)
         }
-        418 => {
+        421 => {
             wire__crate__api__metrics__KansoMetrics_send_due_impl(port, ptr, rust_vec_len, data_len)
         }
-        419 => wire__crate__api__notebook_home__KansoNotebookHome_after_move_impl(
+        422 => wire__crate__api__notebook_home__KansoNotebookHome_after_move_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        420 => wire__crate__api__notebook_home__KansoNotebookHome_candidates_impl(
+        423 => wire__crate__api__notebook_home__KansoNotebookHome_candidates_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        421 => wire__crate__api__notebook_home__KansoNotebookHome_card_impl(
+        424 => wire__crate__api__notebook_home__KansoNotebookHome_card_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        422 => wire__crate__api__notebook_home__KansoNotebookHome_choose_home_impl(
+        425 => wire__crate__api__notebook_home__KansoNotebookHome_choose_home_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        423 => wire__crate__api__notebook_home__KansoNotebookHome_clear_home_impl(
+        426 => wire__crate__api__notebook_home__KansoNotebookHome_clear_home_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        424 => wire__crate__api__notebook_home__KansoNotebookHome_copy_into_home_impl(
+        427 => wire__crate__api__notebook_home__KansoNotebookHome_copy_into_home_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        425 => wire__crate__api__notebook_home__KansoNotebookHome_customise_impl(
+        428 => wire__crate__api__notebook_home__KansoNotebookHome_customise_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        426 => wire__crate__api__notebook_home__KansoNotebookHome_hide_impl(
+        429 => wire__crate__api__notebook_home__KansoNotebookHome_hide_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        427 => wire__crate__api__notebook_home__KansoNotebookHome_map_impl(
+        430 => wire__crate__api__notebook_home__KansoNotebookHome_map_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        428 => wire__crate__api__notebook_home__KansoNotebookHome_new_home_impl(
+        431 => wire__crate__api__notebook_home__KansoNotebookHome_new_home_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        429 => wire__crate__api__notebook_home__KansoNotebookHome_not_right_impl(
+        432 => wire__crate__api__notebook_home__KansoNotebookHome_not_right_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        430 => wire__crate__api__notebook_home__KansoNotebookHome_open_impl(
+        433 => wire__crate__api__notebook_home__KansoNotebookHome_open_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        431 => wire__crate__api__notebook_home__KansoNotebookHome_pin_impl(
+        434 => wire__crate__api__notebook_home__KansoNotebookHome_pin_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        432 => wire__crate__api__notebook_home__KansoNotebookHome_refresh_all_impl(
+        435 => wire__crate__api__notebook_home__KansoNotebookHome_refresh_all_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        433 => wire__crate__api__notebook_home__KansoNotebookHome_refresh_section_impl(
+        436 => wire__crate__api__notebook_home__KansoNotebookHome_refresh_section_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        434 => wire__crate__api__notebook_home__KansoNotebookHome_reset_layout_impl(
+        437 => wire__crate__api__notebook_home__KansoNotebookHome_reset_layout_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        435 => wire__crate__api__notebook_home__KansoNotebookHome_section_markdown_impl(
+        438 => wire__crate__api__notebook_home__KansoNotebookHome_section_markdown_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        436 => wire__crate__api__notebook_home__KansoNotebookHome_sections_impl(
+        439 => wire__crate__api__notebook_home__KansoNotebookHome_sections_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        437 => wire__crate__api__notebook_home__KansoNotebookHome_set_settings_impl(
+        440 => wire__crate__api__notebook_home__KansoNotebookHome_set_settings_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        438 => wire__crate__api__notebook_home__KansoNotebookHome_settings_impl(
+        441 => wire__crate__api__notebook_home__KansoNotebookHome_settings_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        439 => wire__crate__api__notebook_home__KansoNotebookHome_show_all_impl(
+        442 => wire__crate__api__notebook_home__KansoNotebookHome_show_all_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        440 => wire__crate__api__notebook_home__KansoNotebookHome_show_hidden_impl(
+        443 => wire__crate__api__notebook_home__KansoNotebookHome_show_hidden_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        441 => wire__crate__api__notebook_home__KansoNotebookHome_words_impl(
+        444 => wire__crate__api__notebook_home__KansoNotebookHome_words_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        442 => wire__crate__api__pdf__KansoPdfReader_add_highlight_impl(
+        445 => wire__crate__api__pdf__KansoPdfReader_add_highlight_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        443 => wire__crate__api__pdf__KansoPdfReader_add_ink_stroke_impl(
+        446 => wire__crate__api__pdf__KansoPdfReader_add_ink_stroke_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        445 => wire__crate__api__pdf__KansoPdfReader_extend_impl(port, ptr, rust_vec_len, data_len),
-        446 => wire__crate__api__pdf__KansoPdfReader_find_impl(port, ptr, rust_vec_len, data_len),
-        447 => {
+        448 => wire__crate__api__pdf__KansoPdfReader_extend_impl(port, ptr, rust_vec_len, data_len),
+        449 => wire__crate__api__pdf__KansoPdfReader_find_impl(port, ptr, rust_vec_len, data_len),
+        450 => {
             wire__crate__api__pdf__KansoPdfReader_line_at_impl(port, ptr, rust_vec_len, data_len)
         }
-        448 => wire__crate__api__pdf__KansoPdfReader_render_impl(port, ptr, rust_vec_len, data_len),
-        449 => wire__crate__api__pdf__KansoPdfReader_select_impl(port, ptr, rust_vec_len, data_len),
-        450 => {
+        451 => wire__crate__api__pdf__KansoPdfReader_render_impl(port, ptr, rust_vec_len, data_len),
+        452 => wire__crate__api__pdf__KansoPdfReader_select_impl(port, ptr, rust_vec_len, data_len),
+        453 => {
             wire__crate__api__pdf__KansoPdfReader_word_at_impl(port, ptr, rust_vec_len, data_len)
         }
-        451 => wire__crate__api__pdf__KansoPdf_marks_impl(port, ptr, rust_vec_len, data_len),
-        452 => wire__crate__api__pdf__KansoPdf_open_impl(port, ptr, rust_vec_len, data_len),
-        453 => {
+        454 => wire__crate__api__pdf__KansoPdf_marks_impl(port, ptr, rust_vec_len, data_len),
+        455 => wire__crate__api__pdf__KansoPdf_open_impl(port, ptr, rust_vec_len, data_len),
+        456 => {
             wire__crate__api__people__KansoPeople_add_alias_impl(port, ptr, rust_vec_len, data_len)
         }
-        454 => wire__crate__api__people__KansoPeople_confirm_alias_impl(
+        457 => wire__crate__api__people__KansoPeople_confirm_alias_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        455 => wire__crate__api__people__KansoPeople_copy_into_note_impl(
+        458 => wire__crate__api__people__KansoPeople_copy_into_note_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        456 => wire__crate__api__people__KansoPeople_create_impl(port, ptr, rust_vec_len, data_len),
-        457 => wire__crate__api__people__KansoPeople_detect_impl(port, ptr, rust_vec_len, data_len),
-        458 => wire__crate__api__people__KansoPeople_detect_with_ai_impl(
+        459 => wire__crate__api__people__KansoPeople_create_impl(port, ptr, rust_vec_len, data_len),
+        460 => wire__crate__api__people__KansoPeople_detect_impl(port, ptr, rust_vec_len, data_len),
+        461 => wire__crate__api__people__KansoPeople_detect_with_ai_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        459 => {
+        462 => {
             wire__crate__api__people__KansoPeople_dismiss_impl(port, ptr, rust_vec_len, data_len)
         }
-        460 => {
+        463 => {
             wire__crate__api__people__KansoPeople_dismissed_impl(port, ptr, rust_vec_len, data_len)
         }
-        461 => wire__crate__api__people__KansoPeople_hide_impl(port, ptr, rust_vec_len, data_len),
-        462 => wire__crate__api__people__KansoPeople_merge_impl(port, ptr, rust_vec_len, data_len),
-        463 => {
+        464 => wire__crate__api__people__KansoPeople_hide_impl(port, ptr, rust_vec_len, data_len),
+        465 => wire__crate__api__people__KansoPeople_merge_impl(port, ptr, rust_vec_len, data_len),
+        466 => {
             wire__crate__api__people__KansoPeople_not_right_impl(port, ptr, rust_vec_len, data_len)
         }
-        464 => wire__crate__api__people__KansoPeople_page_impl(port, ptr, rust_vec_len, data_len),
-        465 => wire__crate__api__people__KansoPeople_pages_impl(port, ptr, rust_vec_len, data_len),
-        466 => wire__crate__api__people__KansoPeople_pin_impl(port, ptr, rust_vec_len, data_len),
-        467 => wire__crate__api__people__KansoPeople_refresh_all_impl(
+        467 => wire__crate__api__people__KansoPeople_page_impl(port, ptr, rust_vec_len, data_len),
+        468 => wire__crate__api__people__KansoPeople_pages_impl(port, ptr, rust_vec_len, data_len),
+        469 => wire__crate__api__people__KansoPeople_pin_impl(port, ptr, rust_vec_len, data_len),
+        470 => wire__crate__api__people__KansoPeople_refresh_all_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        468 => wire__crate__api__people__KansoPeople_refresh_section_impl(
+        471 => wire__crate__api__people__KansoPeople_refresh_section_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        469 => wire__crate__api__people__KansoPeople_section_markdown_impl(
+        472 => wire__crate__api__people__KansoPeople_section_markdown_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        470 => wire__crate__api__people__KansoPeople_set_settings_impl(
+        473 => wire__crate__api__people__KansoPeople_set_settings_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        471 => {
+        474 => {
             wire__crate__api__people__KansoPeople_settings_impl(port, ptr, rust_vec_len, data_len)
         }
-        472 => {
+        475 => {
             wire__crate__api__people__KansoPeople_show_all_impl(port, ptr, rust_vec_len, data_len)
         }
-        473 => wire__crate__api__people__KansoPeople_show_hidden_impl(
+        476 => wire__crate__api__people__KansoPeople_show_hidden_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        474 => wire__crate__api__people__KansoPeople_status_impl(port, ptr, rust_vec_len, data_len),
-        475 => wire__crate__api__people__KansoPeople_suggest_again_impl(
+        477 => wire__crate__api__people__KansoPeople_status_impl(port, ptr, rust_vec_len, data_len),
+        478 => wire__crate__api__people__KansoPeople_suggest_again_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        476 => wire__crate__api__people__KansoPeople_suggestions_impl(
+        479 => wire__crate__api__people__KansoPeople_suggestions_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        485 => wire__crate__api__player__KansoPlayers_note_recording_impl(
+        488 => wire__crate__api__player__KansoPlayers_note_recording_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        486 => wire__crate__api__player__KansoPlayers_open_impl(port, ptr, rust_vec_len, data_len),
-        488 => wire__crate__api__publish__KansoPublisher_expiry_options_impl(
+        489 => wire__crate__api__player__KansoPlayers_open_impl(port, ptr, rust_vec_len, data_len),
+        491 => wire__crate__api__publish__KansoPublisher_expiry_options_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        489 => {
+        492 => {
             wire__crate__api__publish__KansoPublisher_note_impl(port, ptr, rust_vec_len, data_len)
         }
-        490 => wire__crate__api__publish__KansoPublisher_notebook_impl(
+        493 => wire__crate__api__publish__KansoPublisher_notebook_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        491 => wire__crate__api__publish__KansoPublisher_publish_note_impl(
+        494 => wire__crate__api__publish__KansoPublisher_publish_note_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        492 => wire__crate__api__publish__KansoPublisher_publish_notebook_impl(
+        495 => wire__crate__api__publish__KansoPublisher_publish_notebook_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        493 => wire__crate__api__publish__KansoPublisher_unpublish_note_impl(
+        496 => wire__crate__api__publish__KansoPublisher_unpublish_note_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        494 => wire__crate__api__publish__KansoPublisher_unpublish_notebook_impl(
+        497 => wire__crate__api__publish__KansoPublisher_unpublish_notebook_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        495 => wire__crate__api__recording__KansoRecorder_discard_found_impl(
+        498 => wire__crate__api__recording__KansoRecorder_discard_found_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        496 => {
+        499 => {
             wire__crate__api__recording__KansoRecorder_found_impl(port, ptr, rust_vec_len, data_len)
         }
-        497 => wire__crate__api__recording__KansoRecorder_recover_impl(
+        500 => wire__crate__api__recording__KansoRecorder_recover_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        498 => {
+        501 => {
             wire__crate__api__recording__KansoRecorder_start_impl(port, ptr, rust_vec_len, data_len)
         }
-        499 => wire__crate__api__recording_speakers__KansoRecordingSpeakers_names_impl(
+        502 => wire__crate__api__recording_speakers__KansoRecordingSpeakers_names_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        500 => wire__crate__api__recording_speakers__KansoRecordingSpeakers_rename_impl(
+        503 => wire__crate__api__recording_speakers__KansoRecordingSpeakers_rename_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        501 => wire__crate__api__recording_summary__KansoRecordingSummary_apply_impl(
+        504 => wire__crate__api__recording_summary__KansoRecordingSummary_apply_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        502 => wire__crate__api__recording_summary__KansoRecordingSummary_offer_impl(
+        505 => wire__crate__api__recording_summary__KansoRecordingSummary_offer_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        503 => wire__crate__api__recording_summary__KansoRecordingSummary_summarize_impl(
+        506 => wire__crate__api__recording_summary__KansoRecordingSummary_summarize_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        504 => wire__crate__api__recording__KansoRecording_discard_impl(
+        507 => wire__crate__api__recording__KansoRecording_discard_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        508 => {
+        511 => {
             wire__crate__api__recording__KansoRecording_stop_impl(port, ptr, rust_vec_len, data_len)
         }
-        509 => wire__crate__api__renderer__KansoRenderer_builtin_theme_tokens_impl(
+        512 => wire__crate__api__renderer__KansoRenderer_builtin_theme_tokens_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        510 => wire__crate__api__renderer__KansoRenderer_builtin_themes_impl(
+        513 => wire__crate__api__renderer__KansoRenderer_builtin_themes_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        511 => wire__crate__api__renderer__KansoRenderer_code_block_impl(
+        514 => wire__crate__api__renderer__KansoRenderer_code_block_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        512 => wire__crate__api__renderer__KansoRenderer_diagram_renderer_impl(
+        515 => wire__crate__api__renderer__KansoRenderer_diagram_renderer_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        513 => wire__crate__api__renderer__KansoRenderer_diagram_svg_impl(
+        516 => wire__crate__api__renderer__KansoRenderer_diagram_svg_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        514 => wire__crate__api__renderer__KansoRenderer_highlight_impl(
+        517 => wire__crate__api__renderer__KansoRenderer_highlight_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        515 => wire__crate__api__renderer__KansoRenderer_icon_theme_icons_impl(
+        518 => wire__crate__api__renderer__KansoRenderer_icon_theme_icons_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        516 => wire__crate__api__renderer__KansoRenderer_icon_themes_impl(
+        519 => wire__crate__api__renderer__KansoRenderer_icon_themes_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        517 => wire__crate__api__renderer__KansoRenderer_link_target_impl(
+        520 => wire__crate__api__renderer__KansoRenderer_link_target_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        518 => wire__crate__api__renderer__KansoRenderer_math_svg_impl(
+        521 => wire__crate__api__renderer__KansoRenderer_math_svg_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        519 => wire__crate__api__renderer__KansoRenderer_page_html_impl(
+        522 => wire__crate__api__renderer__KansoRenderer_page_html_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        520 => wire__crate__api__renderer__KansoRenderer_page_pdf_impl(
+        523 => wire__crate__api__renderer__KansoRenderer_page_pdf_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        521 => wire__crate__api__renderer__KansoRenderer_preview_blocks_impl(
+        524 => wire__crate__api__renderer__KansoRenderer_preview_blocks_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        522 => wire__crate__api__renderer__KansoRenderer_preview_blocks_for_text_impl(
+        525 => wire__crate__api__renderer__KansoRenderer_preview_blocks_for_text_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        523 => wire__crate__api__renderer__KansoRenderer_preview_html_impl(
+        526 => wire__crate__api__renderer__KansoRenderer_preview_html_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        524 => wire__crate__api__renderer__KansoRenderer_preview_html_with_impl(
+        527 => wire__crate__api__renderer__KansoRenderer_preview_html_with_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        525 => wire__crate__api__renderer__KansoRenderer_set_diagram_renderer_impl(
+        528 => wire__crate__api__renderer__KansoRenderer_set_diagram_renderer_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        526 => wire__crate__api__renderer__KansoRenderer_set_fonts_impl(
+        529 => wire__crate__api__renderer__KansoRenderer_set_fonts_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        527 => wire__crate__api__renderer__KansoRenderer_styled_runs_impl(
+        530 => wire__crate__api__renderer__KansoRenderer_styled_runs_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        528 => wire__crate__api__renderer__KansoRenderer_theme_tokens_impl(
+        531 => wire__crate__api__renderer__KansoRenderer_theme_tokens_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        529 => wire__crate__api__shared__KansoShared_accept_impl(port, ptr, rust_vec_len, data_len),
-        530 => wire__crate__api__shared__KansoShared_accept_book_impl(
+        532 => wire__crate__api__shared__KansoShared_accept_impl(port, ptr, rust_vec_len, data_len),
+        533 => wire__crate__api__shared__KansoShared_accept_book_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        531 => wire__crate__api__shared__KansoShared_accept_new_key_impl(
+        534 => wire__crate__api__shared__KansoShared_accept_new_key_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        532 => wire__crate__api__shared__KansoShared_add_comment_impl(
+        535 => wire__crate__api__shared__KansoShared_add_comment_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        533 => wire__crate__api__shared__KansoShared_approve_request_impl(
+        536 => wire__crate__api__shared__KansoShared_approve_request_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        534 => {
+        537 => {
             wire__crate__api__shared__KansoShared_book_edits_impl(port, ptr, rust_vec_len, data_len)
         }
-        535 => {
+        538 => {
             wire__crate__api__shared__KansoShared_book_info_impl(port, ptr, rust_vec_len, data_len)
         }
-        536 => wire__crate__api__shared__KansoShared_book_invitations_impl(
+        539 => wire__crate__api__shared__KansoShared_book_invitations_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        537 => wire__crate__api__shared__KansoShared_book_progress_impl(
+        540 => wire__crate__api__shared__KansoShared_book_progress_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        538 => wire__crate__api__shared__KansoShared_book_status_impl(
-            port,
-            ptr,
-            rust_vec_len,
-            data_len,
-        ),
-        541 => {
-            wire__crate__api__shared__KansoShared_can_share_impl(port, ptr, rust_vec_len, data_len)
-        }
-        542 => wire__crate__api__shared__KansoShared_can_share_book_impl(
-            port,
-            ptr,
-            rust_vec_len,
-            data_len,
-        ),
-        543 => wire__crate__api__shared__KansoShared_cancel_link_impl(
+        541 => wire__crate__api__shared__KansoShared_book_status_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
         544 => {
+            wire__crate__api__shared__KansoShared_can_share_impl(port, ptr, rust_vec_len, data_len)
+        }
+        545 => wire__crate__api__shared__KansoShared_can_share_book_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        546 => wire__crate__api__shared__KansoShared_cancel_link_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        547 => {
             wire__crate__api__shared__KansoShared_close_live_impl(port, ptr, rust_vec_len, data_len)
         }
-        545 => {
+        548 => {
             wire__crate__api__shared__KansoShared_comments_impl(port, ptr, rust_vec_len, data_len)
         }
-        546 => wire__crate__api__shared__KansoShared_comments_band_impl(
+        549 => wire__crate__api__shared__KansoShared_comments_band_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        547 => wire__crate__api__shared__KansoShared_create_link_impl(
+        550 => wire__crate__api__shared__KansoShared_create_link_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        548 => {
+        551 => {
             wire__crate__api__shared__KansoShared_decline_impl(port, ptr, rust_vec_len, data_len)
         }
-        549 => wire__crate__api__shared__KansoShared_decline_book_impl(
+        552 => wire__crate__api__shared__KansoShared_decline_book_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        550 => wire__crate__api__shared__KansoShared_decline_request_impl(
+        553 => wire__crate__api__shared__KansoShared_decline_request_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        551 => wire__crate__api__shared__KansoShared_delete_comment_impl(
+        554 => wire__crate__api__shared__KansoShared_delete_comment_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        552 => wire__crate__api__shared__KansoShared_dismiss_problems_impl(
+        555 => wire__crate__api__shared__KansoShared_dismiss_problems_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        553 => wire__crate__api__shared__KansoShared_edit_comment_impl(
+        556 => wire__crate__api__shared__KansoShared_edit_comment_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        554 => wire__crate__api__shared__KansoShared_events_impl(port, ptr, rust_vec_len, data_len),
-        555 => wire__crate__api__shared__KansoShared_info_impl(port, ptr, rust_vec_len, data_len),
-        556 => wire__crate__api__shared__KansoShared_invitations_impl(
+        557 => wire__crate__api__shared__KansoShared_events_impl(port, ptr, rust_vec_len, data_len),
+        558 => wire__crate__api__shared__KansoShared_info_impl(port, ptr, rust_vec_len, data_len),
+        559 => wire__crate__api__shared__KansoShared_invitations_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        557 => wire__crate__api__shared__KansoShared_invite_impl(port, ptr, rust_vec_len, data_len),
-        558 => wire__crate__api__shared__KansoShared_invite_to_book_impl(
+        560 => wire__crate__api__shared__KansoShared_invite_impl(port, ptr, rust_vec_len, data_len),
+        561 => wire__crate__api__shared__KansoShared_invite_to_book_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        559 => wire__crate__api__shared__KansoShared_join_impl(port, ptr, rust_vec_len, data_len),
-        560 => wire__crate__api__shared__KansoShared_leave_impl(port, ptr, rust_vec_len, data_len),
-        561 => {
+        562 => wire__crate__api__shared__KansoShared_join_impl(port, ptr, rust_vec_len, data_len),
+        563 => wire__crate__api__shared__KansoShared_leave_impl(port, ptr, rust_vec_len, data_len),
+        564 => {
             wire__crate__api__shared__KansoShared_leave_book_impl(port, ptr, rust_vec_len, data_len)
         }
-        562 => wire__crate__api__shared__KansoShared_live_status_impl(
+        565 => wire__crate__api__shared__KansoShared_live_status_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        563 => wire__crate__api__shared__KansoShared_lookup_person_impl(
+        566 => wire__crate__api__shared__KansoShared_lookup_person_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        564 => wire__crate__api__shared__KansoShared_open_comments_impl(
+        567 => wire__crate__api__shared__KansoShared_open_comments_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        565 => {
+        568 => {
             wire__crate__api__shared__KansoShared_open_live_impl(port, ptr, rust_vec_len, data_len)
         }
-        566 => wire__crate__api__shared__KansoShared_remove_impl(port, ptr, rust_vec_len, data_len),
-        567 => wire__crate__api__shared__KansoShared_remove_from_book_impl(
+        569 => wire__crate__api__shared__KansoShared_remove_impl(port, ptr, rust_vec_len, data_len),
+        570 => wire__crate__api__shared__KansoShared_remove_from_book_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        568 => wire__crate__api__shared__KansoShared_resolve_comment_impl(
+        571 => wire__crate__api__shared__KansoShared_resolve_comment_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        569 => wire__crate__api__shared__KansoShared_set_book_role_impl(
+        572 => wire__crate__api__shared__KansoShared_set_book_role_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        570 => {
+        573 => {
             wire__crate__api__shared__KansoShared_set_role_impl(port, ptr, rust_vec_len, data_len)
         }
-        571 => wire__crate__api__shared__KansoShared_share_impl(port, ptr, rust_vec_len, data_len),
-        572 => {
+        574 => wire__crate__api__shared__KansoShared_share_impl(port, ptr, rust_vec_len, data_len),
+        575 => {
             wire__crate__api__shared__KansoShared_share_book_impl(port, ptr, rust_vec_len, data_len)
         }
-        573 => wire__crate__api__shared__KansoShared_shared_books_impl(
+        576 => wire__crate__api__shared__KansoShared_shared_books_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        574 => wire__crate__api__shared__KansoShared_stop_impl(port, ptr, rust_vec_len, data_len),
-        575 => {
+        577 => wire__crate__api__shared__KansoShared_stop_impl(port, ptr, rust_vec_len, data_len),
+        578 => {
             wire__crate__api__shared__KansoShared_stop_book_impl(port, ptr, rust_vec_len, data_len)
         }
-        576 => wire__crate__api__shared__KansoShared_sync_shared_impl(
+        579 => wire__crate__api__shared__KansoShared_sync_shared_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        577 => wire__crate__api__shared__KansoShared_verify_person_impl(
+        580 => wire__crate__api__shared__KansoShared_verify_person_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        578 => {
+        581 => {
             wire__crate__api__sync__KansoSync_check_server_impl(port, ptr, rust_vec_len, data_len)
         }
-        579 => {
+        582 => {
             wire__crate__api__sync__KansoSync_default_server_impl(port, ptr, rust_vec_len, data_len)
         }
-        583 => {
+        586 => {
             wire__crate__api__sync__KansoSync_push_enabled_impl(port, ptr, rust_vec_len, data_len)
         }
-        584 => {
+        587 => {
             wire__crate__api__sync__KansoSync_refresh_push_impl(port, ptr, rust_vec_len, data_len)
         }
-        585 => {
+        588 => {
             wire__crate__api__sync__KansoSync_set_foreground_impl(port, ptr, rust_vec_len, data_len)
         }
-        586 => wire__crate__api__sync__KansoSync_set_push_enabled_impl(
+        589 => wire__crate__api__sync__KansoSync_set_push_enabled_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        587 => {
+        590 => {
             wire__crate__api__sync__KansoSync_set_push_token_impl(port, ptr, rust_vec_len, data_len)
         }
-        588 => {
+        591 => {
             wire__crate__api__sync__KansoSync_set_settings_impl(port, ptr, rust_vec_len, data_len)
         }
-        589 => wire__crate__api__sync__KansoSync_settings_impl(port, ptr, rust_vec_len, data_len),
-        590 => wire__crate__api__sync__KansoSync_sign_in_password_impl(
+        592 => wire__crate__api__sync__KansoSync_settings_impl(port, ptr, rust_vec_len, data_len),
+        593 => wire__crate__api__sync__KansoSync_sign_in_password_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        591 => wire__crate__api__sync__KansoSync_sign_out_impl(port, ptr, rust_vec_len, data_len),
-        592 => wire__crate__api__sync__KansoSync_status_impl(port, ptr, rust_vec_len, data_len),
-        594 => {
+        594 => wire__crate__api__sync__KansoSync_sign_out_impl(port, ptr, rust_vec_len, data_len),
+        595 => wire__crate__api__sync__KansoSync_status_impl(port, ptr, rust_vec_len, data_len),
+        597 => {
             wire__crate__api__sync__KansoSync_status_stream_impl(port, ptr, rust_vec_len, data_len)
         }
-        595 => wire__crate__api__sync__KansoSync_sync_now_impl(port, ptr, rust_vec_len, data_len),
-        596 => wire__crate__api__themes__KansoThemes_fit_impl(port, ptr, rust_vec_len, data_len),
-        597 => wire__crate__api__themes__KansoThemes_icon_themes_impl(
+        598 => wire__crate__api__sync__KansoSync_sync_now_impl(port, ptr, rust_vec_len, data_len),
+        599 => wire__crate__api__themes__KansoThemes_fit_impl(port, ptr, rust_vec_len, data_len),
+        600 => wire__crate__api__themes__KansoThemes_icon_themes_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        598 => wire__crate__api__themes__KansoThemes_import_impl(port, ptr, rust_vec_len, data_len),
-        599 => wire__crate__api__themes__KansoThemes_import_icon_theme_impl(
+        601 => wire__crate__api__themes__KansoThemes_import_impl(port, ptr, rust_vec_len, data_len),
+        602 => wire__crate__api__themes__KansoThemes_import_icon_theme_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        600 => wire__crate__api__themes__KansoThemes_list_impl(port, ptr, rust_vec_len, data_len),
-        601 => {
+        603 => wire__crate__api__themes__KansoThemes_list_impl(port, ptr, rust_vec_len, data_len),
+        604 => {
             wire__crate__api__themes__KansoThemes_notices_impl(port, ptr, rust_vec_len, data_len)
         }
-        602 => wire__crate__api__themes__KansoThemes_styled_runs_impl(
+        605 => wire__crate__api__themes__KansoThemes_styled_runs_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        603 => wire__crate__api__triage__KansoTriage_card_impl(port, ptr, rust_vec_len, data_len),
-        604 => wire__crate__api__triage__KansoTriage_cards_impl(port, ptr, rust_vec_len, data_len),
-        605 => wire__crate__api__triage__KansoTriage_file_impl(port, ptr, rust_vec_len, data_len),
-        606 => wire__crate__api__triage__KansoTriage_plan_impl(port, ptr, rust_vec_len, data_len),
-        607 => wire__crate__api__triage__KansoTriage_refine_impl(port, ptr, rust_vec_len, data_len),
-        608 => wire__crate__api__triage__KansoTriage_reject_impl(port, ptr, rust_vec_len, data_len),
-        609 => {
+        606 => wire__crate__api__triage__KansoTriage_card_impl(port, ptr, rust_vec_len, data_len),
+        607 => wire__crate__api__triage__KansoTriage_cards_impl(port, ptr, rust_vec_len, data_len),
+        608 => wire__crate__api__triage__KansoTriage_file_impl(port, ptr, rust_vec_len, data_len),
+        609 => wire__crate__api__triage__KansoTriage_plan_impl(port, ptr, rust_vec_len, data_len),
+        610 => wire__crate__api__triage__KansoTriage_refine_impl(port, ptr, rust_vec_len, data_len),
+        611 => wire__crate__api__triage__KansoTriage_reject_impl(port, ptr, rust_vec_len, data_len),
+        612 => {
             wire__crate__api__triage__KansoTriage_resolve_impl(port, ptr, rust_vec_len, data_len)
         }
-        610 => wire__crate__api__triage__KansoTriage_set_settings_impl(
+        613 => wire__crate__api__triage__KansoTriage_set_settings_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        611 => {
+        614 => {
             wire__crate__api__triage__KansoTriage_settings_impl(port, ptr, rust_vec_len, data_len)
         }
-        612 => wire__crate__api__triage__KansoTriage_status_impl(port, ptr, rust_vec_len, data_len),
-        613 => {
+        615 => wire__crate__api__triage__KansoTriage_status_impl(port, ptr, rust_vec_len, data_len),
+        616 => {
             wire__crate__api__triage__KansoTriage_unreject_impl(port, ptr, rust_vec_len, data_len)
         }
-        614 => wire__crate__api__voice_capture__KansoVoiceCapture_discard_drop_impl(
+        617 => wire__crate__api__voice_capture__KansoVoiceCapture_discard_drop_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        615 => wire__crate__api__voice_capture__KansoVoiceCapture_drops_impl(
+        618 => wire__crate__api__voice_capture__KansoVoiceCapture_drops_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        616 => wire__crate__api__voice_capture__KansoVoiceCapture_note_info_impl(
+        619 => wire__crate__api__voice_capture__KansoVoiceCapture_note_info_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        617 => wire__crate__api__voice_capture__KansoVoiceCapture_quarantine_drop_impl(
+        620 => wire__crate__api__voice_capture__KansoVoiceCapture_quarantine_drop_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        618 => wire__crate__api__voice_capture__KansoVoiceCapture_save_impl(
+        621 => wire__crate__api__voice_capture__KansoVoiceCapture_save_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        619 => wire__crate__api__voice_capture__KansoVoiceCapture_save_drop_impl(
+        622 => wire__crate__api__voice_capture__KansoVoiceCapture_save_drop_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        620 => wire__crate__api__voice_capture__KansoVoiceCapture_save_drop_audio_only_impl(
+        623 => wire__crate__api__voice_capture__KansoVoiceCapture_save_drop_audio_only_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        621 => wire__crate__api__voice_capture__KansoVoiceCapture_tidy_note_impl(
+        624 => wire__crate__api__voice_capture__KansoVoiceCapture_tidy_note_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        622 => {
+        625 => {
             wire__crate__api__diagnostics__backup_excluded_impl(port, ptr, rust_vec_len, data_len)
         }
-        632 => wire__crate__api__diagnostics__panic_probe_impl(port, ptr, rust_vec_len, data_len),
-        633 => wire__crate__api__editor__property_zones_impl(port, ptr, rust_vec_len, data_len),
-        635 => wire__crate__api__diagnostics__secrets_probe_impl(port, ptr, rust_vec_len, data_len),
-        637 => wire__crate__api__diagnostics__tls_ready_impl(port, ptr, rust_vec_len, data_len),
-        638 => wire__crate__api__diagnostics__version_impl(port, ptr, rust_vec_len, data_len),
+        635 => wire__crate__api__diagnostics__panic_probe_impl(port, ptr, rust_vec_len, data_len),
+        636 => wire__crate__api__editor__property_zones_impl(port, ptr, rust_vec_len, data_len),
+        638 => wire__crate__api__diagnostics__secrets_probe_impl(port, ptr, rust_vec_len, data_len),
+        640 => wire__crate__api__diagnostics__tls_ready_impl(port, ptr, rust_vec_len, data_len),
+        641 => wire__crate__api__diagnostics__version_impl(port, ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -53312,115 +54002,115 @@ fn pde_ffi_dispatcher_sync_impl(
         ),
         251 => wire__crate__api__library__KansoLibrary_linking_impl(ptr, rust_vec_len, data_len),
         254 => wire__crate__api__library__KansoLibrary_locks_impl(ptr, rust_vec_len, data_len),
-        257 => wire__crate__api__library__KansoLibrary_metrics_impl(ptr, rust_vec_len, data_len),
-        267 => wire__crate__api__library__KansoLibrary_notebook_colors_impl(
+        258 => wire__crate__api__library__KansoLibrary_metrics_impl(ptr, rust_vec_len, data_len),
+        269 => wire__crate__api__library__KansoLibrary_notebook_colors_impl(
             ptr,
             rust_vec_len,
             data_len,
         ),
-        268 => {
+        270 => {
             wire__crate__api__library__KansoLibrary_notebook_home_impl(ptr, rust_vec_len, data_len)
         }
-        269 => {
+        271 => {
             wire__crate__api__library__KansoLibrary_notebook_icons_impl(ptr, rust_vec_len, data_len)
         }
-        270 => wire__crate__api__library__KansoLibrary_notebook_starters_impl(
+        272 => wire__crate__api__library__KansoLibrary_notebook_starters_impl(
             ptr,
             rust_vec_len,
             data_len,
         ),
-        282 => wire__crate__api__library__KansoLibrary_overview_snapshot_impl(
+        284 => wire__crate__api__library__KansoLibrary_overview_snapshot_impl(
             ptr,
             rust_vec_len,
             data_len,
         ),
-        286 => {
+        288 => {
             wire__crate__api__library__KansoLibrary_parse_color_impl(ptr, rust_vec_len, data_len)
         }
-        287 => wire__crate__api__library__KansoLibrary_pdf_impl(ptr, rust_vec_len, data_len),
-        289 => wire__crate__api__library__KansoLibrary_pdf_export_enabled_impl(
+        289 => wire__crate__api__library__KansoLibrary_pdf_impl(ptr, rust_vec_len, data_len),
+        291 => wire__crate__api__library__KansoLibrary_pdf_export_enabled_impl(
             ptr,
             rust_vec_len,
             data_len,
         ),
-        293 => wire__crate__api__library__KansoLibrary_people_impl(ptr, rust_vec_len, data_len),
-        297 => wire__crate__api__library__KansoLibrary_players_impl(ptr, rust_vec_len, data_len),
-        301 => wire__crate__api__library__KansoLibrary_recorder_impl(ptr, rust_vec_len, data_len),
-        302 => wire__crate__api__library__KansoLibrary_recording_speakers_impl(
+        295 => wire__crate__api__library__KansoLibrary_people_impl(ptr, rust_vec_len, data_len),
+        299 => wire__crate__api__library__KansoLibrary_players_impl(ptr, rust_vec_len, data_len),
+        303 => wire__crate__api__library__KansoLibrary_recorder_impl(ptr, rust_vec_len, data_len),
+        304 => wire__crate__api__library__KansoLibrary_recording_speakers_impl(
             ptr,
             rust_vec_len,
             data_len,
         ),
-        303 => wire__crate__api__library__KansoLibrary_recording_summary_impl(
+        305 => wire__crate__api__library__KansoLibrary_recording_summary_impl(
             ptr,
             rust_vec_len,
             data_len,
         ),
-        311 => wire__crate__api__library__KansoLibrary_renderer_impl(ptr, rust_vec_len, data_len),
-        318 => wire__crate__api__library__KansoLibrary_revisit_options_impl(
+        313 => wire__crate__api__library__KansoLibrary_renderer_impl(ptr, rust_vec_len, data_len),
+        320 => wire__crate__api__library__KansoLibrary_revisit_options_impl(
             ptr,
             rust_vec_len,
             data_len,
         ),
-        341 => wire__crate__api__library__KansoLibrary_shared_impl(ptr, rust_vec_len, data_len),
-        344 => wire__crate__api__library__KansoLibrary_statuses_impl(ptr, rust_vec_len, data_len),
-        346 => wire__crate__api__library__KansoLibrary_syncing_impl(ptr, rust_vec_len, data_len),
-        347 => wire__crate__api__library__KansoLibrary_tag_colors_impl(ptr, rust_vec_len, data_len),
-        350 => {
+        343 => wire__crate__api__library__KansoLibrary_shared_impl(ptr, rust_vec_len, data_len),
+        346 => wire__crate__api__library__KansoLibrary_statuses_impl(ptr, rust_vec_len, data_len),
+        348 => wire__crate__api__library__KansoLibrary_syncing_impl(ptr, rust_vec_len, data_len),
+        349 => wire__crate__api__library__KansoLibrary_tag_colors_impl(ptr, rust_vec_len, data_len),
+        352 => {
             wire__crate__api__library__KansoLibrary_takes_sketches_impl(ptr, rust_vec_len, data_len)
         }
-        355 => wire__crate__api__library__KansoLibrary_themes_impl(ptr, rust_vec_len, data_len),
-        363 => wire__crate__api__library__KansoLibrary_triage_impl(ptr, rust_vec_len, data_len),
-        367 => {
+        357 => wire__crate__api__library__KansoLibrary_themes_impl(ptr, rust_vec_len, data_len),
+        366 => wire__crate__api__library__KansoLibrary_triage_impl(ptr, rust_vec_len, data_len),
+        370 => {
             wire__crate__api__library__KansoLibrary_voice_capture_impl(ptr, rust_vec_len, data_len)
         }
-        372 => wire__crate__api__linking__KansoLinking_current_heading_impl(
+        375 => wire__crate__api__linking__KansoLinking_current_heading_impl(
             ptr,
             rust_vec_len,
             data_len,
         ),
-        374 => wire__crate__api__linking__KansoLinking_outline_impl(ptr, rust_vec_len, data_len),
-        444 => wire__crate__api__pdf__KansoPdfReader_close_impl(ptr, rust_vec_len, data_len),
-        477 => wire__crate__api__player__KansoPlayer_pause_impl(ptr, rust_vec_len, data_len),
-        478 => wire__crate__api__player__KansoPlayer_play_impl(ptr, rust_vec_len, data_len),
-        479 => wire__crate__api__player__KansoPlayer_seek_ms_impl(ptr, rust_vec_len, data_len),
-        480 => wire__crate__api__player__KansoPlayer_set_speed_impl(ptr, rust_vec_len, data_len),
-        481 => wire__crate__api__player__KansoPlayer_set_volume_impl(ptr, rust_vec_len, data_len),
-        482 => wire__crate__api__player__KansoPlayer_skip_ms_impl(ptr, rust_vec_len, data_len),
-        483 => wire__crate__api__player__KansoPlayer_status_impl(ptr, rust_vec_len, data_len),
-        484 => wire__crate__api__player__KansoPlayer_toggle_impl(ptr, rust_vec_len, data_len),
-        487 => wire__crate__api__player__KansoPlayers_parts_state_impl(ptr, rust_vec_len, data_len),
-        505 => wire__crate__api__recording__KansoRecording_pause_impl(ptr, rust_vec_len, data_len),
-        506 => wire__crate__api__recording__KansoRecording_resume_impl(ptr, rust_vec_len, data_len),
-        507 => wire__crate__api__recording__KansoRecording_status_impl(ptr, rust_vec_len, data_len),
-        539 => {
+        377 => wire__crate__api__linking__KansoLinking_outline_impl(ptr, rust_vec_len, data_len),
+        447 => wire__crate__api__pdf__KansoPdfReader_close_impl(ptr, rust_vec_len, data_len),
+        480 => wire__crate__api__player__KansoPlayer_pause_impl(ptr, rust_vec_len, data_len),
+        481 => wire__crate__api__player__KansoPlayer_play_impl(ptr, rust_vec_len, data_len),
+        482 => wire__crate__api__player__KansoPlayer_seek_ms_impl(ptr, rust_vec_len, data_len),
+        483 => wire__crate__api__player__KansoPlayer_set_speed_impl(ptr, rust_vec_len, data_len),
+        484 => wire__crate__api__player__KansoPlayer_set_volume_impl(ptr, rust_vec_len, data_len),
+        485 => wire__crate__api__player__KansoPlayer_skip_ms_impl(ptr, rust_vec_len, data_len),
+        486 => wire__crate__api__player__KansoPlayer_status_impl(ptr, rust_vec_len, data_len),
+        487 => wire__crate__api__player__KansoPlayer_toggle_impl(ptr, rust_vec_len, data_len),
+        490 => wire__crate__api__player__KansoPlayers_parts_state_impl(ptr, rust_vec_len, data_len),
+        508 => wire__crate__api__recording__KansoRecording_pause_impl(ptr, rust_vec_len, data_len),
+        509 => wire__crate__api__recording__KansoRecording_resume_impl(ptr, rust_vec_len, data_len),
+        510 => wire__crate__api__recording__KansoRecording_status_impl(ptr, rust_vec_len, data_len),
+        542 => {
             wire__crate__api__shared__KansoShared_book_update_line_impl(ptr, rust_vec_len, data_len)
         }
-        540 => wire__crate__api__shared__KansoShared_book_words_impl(ptr, rust_vec_len, data_len),
-        580 => wire__crate__api__sync__KansoSync_interval_label_impl(ptr, rust_vec_len, data_len),
-        581 => wire__crate__api__sync__KansoSync_interval_options_impl(ptr, rust_vec_len, data_len),
-        582 => wire__crate__api__sync__KansoSync_interval_phrase_impl(ptr, rust_vec_len, data_len),
-        593 => wire__crate__api__sync__KansoSync_status_line_impl(ptr, rust_vec_len, data_len),
-        623 => wire__crate__api__library__backups_summary_impl(ptr, rust_vec_len, data_len),
-        624 => wire__crate__api__canvas__canvas_ink_preview_impl(ptr, rust_vec_len, data_len),
-        625 => wire__crate__api__when__capture_task_hint_impl(ptr, rust_vec_len, data_len),
-        626 => wire__crate__api__when__date_choices_impl(ptr, rust_vec_len, data_len),
-        627 => wire__crate__api__voice__dictated_impl(ptr, rust_vec_len, data_len),
-        628 => wire__crate__api__import__import_kinds_for_impl(ptr, rust_vec_len, data_len),
-        629 => wire__crate__api__import__import_sources_impl(ptr, rust_vec_len, data_len),
-        630 => wire__crate__api__discovery__meaning_min_chars_impl(ptr, rust_vec_len, data_len),
-        631 => wire__crate__api__discovery__meaning_query_impl(ptr, rust_vec_len, data_len),
-        634 => wire__crate__api__library__replace_apply_label_impl(ptr, rust_vec_len, data_len),
-        636 => wire__crate__api__shortcuts__shortcut_catalog_impl(ptr, rust_vec_len, data_len),
-        639 => wire__crate__api__when__when_parse_impl(ptr, rust_vec_len, data_len),
-        640 => {
+        543 => wire__crate__api__shared__KansoShared_book_words_impl(ptr, rust_vec_len, data_len),
+        583 => wire__crate__api__sync__KansoSync_interval_label_impl(ptr, rust_vec_len, data_len),
+        584 => wire__crate__api__sync__KansoSync_interval_options_impl(ptr, rust_vec_len, data_len),
+        585 => wire__crate__api__sync__KansoSync_interval_phrase_impl(ptr, rust_vec_len, data_len),
+        596 => wire__crate__api__sync__KansoSync_status_line_impl(ptr, rust_vec_len, data_len),
+        626 => wire__crate__api__library__backups_summary_impl(ptr, rust_vec_len, data_len),
+        627 => wire__crate__api__canvas__canvas_ink_preview_impl(ptr, rust_vec_len, data_len),
+        628 => wire__crate__api__when__capture_task_hint_impl(ptr, rust_vec_len, data_len),
+        629 => wire__crate__api__when__date_choices_impl(ptr, rust_vec_len, data_len),
+        630 => wire__crate__api__voice__dictated_impl(ptr, rust_vec_len, data_len),
+        631 => wire__crate__api__import__import_kinds_for_impl(ptr, rust_vec_len, data_len),
+        632 => wire__crate__api__import__import_sources_impl(ptr, rust_vec_len, data_len),
+        633 => wire__crate__api__discovery__meaning_min_chars_impl(ptr, rust_vec_len, data_len),
+        634 => wire__crate__api__discovery__meaning_query_impl(ptr, rust_vec_len, data_len),
+        637 => wire__crate__api__library__replace_apply_label_impl(ptr, rust_vec_len, data_len),
+        639 => wire__crate__api__shortcuts__shortcut_catalog_impl(ptr, rust_vec_len, data_len),
+        642 => wire__crate__api__when__when_parse_impl(ptr, rust_vec_len, data_len),
+        643 => {
             wire__crate__api__word_goal__word_goal_format_count_impl(ptr, rust_vec_len, data_len)
         }
-        641 => wire__crate__api__word_goal__word_goal_label_impl(ptr, rust_vec_len, data_len),
-        642 => wire__crate__api__word_goal__word_goal_parse_impl(ptr, rust_vec_len, data_len),
-        643 => wire__crate__api__word_goal__word_goal_presets_impl(ptr, rust_vec_len, data_len),
-        644 => wire__crate__api__word_goal__word_goal_progress_impl(ptr, rust_vec_len, data_len),
-        645 => wire__crate__api__word_goal__word_goal_word_count_impl(ptr, rust_vec_len, data_len),
+        644 => wire__crate__api__word_goal__word_goal_label_impl(ptr, rust_vec_len, data_len),
+        645 => wire__crate__api__word_goal__word_goal_parse_impl(ptr, rust_vec_len, data_len),
+        646 => wire__crate__api__word_goal__word_goal_presets_impl(ptr, rust_vec_len, data_len),
+        647 => wire__crate__api__word_goal__word_goal_progress_impl(ptr, rust_vec_len, data_len),
+        648 => wire__crate__api__word_goal__word_goal_word_count_impl(ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -64298,11 +64988,12 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::types::ShortcutPla
             crate::api::types::ShortcutPlace::Palette => 5.into_dart(),
             crate::api::types::ShortcutPlace::TasksView => 6.into_dart(),
             crate::api::types::ShortcutPlace::BoardView => 7.into_dart(),
-            crate::api::types::ShortcutPlace::CalendarView => 8.into_dart(),
-            crate::api::types::ShortcutPlace::GraphView => 9.into_dart(),
-            crate::api::types::ShortcutPlace::Settings => 10.into_dart(),
-            crate::api::types::ShortcutPlace::SettingsNav => 11.into_dart(),
-            crate::api::types::ShortcutPlace::Capture => 12.into_dart(),
+            crate::api::types::ShortcutPlace::TimelineView => 8.into_dart(),
+            crate::api::types::ShortcutPlace::CalendarView => 9.into_dart(),
+            crate::api::types::ShortcutPlace::GraphView => 10.into_dart(),
+            crate::api::types::ShortcutPlace::Settings => 11.into_dart(),
+            crate::api::types::ShortcutPlace::SettingsNav => 12.into_dart(),
+            crate::api::types::ShortcutPlace::Capture => 13.into_dart(),
             _ => unreachable!(),
         }
     }
@@ -64336,9 +65027,10 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::types::ShortcutSec
             crate::api::types::ShortcutSection::Calendar => 11.into_dart(),
             crate::api::types::ShortcutSection::Tasks => 12.into_dart(),
             crate::api::types::ShortcutSection::Board => 13.into_dart(),
-            crate::api::types::ShortcutSection::Graph => 14.into_dart(),
-            crate::api::types::ShortcutSection::Settings => 15.into_dart(),
-            crate::api::types::ShortcutSection::Capture => 16.into_dart(),
+            crate::api::types::ShortcutSection::Timeline => 14.into_dart(),
+            crate::api::types::ShortcutSection::Graph => 15.into_dart(),
+            crate::api::types::ShortcutSection::Settings => 16.into_dart(),
+            crate::api::types::ShortcutSection::Capture => 17.into_dart(),
             _ => unreachable!(),
         }
     }
@@ -65806,6 +66498,353 @@ impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::voice_capture_type
     for crate::api::voice_capture_types::TidyOutcome
 {
     fn into_into_dart(self) -> FrbWrapper<crate::api::voice_capture_types::TidyOutcome> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::timeline_types::TimelineArrow> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.0.blocker_id.into_into_dart().into_dart(),
+            self.0.blocked_id.into_into_dart().into_dart(),
+            self.0.points.into_into_dart().into_dart(),
+            self.0.conflict.into_into_dart().into_dart(),
+            self.0.warning.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::timeline_types::TimelineArrow>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::timeline_types::TimelineArrow>>
+    for crate::api::timeline_types::TimelineArrow
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::timeline_types::TimelineArrow> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::timeline_types::TimelineChart> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.0.book_id.into_into_dart().into_dart(),
+            self.0.book_name.into_into_dart().into_dart(),
+            self.0.zoom.into_into_dart().into_dart(),
+            self.0.px_per_day.into_into_dart().into_dart(),
+            self.0.first_day.into_into_dart().into_dart(),
+            self.0.days.into_into_dart().into_dart(),
+            self.0.width.into_into_dart().into_dart(),
+            self.0.height.into_into_dart().into_dart(),
+            self.0.today.into_into_dart().into_dart(),
+            self.0.month_ticks.into_into_dart().into_dart(),
+            self.0.day_ticks.into_into_dart().into_dart(),
+            self.0.rows.into_into_dart().into_dart(),
+            self.0.arrows.into_into_dart().into_dart(),
+            self.0.tray.into_into_dart().into_dart(),
+            self.0.groups.into_into_dart().into_dart(),
+            self.0.group.into_into_dart().into_dart(),
+            self.0.empty.into_into_dart().into_dart(),
+            self.0.has_dates.into_into_dart().into_dart(),
+            self.0.truncated.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::timeline_types::TimelineChart>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::timeline_types::TimelineChart>>
+    for crate::api::timeline_types::TimelineChart
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::timeline_types::TimelineChart> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::timeline_types::TimelineEdit> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self.0 {
+            crate::api::timeline_types::TimelineEdit::Move { days } => {
+                [0.into_dart(), days.into_into_dart().into_dart()].into_dart()
+            }
+            crate::api::timeline_types::TimelineEdit::Start { day } => {
+                [1.into_dart(), day.into_into_dart().into_dart()].into_dart()
+            }
+            crate::api::timeline_types::TimelineEdit::End { day } => {
+                [2.into_dart(), day.into_into_dart().into_dart()].into_dart()
+            }
+            crate::api::timeline_types::TimelineEdit::Set { day } => {
+                [3.into_dart(), day.into_into_dart().into_dart()].into_dart()
+            }
+            crate::api::timeline_types::TimelineEdit::Clear => [4.into_dart()].into_dart(),
+            _ => {
+                unimplemented!("");
+            }
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::timeline_types::TimelineEdit>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::timeline_types::TimelineEdit>>
+    for crate::api::timeline_types::TimelineEdit
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::timeline_types::TimelineEdit> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::timeline_types::TimelineEmpty> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self.0 {
+            crate::api::timeline_types::TimelineEmpty::NoRole => 0.into_dart(),
+            crate::api::timeline_types::TimelineEmpty::NoDates => 1.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::timeline_types::TimelineEmpty>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::timeline_types::TimelineEmpty>>
+    for crate::api::timeline_types::TimelineEmpty
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::timeline_types::TimelineEmpty> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::timeline_types::TimelineGroup> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self.0 {
+            crate::api::timeline_types::TimelineGroup::None => [0.into_dart()].into_dart(),
+            crate::api::timeline_types::TimelineGroup::Parent => [1.into_dart()].into_dart(),
+            crate::api::timeline_types::TimelineGroup::Property { key } => {
+                [2.into_dart(), key.into_into_dart().into_dart()].into_dart()
+            }
+            _ => {
+                unimplemented!("");
+            }
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::timeline_types::TimelineGroup>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::timeline_types::TimelineGroup>>
+    for crate::api::timeline_types::TimelineGroup
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::timeline_types::TimelineGroup> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::timeline_types::TimelineGroupChoice> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.0.group.into_into_dart().into_dart(),
+            self.0.label.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::timeline_types::TimelineGroupChoice>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::timeline_types::TimelineGroupChoice>>
+    for crate::api::timeline_types::TimelineGroupChoice
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::timeline_types::TimelineGroupChoice> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::timeline_types::TimelinePoint> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.0.x.into_into_dart().into_dart(),
+            self.0.y.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::timeline_types::TimelinePoint>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::timeline_types::TimelinePoint>>
+    for crate::api::timeline_types::TimelinePoint
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::timeline_types::TimelinePoint> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::timeline_types::TimelineRequest> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.0.book_id.into_into_dart().into_dart(),
+            self.0.include_children.into_into_dart().into_dart(),
+            self.0.zoom.into_into_dart().into_dart(),
+            self.0.group.into_into_dart().into_dart(),
+            self.0.collapsed.into_into_dart().into_dart(),
+            self.0.today.into_into_dart().into_dart(),
+            self.0.min_days.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::timeline_types::TimelineRequest>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::timeline_types::TimelineRequest>>
+    for crate::api::timeline_types::TimelineRequest
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::timeline_types::TimelineRequest> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::timeline_types::TimelineRow> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.0.kind.into_into_dart().into_dart(),
+            self.0.y.into_into_dart().into_dart(),
+            self.0.height.into_into_dart().into_dart(),
+            self.0.key.into_into_dart().into_dart(),
+            self.0.title.into_into_dart().into_dart(),
+            self.0.group_count.into_into_dart().into_dart(),
+            self.0.group_done.into_into_dart().into_dart(),
+            self.0.collapsed.into_into_dart().into_dart(),
+            self.0.depth.into_into_dart().into_dart(),
+            self.0.bracket.into_into_dart().into_dart(),
+            self.0.foldable.into_into_dart().into_dart(),
+            self.0.fold_count.into_into_dart().into_dart(),
+            self.0.first_day.into_into_dart().into_dart(),
+            self.0.last_day.into_into_dart().into_dart(),
+            self.0.x.into_into_dart().into_dart(),
+            self.0.width.into_into_dart().into_dart(),
+            self.0.priority_rank.into_into_dart().into_dart(),
+            self.0.priority_label.into_into_dart().into_dart(),
+            self.0.milestone.into_into_dart().into_dart(),
+            self.0.done.into_into_dart().into_dart(),
+            self.0.blocked.into_into_dart().into_dart(),
+            self.0.blocked_by.into_into_dart().into_dart(),
+            self.0.progress_done.into_into_dart().into_dart(),
+            self.0.progress_total.into_into_dart().into_dart(),
+            self.0.color.into_into_dart().into_dart(),
+            self.0.book_id.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::timeline_types::TimelineRow>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::timeline_types::TimelineRow>>
+    for crate::api::timeline_types::TimelineRow
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::timeline_types::TimelineRow> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::timeline_types::TimelineRowKind> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self.0 {
+            crate::api::timeline_types::TimelineRowKind::Group => 0.into_dart(),
+            crate::api::timeline_types::TimelineRowKind::Note => 1.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::timeline_types::TimelineRowKind>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::timeline_types::TimelineRowKind>>
+    for crate::api::timeline_types::TimelineRowKind
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::timeline_types::TimelineRowKind> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::timeline_types::TimelineTick> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.0.x.into_into_dart().into_dart(),
+            self.0.width.into_into_dart().into_dart(),
+            self.0.label.into_into_dart().into_dart(),
+            self.0.day.into_into_dart().into_dart(),
+            self.0.weekend.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::timeline_types::TimelineTick>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::timeline_types::TimelineTick>>
+    for crate::api::timeline_types::TimelineTick
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::timeline_types::TimelineTick> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::timeline_types::TimelineTrayItem> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.0.note_id.into_into_dart().into_dart(),
+            self.0.title.into_into_dart().into_dart(),
+            self.0.priority_rank.into_into_dart().into_dart(),
+            self.0.priority_label.into_into_dart().into_dart(),
+            self.0.color.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::timeline_types::TimelineTrayItem>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::timeline_types::TimelineTrayItem>>
+    for crate::api::timeline_types::TimelineTrayItem
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::timeline_types::TimelineTrayItem> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::timeline_types::TimelineZoom> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self.0 {
+            crate::api::timeline_types::TimelineZoom::Week => 0.into_dart(),
+            crate::api::timeline_types::TimelineZoom::Month => 1.into_dart(),
+            crate::api::timeline_types::TimelineZoom::Quarter => 2.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::timeline_types::TimelineZoom>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::timeline_types::TimelineZoom>>
+    for crate::api::timeline_types::TimelineZoom
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::timeline_types::TimelineZoom> {
         self.into()
     }
 }
@@ -71536,6 +72575,66 @@ impl SseEncode for Vec<crate::api::types::ThemedIcon> {
     }
 }
 
+impl SseEncode for Vec<crate::api::timeline_types::TimelineArrow> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::timeline_types::TimelineArrow>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::api::timeline_types::TimelineGroupChoice> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::timeline_types::TimelineGroupChoice>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::api::timeline_types::TimelinePoint> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::timeline_types::TimelinePoint>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::api::timeline_types::TimelineRow> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::timeline_types::TimelineRow>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::api::timeline_types::TimelineTick> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::timeline_types::TimelineTick>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::api::timeline_types::TimelineTrayItem> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::timeline_types::TimelineTrayItem>::sse_encode(item, serializer);
+        }
+    }
+}
+
 impl SseEncode for Vec<crate::api::agent_tasks::TranscriptItem> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -73090,6 +74189,16 @@ impl SseEncode for Option<crate::api::types::TaskPriority> {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
             <crate::api::types::TaskPriority>::sse_encode(value, serializer);
+        }
+    }
+}
+
+impl SseEncode for Option<crate::api::timeline_types::TimelineEmpty> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <crate::api::timeline_types::TimelineEmpty>::sse_encode(value, serializer);
         }
     }
 }
@@ -75859,11 +76968,12 @@ impl SseEncode for crate::api::types::ShortcutPlace {
                 crate::api::types::ShortcutPlace::Palette => 5,
                 crate::api::types::ShortcutPlace::TasksView => 6,
                 crate::api::types::ShortcutPlace::BoardView => 7,
-                crate::api::types::ShortcutPlace::CalendarView => 8,
-                crate::api::types::ShortcutPlace::GraphView => 9,
-                crate::api::types::ShortcutPlace::Settings => 10,
-                crate::api::types::ShortcutPlace::SettingsNav => 11,
-                crate::api::types::ShortcutPlace::Capture => 12,
+                crate::api::types::ShortcutPlace::TimelineView => 8,
+                crate::api::types::ShortcutPlace::CalendarView => 9,
+                crate::api::types::ShortcutPlace::GraphView => 10,
+                crate::api::types::ShortcutPlace::Settings => 11,
+                crate::api::types::ShortcutPlace::SettingsNav => 12,
+                crate::api::types::ShortcutPlace::Capture => 13,
                 _ => {
                     unimplemented!("");
                 }
@@ -75892,9 +77002,10 @@ impl SseEncode for crate::api::types::ShortcutSection {
                 crate::api::types::ShortcutSection::Calendar => 11,
                 crate::api::types::ShortcutSection::Tasks => 12,
                 crate::api::types::ShortcutSection::Board => 13,
-                crate::api::types::ShortcutSection::Graph => 14,
-                crate::api::types::ShortcutSection::Settings => 15,
-                crate::api::types::ShortcutSection::Capture => 16,
+                crate::api::types::ShortcutSection::Timeline => 14,
+                crate::api::types::ShortcutSection::Graph => 15,
+                crate::api::types::ShortcutSection::Settings => 16,
+                crate::api::types::ShortcutSection::Capture => 17,
                 _ => {
                     unimplemented!("");
                 }
@@ -76657,6 +77768,225 @@ impl SseEncode for crate::api::voice_capture_types::TidyOutcome {
         <bool>::sse_encode(self.inserted_above, serializer);
         <u32>::sse_encode(self.dropped, serializer);
         <Option<u64>>::sse_encode(self.undo, serializer);
+    }
+}
+
+impl SseEncode for crate::api::timeline_types::TimelineArrow {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.blocker_id, serializer);
+        <String>::sse_encode(self.blocked_id, serializer);
+        <Vec<crate::api::timeline_types::TimelinePoint>>::sse_encode(self.points, serializer);
+        <bool>::sse_encode(self.conflict, serializer);
+        <Option<String>>::sse_encode(self.warning, serializer);
+    }
+}
+
+impl SseEncode for crate::api::timeline_types::TimelineChart {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.book_id, serializer);
+        <String>::sse_encode(self.book_name, serializer);
+        <crate::api::timeline_types::TimelineZoom>::sse_encode(self.zoom, serializer);
+        <f32>::sse_encode(self.px_per_day, serializer);
+        <i64>::sse_encode(self.first_day, serializer);
+        <i64>::sse_encode(self.days, serializer);
+        <f32>::sse_encode(self.width, serializer);
+        <f32>::sse_encode(self.height, serializer);
+        <i64>::sse_encode(self.today, serializer);
+        <Vec<crate::api::timeline_types::TimelineTick>>::sse_encode(self.month_ticks, serializer);
+        <Vec<crate::api::timeline_types::TimelineTick>>::sse_encode(self.day_ticks, serializer);
+        <Vec<crate::api::timeline_types::TimelineRow>>::sse_encode(self.rows, serializer);
+        <Vec<crate::api::timeline_types::TimelineArrow>>::sse_encode(self.arrows, serializer);
+        <Vec<crate::api::timeline_types::TimelineTrayItem>>::sse_encode(self.tray, serializer);
+        <Vec<crate::api::timeline_types::TimelineGroupChoice>>::sse_encode(self.groups, serializer);
+        <crate::api::timeline_types::TimelineGroup>::sse_encode(self.group, serializer);
+        <Option<crate::api::timeline_types::TimelineEmpty>>::sse_encode(self.empty, serializer);
+        <bool>::sse_encode(self.has_dates, serializer);
+        <bool>::sse_encode(self.truncated, serializer);
+    }
+}
+
+impl SseEncode for crate::api::timeline_types::TimelineEdit {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        match self {
+            crate::api::timeline_types::TimelineEdit::Move { days } => {
+                <i32>::sse_encode(0, serializer);
+                <i64>::sse_encode(days, serializer);
+            }
+            crate::api::timeline_types::TimelineEdit::Start { day } => {
+                <i32>::sse_encode(1, serializer);
+                <i64>::sse_encode(day, serializer);
+            }
+            crate::api::timeline_types::TimelineEdit::End { day } => {
+                <i32>::sse_encode(2, serializer);
+                <i64>::sse_encode(day, serializer);
+            }
+            crate::api::timeline_types::TimelineEdit::Set { day } => {
+                <i32>::sse_encode(3, serializer);
+                <i64>::sse_encode(day, serializer);
+            }
+            crate::api::timeline_types::TimelineEdit::Clear => {
+                <i32>::sse_encode(4, serializer);
+            }
+            _ => {
+                unimplemented!("");
+            }
+        }
+    }
+}
+
+impl SseEncode for crate::api::timeline_types::TimelineEmpty {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                crate::api::timeline_types::TimelineEmpty::NoRole => 0,
+                crate::api::timeline_types::TimelineEmpty::NoDates => 1,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
+    }
+}
+
+impl SseEncode for crate::api::timeline_types::TimelineGroup {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        match self {
+            crate::api::timeline_types::TimelineGroup::None => {
+                <i32>::sse_encode(0, serializer);
+            }
+            crate::api::timeline_types::TimelineGroup::Parent => {
+                <i32>::sse_encode(1, serializer);
+            }
+            crate::api::timeline_types::TimelineGroup::Property { key } => {
+                <i32>::sse_encode(2, serializer);
+                <String>::sse_encode(key, serializer);
+            }
+            _ => {
+                unimplemented!("");
+            }
+        }
+    }
+}
+
+impl SseEncode for crate::api::timeline_types::TimelineGroupChoice {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <crate::api::timeline_types::TimelineGroup>::sse_encode(self.group, serializer);
+        <String>::sse_encode(self.label, serializer);
+    }
+}
+
+impl SseEncode for crate::api::timeline_types::TimelinePoint {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <f32>::sse_encode(self.x, serializer);
+        <f32>::sse_encode(self.y, serializer);
+    }
+}
+
+impl SseEncode for crate::api::timeline_types::TimelineRequest {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.book_id, serializer);
+        <bool>::sse_encode(self.include_children, serializer);
+        <crate::api::timeline_types::TimelineZoom>::sse_encode(self.zoom, serializer);
+        <crate::api::timeline_types::TimelineGroup>::sse_encode(self.group, serializer);
+        <Vec<String>>::sse_encode(self.collapsed, serializer);
+        <i64>::sse_encode(self.today, serializer);
+        <u32>::sse_encode(self.min_days, serializer);
+    }
+}
+
+impl SseEncode for crate::api::timeline_types::TimelineRow {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <crate::api::timeline_types::TimelineRowKind>::sse_encode(self.kind, serializer);
+        <f32>::sse_encode(self.y, serializer);
+        <f32>::sse_encode(self.height, serializer);
+        <String>::sse_encode(self.key, serializer);
+        <String>::sse_encode(self.title, serializer);
+        <u32>::sse_encode(self.group_count, serializer);
+        <u32>::sse_encode(self.group_done, serializer);
+        <bool>::sse_encode(self.collapsed, serializer);
+        <u32>::sse_encode(self.depth, serializer);
+        <bool>::sse_encode(self.bracket, serializer);
+        <bool>::sse_encode(self.foldable, serializer);
+        <u32>::sse_encode(self.fold_count, serializer);
+        <Option<i64>>::sse_encode(self.first_day, serializer);
+        <Option<i64>>::sse_encode(self.last_day, serializer);
+        <f32>::sse_encode(self.x, serializer);
+        <f32>::sse_encode(self.width, serializer);
+        <Option<u32>>::sse_encode(self.priority_rank, serializer);
+        <Option<String>>::sse_encode(self.priority_label, serializer);
+        <bool>::sse_encode(self.milestone, serializer);
+        <bool>::sse_encode(self.done, serializer);
+        <bool>::sse_encode(self.blocked, serializer);
+        <Vec<String>>::sse_encode(self.blocked_by, serializer);
+        <u32>::sse_encode(self.progress_done, serializer);
+        <u32>::sse_encode(self.progress_total, serializer);
+        <Option<u32>>::sse_encode(self.color, serializer);
+        <String>::sse_encode(self.book_id, serializer);
+    }
+}
+
+impl SseEncode for crate::api::timeline_types::TimelineRowKind {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                crate::api::timeline_types::TimelineRowKind::Group => 0,
+                crate::api::timeline_types::TimelineRowKind::Note => 1,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
+    }
+}
+
+impl SseEncode for crate::api::timeline_types::TimelineTick {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <f32>::sse_encode(self.x, serializer);
+        <f32>::sse_encode(self.width, serializer);
+        <String>::sse_encode(self.label, serializer);
+        <i64>::sse_encode(self.day, serializer);
+        <bool>::sse_encode(self.weekend, serializer);
+    }
+}
+
+impl SseEncode for crate::api::timeline_types::TimelineTrayItem {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.note_id, serializer);
+        <String>::sse_encode(self.title, serializer);
+        <Option<u32>>::sse_encode(self.priority_rank, serializer);
+        <Option<String>>::sse_encode(self.priority_label, serializer);
+        <Option<u32>>::sse_encode(self.color, serializer);
+    }
+}
+
+impl SseEncode for crate::api::timeline_types::TimelineZoom {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                crate::api::timeline_types::TimelineZoom::Week => 0,
+                crate::api::timeline_types::TimelineZoom::Month => 1,
+                crate::api::timeline_types::TimelineZoom::Quarter => 2,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
     }
 }
 

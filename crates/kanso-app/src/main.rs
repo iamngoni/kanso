@@ -302,7 +302,9 @@ mod theme;
 mod theme_file;
 mod theme_import;
 mod themes;
-mod timeline_model;
+/// The pure Timeline rules live in `kanso_engine::timeline`, shared with the
+/// phone.
+use kanso_engine::timeline as timeline_model;
 #[cfg(test)]
 mod timeline_tests;
 mod timeline_view;

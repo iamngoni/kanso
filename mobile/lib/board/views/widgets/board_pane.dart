@@ -2,6 +2,7 @@
 // Created 2026-10-27.
 // Licensed under AGPL-3.0-or-later (see LICENSE).
 
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -13,6 +14,7 @@ import '../../../core/configs/kanso_icons.dart';
 import '../../../core/configs/kanso_spacing.dart';
 import '../../../core/models/data/browse_location.dart';
 import '../../../core/models/data/load_status.dart';
+import '../../../core/router/kanso_routes.dart';
 import '../../../core/state/library_index/library_index_bloc.dart';
 import '../../../core/utils/board_extensions.dart';
 import '../../../core/utils/context_extensions.dart';
@@ -30,6 +32,7 @@ import '../../../core/views/widgets/kanso_undo_notice.dart';
 import '../../../gen/l10n/app_localizations.dart';
 import '../../../journal/utils/open_made_note.dart';
 import '../../models/data/board_drag.dart';
+import '../../models/data/board_view_choice.dart';
 import '../../state/board/board_bloc.dart';
 import 'board_column_view.dart';
 import 'board_move_sheet.dart';
@@ -62,7 +65,6 @@ class BoardPane extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final colors = context.colors;
-    final bloc = context.read<BoardBloc>();
     return ColoredBox(
       color: colors.editor,
       child: BlocBuilder<LibraryIndexBloc, LibraryIndexState>(
@@ -108,21 +110,30 @@ class BoardPane extends StatelessWidget {
                           KansoSpacing.md,
                           KansoSpacing.xs,
                         ),
-                        child: KansoSegmented<BoardKind>(
+                        child: KansoSegmented<BoardViewChoice>(
                           expanded: true,
                           semanticLabel: l10n.boardKindLabel,
-                          selected: state.kind,
-                          onChanged: (kind) =>
-                              bloc.add(BoardEvent.kindChanged(kind)),
-                          segments: <KansoSegment<BoardKind>>[
-                            KansoSegment<BoardKind>(
-                              value: BoardKind.notes,
+                          selected: state.kind == BoardKind.notes
+                              ? BoardViewChoice.notes
+                              : BoardViewChoice.tasks,
+                          onChanged: (choice) => _choose(
+                            context,
+                            choice,
+                          ),
+                          segments: <KansoSegment<BoardViewChoice>>[
+                            KansoSegment<BoardViewChoice>(
+                              value: BoardViewChoice.notes,
                               label: l10n.boardNotes,
                             ),
-                            KansoSegment<BoardKind>(
-                              value: BoardKind.tasks,
+                            KansoSegment<BoardViewChoice>(
+                              value: BoardViewChoice.tasks,
                               label: l10n.boardTasks,
                             ),
+                            if (place is ListPlace_Notebook)
+                              KansoSegment<BoardViewChoice>(
+                                value: BoardViewChoice.timeline,
+                                label: l10n.timelineTitle,
+                              ),
                           ],
                         ),
                       ),
@@ -251,6 +262,26 @@ class BoardPane extends StatelessWidget {
             ),
           ),
     );
+  }
+
+  /// A choice of the view switcher: the notes or the tasks stay on the
+  /// board; the Timeline of a notebook opens on a page of its own.
+  void _choose(BuildContext context, BoardViewChoice choice) {
+    switch (choice) {
+      case BoardViewChoice.notes:
+        context.read<BoardBloc>().add(
+          const BoardEvent.kindChanged(BoardKind.notes),
+        );
+      case BoardViewChoice.tasks:
+        context.read<BoardBloc>().add(
+          const BoardEvent.kindChanged(BoardKind.tasks),
+        );
+      case BoardViewChoice.timeline:
+        final target = place;
+        if (target is ListPlace_Notebook) {
+          unawaited(context.push<void>(KansoRoutes.timelineOf(target.id)));
+        }
+    }
   }
 
   void _open(BuildContext context, CardKey card) {

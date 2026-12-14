@@ -302,6 +302,9 @@ import 'templates/state/template_picker/template_picker_bloc.dart' as _i828;
 import 'themes/state/icon_themes/icon_themes_bloc.dart' as _i778;
 import 'themes/state/theme_gallery/theme_gallery_bloc.dart' as _i569;
 import 'themes/state/theme_picker/theme_picker_bloc.dart' as _i149;
+import 'timeline/models/repos/abs/timeline_repository.dart' as _i294;
+import 'timeline/models/repos/impl/rust_timeline_repository.dart' as _i173;
+import 'timeline/state/timeline/timeline_bloc.dart' as _i475;
 import 'triage/models/repos/abs/triage_repository.dart' as _i731;
 import 'triage/models/repos/impl/rust_triage_repository.dart' as _i975;
 import 'triage/state/triage/triage_bloc.dart' as _i1007;
@@ -734,6 +737,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i893.WordGoalSettingsBloc>(
       () => _i893.WordGoalSettingsBloc(gh<_i38.LibraryRepository>()),
     );
+    gh.lazySingleton<_i294.TimelineRepository>(
+      () => _i173.RustTimelineRepository(gh<_i455.KansoLibrary>()),
+    );
     gh.lazySingleton<_i393.NoteLinksRepository>(
       () => _i199.RustNoteLinksRepository(gh<_i455.KansoLibrary>()),
     );
@@ -949,6 +955,14 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i204.PaletteBloc>(
       () => _i204.PaletteBloc(gh<_i704.PaletteRepository>()),
+    );
+    gh.factory<_i475.TimelineBloc>(
+      () => _i475.TimelineBloc(
+        gh<_i294.TimelineRepository>(),
+        gh<_i38.LibraryRepository>(),
+        gh<_i1056.HapticsRepository>(),
+        gh<_i985.UndoNoticeBloc>(),
+      ),
     );
     gh.factory<_i770.BackupsBloc>(
       () => _i770.BackupsBloc(gh<_i1002.BackupsRepository>()),

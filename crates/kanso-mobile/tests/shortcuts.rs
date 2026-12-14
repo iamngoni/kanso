@@ -2,7 +2,7 @@
 //! in the engine's order, and none it doesn't.
 
 use kanso_engine::shortcuts::{SHORTCUTS, ShortcutContext};
-use kanso_mobile::{ShortcutPlace, shortcut_catalog};
+use kanso_mobile::{ShortcutPlace, ShortcutSection, shortcut_catalog};
 use proptest::prelude::*;
 
 #[test]
@@ -31,6 +31,14 @@ fn quit_stickies_and_the_capture_window_stay_behind() {
         crossed
             .iter()
             .all(|entry| entry.place != ShortcutPlace::Capture)
+    );
+    // The Timeline is touch on a phone: its keys and its command stay on the
+    // desktop, and none is listed under the Timeline's own place.
+    assert!(
+        crossed
+            .iter()
+            .all(|entry| entry.place != ShortcutPlace::TimelineView
+                && entry.section != ShortcutSection::Timeline)
     );
     let held_back = SHORTCUTS
         .iter()

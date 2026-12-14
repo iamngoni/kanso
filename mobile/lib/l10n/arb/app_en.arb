@@ -10839,5 +10839,219 @@
   "scheduleMilestone": "Milestone",
   "@scheduleMilestone": {
     "description": "What a screen reader says for a milestone’s diamond."
+  },
+  "timelineTitle": "Timeline",
+  "@timelineTitle": {
+    "description": "The title of the Timeline, and the menu row that opens it."
+  },
+  "timelineBack": "Close Timeline",
+  "@timelineBack": {
+    "description": "The label of the button that leaves the Timeline."
+  },
+  "timelineZoomLabel": "Zoom",
+  "@timelineZoomLabel": {
+    "description": "Names the choice of how wide a day is on the Timeline, for a screen reader."
+  },
+  "timelineZoomWeek": "Week",
+  "@timelineZoomWeek": {
+    "description": "The Timeline zoom that shows days wide, to read a week."
+  },
+  "timelineZoomMonth": "Month",
+  "@timelineZoomMonth": {
+    "description": "The Timeline zoom that shows a month on a screen."
+  },
+  "timelineZoomQuarter": "Quarter",
+  "@timelineZoomQuarter": {
+    "description": "The Timeline zoom that shows a quarter on a screen."
+  },
+  "timelineToday": "Today",
+  "@timelineToday": {
+    "description": "The button that scrolls the Timeline to today, and the mark on today’s line."
+  },
+  "timelineGroupBy": "Group by",
+  "@timelineGroupBy": {
+    "description": "The title of the choice of how the Timeline groups its rows."
+  },
+  "timelineGroupNone": "None",
+  "@timelineGroupNone": {
+    "description": "The Timeline choice that does not group."
+  },
+  "timelineGroupParent": "Parent",
+  "@timelineGroupParent": {
+    "description": "The Timeline choice that puts notes under the note they belong to."
+  },
+  "timelineGroupButton": "Group: {group}",
+  "@timelineGroupButton": {
+    "description": "The button that opens the Timeline’s grouping choice, with the grouping now in force.",
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "timelineIncludeChildren": "Include notebooks inside",
+  "@timelineIncludeChildren": {
+    "description": "The switch that adds the notebooks inside this one to the Timeline."
+  },
+  "timelineOptions": "Timeline options",
+  "@timelineOptions": {
+    "description": "The title of the sheet with the Timeline’s grouping and notebooks switch."
+  },
+  "timelineEmptyNoDates": "Nothing on the timeline yet. Give notes a start or end date, or drag them in from Unscheduled.",
+  "@timelineEmptyNoDates": {
+    "description": "Shown when the Timeline has no note with a date."
+  },
+  "timelineEmptyNoRole": "This notebook has no start or end property.",
+  "@timelineEmptyNoRole": {
+    "description": "Shown when the notebook has no property that says when a note starts or ends."
+  },
+  "timelineUnscheduled": "Unscheduled · {count}",
+  "@timelineUnscheduled": {
+    "description": "The tray of notes with no dates, with how many there are.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timelineUnscheduledHint": "Touch and hold a note, then drag it onto a day.",
+  "@timelineUnscheduledHint": {
+    "description": "What the Unscheduled tray says about giving a note dates."
+  },
+  "timelineHint": "Touch and hold a bar to move it. Pinch to change the zoom.",
+  "@timelineHint": {
+    "description": "The quiet line under the Timeline that says how to move a note."
+  },
+  "timelineTruncated": "Showing the first 5,000 notes",
+  "@timelineTruncated": {
+    "description": "Shown when the notebook has more notes than the Timeline reads."
+  },
+  "timelineFailedTitle": "The Timeline couldn’t be read",
+  "@timelineFailedTitle": {
+    "description": "The title shown when the Timeline could not be read."
+  },
+  "timelineFailedMessage": "Try again in a moment.",
+  "@timelineFailedMessage": {
+    "description": "The line shown when the Timeline could not be read."
+  },
+  "timelineNoticeFailed": "That couldn’t be changed.",
+  "@timelineNoticeFailed": {
+    "description": "Shown when a change on the Timeline failed."
+  },
+  "timelineNoticeLocked": "That note is locked.",
+  "@timelineNoticeLocked": {
+    "description": "Shown when a locked note is changed on the Timeline."
+  },
+  "timelineNoticeMoved": "That note changed. The Timeline is up to date.",
+  "@timelineNoticeMoved": {
+    "description": "Shown when a note changed while it was being moved."
+  },
+  "timelineNoticeDismiss": "OK",
+  "@timelineNoticeDismiss": {
+    "description": "Dismisses a Timeline notice."
+  },
+  "timelineActions": "Actions",
+  "@timelineActions": {
+    "description": "The button that opens the actions of the note selected on the Timeline."
+  },
+  "timelineActionOpen": "Open",
+  "@timelineActionOpen": {
+    "description": "The action that opens a note from the Timeline."
+  },
+  "timelineActionMarkDone": "Mark done",
+  "@timelineActionMarkDone": {
+    "description": "The action that marks a note on the Timeline done."
+  },
+  "timelineActionClearDates": "Clear dates",
+  "@timelineActionClearDates": {
+    "description": "The action that takes the start and end off a note on the Timeline."
+  },
+  "timelineActionScheduleToday": "Schedule for today",
+  "@timelineActionScheduleToday": {
+    "description": "The action that gives an Unscheduled note today’s date."
+  },
+  "timelineSelectedBar": "{title} selected",
+  "@timelineSelectedBar": {
+    "description": "What the strip at the bottom of the Timeline says of the selected bar.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "timelineBarLabel": "{title}, {first} to {last}",
+  "@timelineBarLabel": {
+    "description": "What a screen reader says for a bar: the note and its first and last day.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "first": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "timelineMilestoneBarLabel": "{title}, milestone on {day}",
+  "@timelineMilestoneBarLabel": {
+    "description": "What a screen reader says for a milestone.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "timelineDragStart": "Start of {title}",
+  "@timelineDragStart": {
+    "description": "The label of the round handle that changes when a note starts.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "timelineDragEnd": "End of {title}",
+  "@timelineDragEnd": {
+    "description": "The label of the round handle that changes when a note ends.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "timelineFold": "Fold {title}",
+  "@timelineFold": {
+    "description": "The label of the button that hides the notes under a note or in a group.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "timelineUnfold": "Unfold {title}",
+  "@timelineUnfold": {
+    "description": "The label of the button that shows the notes under a note or in a group.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "timelineGroupProgress": "{done}/{total}",
+  "@timelineGroupProgress": {
+    "description": "A group’s done notes of all its notes.",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
   }
 }

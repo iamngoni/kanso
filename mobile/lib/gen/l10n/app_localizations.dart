@@ -14457,6 +14457,234 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Milestone'**
   String get scheduleMilestone;
+
+  /// The title of the Timeline, and the menu row that opens it.
+  ///
+  /// In en, this message translates to:
+  /// **'Timeline'**
+  String get timelineTitle;
+
+  /// The label of the button that leaves the Timeline.
+  ///
+  /// In en, this message translates to:
+  /// **'Close Timeline'**
+  String get timelineBack;
+
+  /// Names the choice of how wide a day is on the Timeline, for a screen reader.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom'**
+  String get timelineZoomLabel;
+
+  /// The Timeline zoom that shows days wide, to read a week.
+  ///
+  /// In en, this message translates to:
+  /// **'Week'**
+  String get timelineZoomWeek;
+
+  /// The Timeline zoom that shows a month on a screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get timelineZoomMonth;
+
+  /// The Timeline zoom that shows a quarter on a screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Quarter'**
+  String get timelineZoomQuarter;
+
+  /// The button that scrolls the Timeline to today, and the mark on today’s line.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get timelineToday;
+
+  /// The title of the choice of how the Timeline groups its rows.
+  ///
+  /// In en, this message translates to:
+  /// **'Group by'**
+  String get timelineGroupBy;
+
+  /// The Timeline choice that does not group.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get timelineGroupNone;
+
+  /// The Timeline choice that puts notes under the note they belong to.
+  ///
+  /// In en, this message translates to:
+  /// **'Parent'**
+  String get timelineGroupParent;
+
+  /// The button that opens the Timeline’s grouping choice, with the grouping now in force.
+  ///
+  /// In en, this message translates to:
+  /// **'Group: {group}'**
+  String timelineGroupButton(String group);
+
+  /// The switch that adds the notebooks inside this one to the Timeline.
+  ///
+  /// In en, this message translates to:
+  /// **'Include notebooks inside'**
+  String get timelineIncludeChildren;
+
+  /// The title of the sheet with the Timeline’s grouping and notebooks switch.
+  ///
+  /// In en, this message translates to:
+  /// **'Timeline options'**
+  String get timelineOptions;
+
+  /// Shown when the Timeline has no note with a date.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing on the timeline yet. Give notes a start or end date, or drag them in from Unscheduled.'**
+  String get timelineEmptyNoDates;
+
+  /// Shown when the notebook has no property that says when a note starts or ends.
+  ///
+  /// In en, this message translates to:
+  /// **'This notebook has no start or end property.'**
+  String get timelineEmptyNoRole;
+
+  /// The tray of notes with no dates, with how many there are.
+  ///
+  /// In en, this message translates to:
+  /// **'Unscheduled · {count}'**
+  String timelineUnscheduled(int count);
+
+  /// What the Unscheduled tray says about giving a note dates.
+  ///
+  /// In en, this message translates to:
+  /// **'Touch and hold a note, then drag it onto a day.'**
+  String get timelineUnscheduledHint;
+
+  /// The quiet line under the Timeline that says how to move a note.
+  ///
+  /// In en, this message translates to:
+  /// **'Touch and hold a bar to move it. Pinch to change the zoom.'**
+  String get timelineHint;
+
+  /// Shown when the notebook has more notes than the Timeline reads.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing the first 5,000 notes'**
+  String get timelineTruncated;
+
+  /// The title shown when the Timeline could not be read.
+  ///
+  /// In en, this message translates to:
+  /// **'The Timeline couldn’t be read'**
+  String get timelineFailedTitle;
+
+  /// The line shown when the Timeline could not be read.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again in a moment.'**
+  String get timelineFailedMessage;
+
+  /// Shown when a change on the Timeline failed.
+  ///
+  /// In en, this message translates to:
+  /// **'That couldn’t be changed.'**
+  String get timelineNoticeFailed;
+
+  /// Shown when a locked note is changed on the Timeline.
+  ///
+  /// In en, this message translates to:
+  /// **'That note is locked.'**
+  String get timelineNoticeLocked;
+
+  /// Shown when a note changed while it was being moved.
+  ///
+  /// In en, this message translates to:
+  /// **'That note changed. The Timeline is up to date.'**
+  String get timelineNoticeMoved;
+
+  /// Dismisses a Timeline notice.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get timelineNoticeDismiss;
+
+  /// The button that opens the actions of the note selected on the Timeline.
+  ///
+  /// In en, this message translates to:
+  /// **'Actions'**
+  String get timelineActions;
+
+  /// The action that opens a note from the Timeline.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get timelineActionOpen;
+
+  /// The action that marks a note on the Timeline done.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark done'**
+  String get timelineActionMarkDone;
+
+  /// The action that takes the start and end off a note on the Timeline.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear dates'**
+  String get timelineActionClearDates;
+
+  /// The action that gives an Unscheduled note today’s date.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule for today'**
+  String get timelineActionScheduleToday;
+
+  /// What the strip at the bottom of the Timeline says of the selected bar.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} selected'**
+  String timelineSelectedBar(String title);
+
+  /// What a screen reader says for a bar: the note and its first and last day.
+  ///
+  /// In en, this message translates to:
+  /// **'{title}, {first} to {last}'**
+  String timelineBarLabel(String title, String first, String last);
+
+  /// What a screen reader says for a milestone.
+  ///
+  /// In en, this message translates to:
+  /// **'{title}, milestone on {day}'**
+  String timelineMilestoneBarLabel(String title, String day);
+
+  /// The label of the round handle that changes when a note starts.
+  ///
+  /// In en, this message translates to:
+  /// **'Start of {title}'**
+  String timelineDragStart(String title);
+
+  /// The label of the round handle that changes when a note ends.
+  ///
+  /// In en, this message translates to:
+  /// **'End of {title}'**
+  String timelineDragEnd(String title);
+
+  /// The label of the button that hides the notes under a note or in a group.
+  ///
+  /// In en, this message translates to:
+  /// **'Fold {title}'**
+  String timelineFold(String title);
+
+  /// The label of the button that shows the notes under a note or in a group.
+  ///
+  /// In en, this message translates to:
+  /// **'Unfold {title}'**
+  String timelineUnfold(String title);
+
+  /// A group’s done notes of all its notes.
+  ///
+  /// In en, this message translates to:
+  /// **'{done}/{total}'**
+  String timelineGroupProgress(int done, int total);
 }
 
 class _AppLocalizationsDelegate

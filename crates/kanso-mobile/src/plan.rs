@@ -131,7 +131,7 @@ fn resolved(roles: &plan::PlanRoles, role: PlanRole) -> Option<&PropertyDef> {
 }
 
 impl Library {
-    fn book_name(&self, book_id: &str) -> Result<String, KansoError> {
+    pub(crate) fn book_name(&self, book_id: &str) -> Result<String, KansoError> {
         self.inner
             .store
             .books()?

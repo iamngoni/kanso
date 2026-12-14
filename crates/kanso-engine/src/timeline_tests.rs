@@ -1,7 +1,7 @@
 use proptest::prelude::*;
 use proptest::test_runner::{Config, RngAlgorithm, RngSeed};
 
-use kanso_engine::plan::{Dependency, PlanDate};
+use crate::plan::{Dependency, PlanDate};
 
 use super::*;
 

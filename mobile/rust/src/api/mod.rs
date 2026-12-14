@@ -63,6 +63,8 @@ pub mod shared;
 pub mod shortcuts;
 pub mod sync;
 pub mod themes;
+pub mod timeline;
+pub mod timeline_types;
 pub mod triage;
 pub mod triage_types;
 pub mod types;

@@ -38,6 +38,7 @@ import 'schedule_types.dart';
 import 'shared.dart';
 import 'sync.dart';
 import 'themes.dart';
+import 'timeline_types.dart';
 import 'triage.dart';
 import 'types.dart';
 import 'voice.dart';
@@ -293,6 +294,10 @@ abstract class KansoLibrary implements RustOpaqueInterface {
 
   KansoLocks locks();
 
+  /// Marks a note done: the notebook's done value, or the status Completed
+  /// when it has no done rule. Takes the same Undo as a move.
+  Future<CardMoved> markPlanDone({required String noteId});
+
   /// Hides the card because the person fixed what it said.
   Future<void> markUpdateNoticeFixed({required String id});
 
@@ -306,6 +311,14 @@ abstract class KansoLibrary implements RustOpaqueInterface {
     required CardKey card,
     required BoardLane to,
     required int nowMs,
+  });
+
+  /// Changes a note's dates as `edit` says, keeping the time and zone of
+  /// each date. The change can be taken back with `undo` under the ticket
+  /// it returns.
+  Future<CardMoved> movePlanDates({
+    required String noteId,
+    required TimelineEdit edit,
   });
 
   /// Moves a note's date property (`property`) or a task (`line`, `text`)
@@ -721,6 +734,10 @@ abstract class KansoLibrary implements RustOpaqueInterface {
 
   /// "Tick nested tasks together": Ask until set otherwise.
   Future<TickNested> tickNested();
+
+  /// The Timeline of `request`'s notebook: rows, header, arrows and the
+  /// Unscheduled tray, in day numbers and pixels.
+  Future<TimelineChart> timeline({required TimelineRequest request});
 
   /// The ID of today's daily note at the phone's local time `now`, made
   /// if it isn't there.
