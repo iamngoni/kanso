@@ -153,6 +153,10 @@ describe("the live preview", () => {
     expect(previewLine("fri", undefined, true)).toBe("Reading the date…");
   });
 
+  it("drops the old date while an edit is being read", () => {
+    expect(previewLine("film Pixel review sat", readWhen(parsed), true)).toBe("Reading the date…");
+  });
+
   it("ignores an answer that is not a parse", () => {
     expect(readWhen("nope")).toBeUndefined();
     expect(readWhen({ due: "x" })).toBeUndefined();

@@ -12,6 +12,7 @@ import {
   searchRequest,
   subtitleFor,
   updatedLabel,
+  unavailableMarkdown,
 } from "../search-logic";
 import { json, scripted } from "./helpers";
 
@@ -127,5 +128,15 @@ describe("preview and actions", () => {
     expect(hasTasks(plain, { body: "- [x] done", locked: false })).toBe(true);
     // Slice 16's Add Task sends the note id as the destination.
     expect(taskArgs("film review", tasks.id)).toEqual({ text: "film review", noteId: "note:t" });
+  });
+});
+
+describe("failed preview", () => {
+  it("says the preview is unavailable instead of showing the snippet", () => {
+    const row = noteRows([{ _id: "note:a", title: "Plans", body: "short snippet" }])[0];
+    const md = unavailableMarkdown(row, "Kanso isn't open.");
+    expect(md).toContain("Preview unavailable");
+    expect(md).toContain("Kanso isn't open.");
+    expect(md).not.toContain("short snippet");
   });
 });
