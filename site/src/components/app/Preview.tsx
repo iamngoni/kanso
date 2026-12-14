@@ -4,6 +4,8 @@
  * be copied. Headings carry ids so quick open can scroll to them.
  */
 import { Check, Copy } from "lucide-react";
+import { createContext, useContext } from "react";
+import { DueChip } from "./DueChip";
 import { type ReactNode, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { renderMermaid } from "../../lib/mermaidRender";
 import { languageFor, scopeClass, tokenize } from "../../lib/codeHighlight";
@@ -19,7 +21,7 @@ export interface PreviewProps {
 export function Preview({ source, onToggleTask, onOpenWiki }: PreviewProps) {
   const blocks = parse(source);
   return (
-    <div className="prose-note" data-testid="preview">
+    <div className="prose-note app-note" data-testid="preview">
       {blocks.map((block, i) => (
         <BlockView key={i} block={block} onToggleTask={onToggleTask} onOpenWiki={onOpenWiki} />
       ))}
@@ -84,20 +86,29 @@ function BlockView({ block, onToggleTask, onOpenWiki }: { block: Block } & Omit<
                   aria-label={item.checked ? "Mark as not done" : "Mark as done"}
                   onClick={() => onToggleTask(item.line)}
                   className={
-                    "mt-[0.28em] grid size-[1.05em] shrink-0 cursor-pointer place-items-center rounded-full border transition-colors " +
-                    (item.checked ? "border-accent bg-accent text-btn-fg" : "border-fg-3 hover:border-accent")
+                    "mt-[0.3em] grid size-[15px] shrink-0 cursor-pointer place-items-center rounded-[4px] border-[1.5px] transition-colors " +
+                    (item.checked ? "border-link bg-link text-editor" : "border-fg-2 hover:border-link")
                   }
                 >
                   {item.checked && <Check className="size-[0.7em]" strokeWidth={3.5} />}
                 </button>
               )}
-              <span className={item.checked ? "text-fg-3 line-through" : undefined}>{inl(item.c)}</span>
+              <TaskDone.Provider value={item.checked === true}>
+                <span className={item.checked ? "text-fg-2" : undefined}>{inl(item.c)}</span>
+              </TaskDone.Provider>
             </li>
           ))}
         </List>
       );
     }
   }
+}
+
+/** Whether the inlines being drawn sit in a ticked task, so a date in it reads as done. */
+const TaskDone = createContext(false);
+
+function DueDate({ day, time }: { day: string; time: string | undefined }) {
+  return <DueChip due={day} time={time} checked={useContext(TaskDone)} today={new Date()} />;
 }
 
 const DARK_QUERY = "(prefers-color-scheme: dark)";
@@ -254,12 +265,10 @@ export function Inlines({ c, onOpenWiki }: { c: readonly Inline[]; onOpenWiki: (
             #{i.v}
           </span>
         );
-      case "date":
-        return (
-          <span key={k} className="rounded-[4px] bg-kw/12 px-1.5 py-px text-[0.85em] text-kw">
-            {i.v}
-          </span>
-        );
+      case "date": {
+        const [day, time] = i.v.split("T") as [string, string | undefined];
+        return <DueDate key={k} day={day} time={time} />;
+      }
     }
   });
 }

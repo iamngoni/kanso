@@ -5,17 +5,27 @@
  * the server stores. Nothing here is saved; it lasts as long as the tab.
  */
 import { rank } from "./fuzzy";
-import { headings, snippet, tagsOf, title, toggleTask } from "./markdown";
-import type { Note } from "./notes";
+import { headings, linksOf, snippet, tagsOf, title, toggleTask } from "./markdown";
+import type { Note, Status } from "./notes";
+import { dayLabel, minutesBefore } from "./when";
+
+/** The sidebar's views that only the app itself runs. */
+export type Elsewhere = "canvases" | "schedule" | "loops" | "shared";
 
 export type Filter =
+  | { readonly kind: "overview" }
   | { readonly kind: "all" }
+  | { readonly kind: "recent" }
+  | { readonly kind: "trash" }
+  | { readonly kind: "status"; readonly status: Status }
+  /** Views the demo shows a picture of, from the app: they need the app to work. */
+  | { readonly kind: "elsewhere"; readonly view: Elsewhere }
   | { readonly kind: "pinned" }
   | { readonly kind: "tasks" }
   | { readonly kind: "notebook"; readonly name: string }
   | { readonly kind: "tag"; readonly name: string };
 
-export type Mode = "edit" | "preview" | "split";
+export type Mode = "edit" | "live" | "preview" | "split";
 
 export interface State {
   readonly notes: readonly Note[];
@@ -39,10 +49,12 @@ export type Action =
   | { readonly type: "query"; readonly query: string }
   | { readonly type: "toggle-task"; readonly id: string; readonly line: number }
   | { readonly type: "open-wiki"; readonly target: string }
+  | { readonly type: "pin"; readonly id: string }
+  | { readonly type: "add-tag"; readonly id: string; readonly tag: string }
   | { readonly type: "new-note" };
 
 export function initialState(notes: readonly Note[]): State {
-  return { notes, selected: notes[0]?.id ?? "", filter: { kind: "all" }, mode: "split", server: false, palette: false, query: "" };
+  return { notes, selected: notes[0]?.id ?? "", filter: { kind: "all" }, mode: "live", server: false, palette: false, query: "" };
 }
 
 function freshId(notes: readonly Note[], base: string): string {
@@ -87,7 +99,20 @@ export function reducer(state: State, action: Action): State {
     }
     case "new-note":
       return create(state, "Untitled", true);
+    case "pin":
+      return { ...state, notes: state.notes.map((n) => (n.id === action.id ? { ...n, pinned: !n.pinned } : n)) };
+    case "add-tag": {
+      const tag = cleanTag(action.tag);
+      const note = state.notes.find((n) => n.id === action.id);
+      if (tag === "" || note === undefined || tagsOf(note.body).includes(tag)) return state;
+      return { ...state, notes: update(state.notes, action.id, (body) => `${body.trimEnd()} #${tag}`) };
+    }
   }
+}
+
+/** A tag as typed into the note's tag field: no leading #, no spaces. */
+export function cleanTag(typed: string): string {
+  return typed.trim().replace(/^#+/, "").replace(/\s+/g, "-").replace(/[^\p{L}\p{N}_/-]/gu, "");
 }
 
 function create(state: State, name: string, blank: boolean): State {
@@ -98,8 +123,8 @@ function create(state: State, name: string, blank: boolean): State {
     ...state,
     notes: [note, ...state.notes],
     selected: note.id,
-    mode: state.mode === "preview" ? "edit" : state.mode,
-    filter: state.filter.kind === "notebook" || state.filter.kind === "all" ? state.filter : { kind: "all" },
+    mode: state.mode === "preview" ? "live" : state.mode,
+    filter: state.filter.kind === "notebook" || state.filter.kind === "all" || state.filter.kind === "recent" ? state.filter : { kind: "all" },
     query: "",
   };
 }
@@ -108,14 +133,25 @@ export function selectedNote(state: State): Note | undefined {
   return state.notes.find((n) => n.id === state.selected);
 }
 
+/** Notes edited within this many minutes count as recent. */
+export const RECENT_MINUTES = 7 * 24 * 60;
+
 /** The notes the list shows, pinned first, then the most recently edited. */
 export function visibleNotes(state: State): Note[] {
   const { filter } = state;
   const shown = state.notes.filter((note) => {
     switch (filter.kind) {
+      case "overview":
       case "all":
       case "tasks":
         return true;
+      case "recent":
+        return note.edited < RECENT_MINUTES;
+      case "trash":
+      case "elsewhere":
+        return false;
+      case "status":
+        return note.status === filter.status;
       case "pinned":
         return note.pinned === true;
       case "notebook":
@@ -124,9 +160,28 @@ export function visibleNotes(state: State): Note[] {
         return tagsOf(note.body).some((t) => t === filter.name || t.startsWith(`${filter.name}/`));
     }
   });
-  const ordered = [...shown].sort((a, b) => Number(b.pinned ?? false) - Number(a.pinned ?? false) || a.edited - b.edited);
+  const pinFirst = filter.kind !== "recent";
+  const ordered = [...shown].sort((a, b) => (pinFirst ? Number(b.pinned ?? false) - Number(a.pinned ?? false) : 0) || a.edited - b.edited);
   if (state.query.trim() === "") return ordered;
   return rank(state.query, ordered, (note) => `${title(note.body)} ${snippet(note.body)}`);
+}
+
+/**
+ * The list's notes under their headings, as the app groups them by date:
+ * Pinned, Today, Yesterday, then each older day. While searching they're
+ * one unnamed group, in the search's order.
+ */
+export function sections(state: State, notes: readonly Note[], now: Date): { name: string | null; notes: Note[] }[] {
+  if (state.query.trim() !== "") return notes.length ? [{ name: null, notes: [...notes] }] : [];
+  const pinFirst = state.filter.kind !== "recent";
+  const out: { name: string | null; notes: Note[] }[] = [];
+  for (const note of notes) {
+    const name = pinFirst && note.pinned ? "Pinned" : dayLabel(minutesBefore(now, note.edited), now);
+    const last = out[out.length - 1];
+    if (last && last.name === name) last.notes.push(note);
+    else out.push({ name, notes: [note] });
+  }
+  return out;
 }
 
 /** Every tag in the library, with how many notes carry it. */
@@ -166,4 +221,10 @@ export function destinations(notes: readonly Note[], query: string): Destination
   const all = notes.flatMap(destinationsOf);
   const pool = query.trim() === "" ? all.filter((d) => d.anchor === undefined) : all;
   return rank(query, pool, (d) => d.label).slice(0, 8);
+}
+
+/** The notes that link to `note` with a [[wiki-link]] to its title. */
+export function backlinks(notes: readonly Note[], note: Note): Note[] {
+  const name = title(note.body).toLowerCase();
+  return notes.filter((n) => n.id !== note.id && linksOf(n.body).some((t) => t.toLowerCase() === name));
 }

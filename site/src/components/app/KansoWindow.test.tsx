@@ -1,8 +1,10 @@
 /**
  * Integration tests for KansoWindow, the in-browser app: it renders the
- * tour's welcome note, opens notes from the list, [[links]] and quick open,
- * switches Edit/Preview/Split, shows real ciphertext in Server view once
- * sealing resolves, gathers and ticks tasks, folds to one pane when narrow
+ * tour's welcome note in Live mode, opens notes from the list, [[links]] and
+ * quick open, switches Edit/Live/Preview/Split, edits a piece in Live, pins,
+ * tags, shows the outline and backlinks and the Overview, shows real
+ * ciphertext in Server view once sealing resolves, gathers and ticks tasks
+ * in the list column, folds to one pane when narrow
  * (through a fake ResizeObserver) with a notes drawer, and opaqueId.
  * jsdom lacks Element.scrollTo, scrollIntoView, CSS.escape and a usable
  * Web Crypto, so they are stubbed (Node's webcrypto for the latter).
@@ -26,9 +28,11 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 
-const mount = (props: { today?: Date; className?: string } = { today: TODAY }) => {
+/** Mounts the window; most tests start in Split, where the whole note is a textarea. */
+const mount = (props: { today?: Date; className?: string } = { today: TODAY }, start: "split" | "live" = "split") => {
   const user = userEvent.setup();
   const { unmount } = render(<KansoWindow {...props} />);
+  if (start === "split") fireEvent.click(screen.getByRole("button", { name: "Split" }));
   return {
     user,
     unmount,
@@ -45,14 +49,22 @@ function fakeResizeObserver() {
   const state: { callback: ResizeObserverCallback | null; disconnected: boolean } = { callback: null, disconnected: false };
   vi.stubGlobal(
     "ResizeObserver",
+    // Only the window's own observer (on the section) drives the fake; the
+    // mode switch watches its group too, to keep its sliding backing in place.
     class {
+      cb: ResizeObserverCallback;
+      watching = false;
       constructor(cb: ResizeObserverCallback) {
-        state.callback = cb;
+        this.cb = cb;
       }
-      observe() {}
+      observe(el: Element) {
+        if (el.tagName !== "SECTION") return;
+        this.watching = true;
+        state.callback = this.cb;
+      }
       unobserve() {}
       disconnect() {
-        state.disconnected = true;
+        if (this.watching) state.disconnected = true;
       }
     },
   );
@@ -77,19 +89,28 @@ describe("opaqueId", () => {
   });
 
   it("tells different note ids of the tour apart", () => {
-    const ids = ["welcome", "writing", "links", "tasks", "capture", "diagrams", "search", "history", "sync", "publishing", "agents", "source", "sunday", "garden"];
+    const ids = ["welcome", "writing", "links", "tasks", "capture", "diagrams", "search", "history", "sync", "publishing", "locked", "sharing", "voice", "pdfs", "agents", "source", "sunday", "garden"];
     expect(new Set(ids.map(opaqueId)).size).toBe(ids.length);
   });
 });
 
 describe("KansoWindow", () => {
-  it("opens on the welcome note, in split mode, with the editor and the preview", () => {
-    const { editor, library } = mount();
+  it("opens on the welcome note, in Live mode, as a page with no textarea", () => {
+    const { library } = mount({ today: TODAY }, "live");
     expect(screen.getByRole("region", { name: "Kanso, running in your browser" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Live" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByTestId("live")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: "Welcome to Kanso" })).toBeInTheDocument();
+    expect(screen.getAllByRole("heading", { level: 1, name: "Welcome to Kanso" })).toHaveLength(1);
+    expect(screen.queryByRole("textbox", { name: /, Markdown$/ })).toBeNull();
+    expect(library().getByRole("button", { name: /^All Notes/ })).toHaveAttribute("aria-current", "true");
+  });
+
+  it("in Split shows the editor, with numbered lines, beside the preview", () => {
+    const { editor } = mount();
     expect(editor().value).toContain("# Welcome to Kanso");
     expect(within(screen.getByTestId("preview")).getByRole("heading", { level: 1, name: "Welcome to Kanso" })).toBeInTheDocument();
-    expect(library().getByRole("button", { name: /^All Notes/ })).toHaveAttribute("aria-current", "true");
-    expect(screen.getByRole("button", { name: "Split" })).toHaveAttribute("aria-pressed", "true");
+    expect(document.querySelector('[data-line="1"]')).not.toBeNull();
   });
 
   it("works without a today prop, and takes a className", () => {
@@ -109,7 +130,7 @@ describe("KansoWindow", () => {
     const { user, editor } = mount();
     expect(screen.getByText("Welcome to Kanso", { selector: "p span.text-fg" })).toBeInTheDocument();
     expect(screen.getByText("Edited 2 min ago")).toBeInTheDocument();
-    const words = () => Number((screen.getByText(/ words$/, { selector: "footer span" }).textContent ?? "").replace(/[^\d]/g, ""));
+    const words = () => Number(/([\d,]+) words/.exec(screen.getByText(/ words/, { selector: "footer > span" }).textContent ?? "")?.[1]?.replace(/,/g, ""));
     const before = words();
     await user.click(editor());
     await user.keyboard("{Control>}{End}{/Control}");
@@ -119,8 +140,11 @@ describe("KansoWindow", () => {
   });
 
   describe("modes", () => {
-    it("switches between Edit, Preview and Split", async () => {
+    it("switches between Edit, Live, Preview and Split", async () => {
       const { user, mode } = mount();
+      await user.click(mode("Live"));
+      expect(screen.getByTestId("live")).toBeInTheDocument();
+      expect(screen.queryByRole("textbox", { name: /Markdown/ })).toBeNull();
       await user.click(mode("Edit"));
       expect(screen.queryByTestId("preview")).toBeNull();
       expect(screen.getByRole("textbox", { name: /Markdown/ })).toBeInTheDocument();
@@ -175,7 +199,7 @@ describe("KansoWindow", () => {
       const { user, list } = mount();
       await user.type(screen.getAllByRole("textbox", { name: "Search notes" })[0] as HTMLElement, "garden");
       const buttons = list().getAllByRole("button");
-      expect(buttons.length).toBeLessThan(14);
+      expect(buttons.length).toBeLessThan(18);
       expect(list().getByRole("button", { name: /^Garden plan/ })).toBeInTheDocument();
     });
 
@@ -183,7 +207,7 @@ describe("KansoWindow", () => {
       const { user, list, library } = mount();
       await user.click(library().getByRole("button", { name: /^Privacy/ }));
       expect(screen.getByRole("heading", { level: 2, name: /^Privacy/ })).toBeInTheDocument();
-      expect(list().getAllByRole("button")).toHaveLength(2);
+      expect(list().getAllByRole("button")).toHaveLength(4);
       await user.click(library().getByRole("button", { name: /^Pinned/ }));
       expect(screen.getByRole("heading", { level: 2, name: /^Pinned/ })).toBeInTheDocument();
       await user.click(library().getByRole("button", { name: /^#writing/ }));
@@ -195,28 +219,190 @@ describe("KansoWindow", () => {
   });
 
   describe("tasks", () => {
-    it("shows every dated task, and ticking one ticks it in its note", async () => {
+    it("lists every task in the list column, and ticking one ticks it in its note", async () => {
       const { user, editor, library } = mount();
       await user.click(library().getByRole("button", { name: /^Tasks/ }));
       const view = within(screen.getByTestId("tasks-view"));
-      expect(view.getByRole("heading", { level: 3, name: /^Overdue/ })).toBeInTheDocument();
-      expect(view.getByRole("heading", { level: 3, name: /^Today/ })).toBeInTheDocument();
-      expect(view.getByRole("heading", { level: 3, name: /^Upcoming/ })).toBeInTheDocument();
-      expect(screen.getByText("Tasks", { selector: "p span.text-fg" })).toBeInTheDocument();
-      for (const name of ["Edit", "Preview", "Split"]) expect(screen.getByRole("button", { name })).toBeDisabled();
+      expect(view.getByRole("button", { name: /^Overdue/ })).toBeInTheDocument();
+      expect(view.getByRole("button", { name: /^Today/ })).toBeInTheDocument();
+      expect(view.getByRole("button", { name: /^Upcoming/ })).toBeInTheDocument();
+      expect(screen.queryByRole("list", { name: "Notes" })).toBeNull();
 
       await user.click(view.getByRole("checkbox", { name: "Mark as done: Book the plumber" }));
+      await user.click(view.getByRole("button", { name: /^Done/ }));
       expect(view.getByRole("checkbox", { name: "Mark as not done: Book the plumber" })).toBeInTheDocument();
 
       await user.click(view.getByText("Book the plumber"));
-      expect(screen.queryByTestId("tasks-view")).toBeNull();
+      expect(screen.getByTestId("tasks-view")).toBeInTheDocument();
       expect(editor().value).toContain("- [x] Book the plumber @2026-10-20");
-      expect(library().getByRole("button", { name: /^All Notes/ })).toHaveAttribute("aria-current", "true");
+      expect(library().getByRole("button", { name: /^Tasks/ })).toHaveAttribute("aria-current", "true");
     });
 
-    it("counts the open tasks in the sidebar", async () => {
+    it("shows how many tasks are overdue in the sidebar", async () => {
       const { library } = mount();
-      expect(library().getByRole("button", { name: /^Tasks/ })).toHaveTextContent(/Tasks\s*\d+/);
+      expect(library().getByRole("button", { name: /^Tasks/ })).toHaveTextContent(/Tasks\s*1/);
+    });
+  });
+
+  describe("Live mode", () => {
+    it("turns the clicked piece into its Markdown, edits the note, and back into page on Escape", async () => {
+      const { user, mode } = mount();
+      await user.click(mode("Live"));
+      const piece = screen.getAllByTestId("live-block")[2] as HTMLElement;
+      await user.click(within(piece).getByText(/This window is a sketch/));
+      const area = screen.getByRole("textbox", { name: /, Markdown$/ }) as HTMLTextAreaElement;
+      expect(area).toHaveFocus();
+      expect(area.value).toBe("This window is a sketch of the app, running in your browser. Everything in it works: type in this note, tick the boxes, open another note on the left.");
+      fireEvent.change(area, { target: { value: "First half.\n\nSecond half." } });
+      expect(screen.getByRole("textbox", { name: /, Markdown$/ })).toHaveValue("First half.\n\nSecond half.");
+      await user.keyboard("{Escape}");
+      expect(screen.queryByRole("textbox", { name: /, Markdown$/ })).toBeNull();
+      expect(screen.getByText("First half.")).toBeInTheDocument();
+      expect(screen.getByText("Second half.")).toBeInTheDocument();
+      await user.click(mode("Edit"));
+      expect((screen.getByRole("textbox", { name: /, Markdown$/ }) as HTMLTextAreaElement).value).toContain("First half.\n\nSecond half.\n\n- [ ] Write");
+    });
+
+    it("ticks a task without opening its piece, closes on blur, and writes at the end", async () => {
+      const { user, mode } = mount();
+      await user.click(mode("Live"));
+      await user.click(screen.getAllByRole("checkbox", { name: "Mark as done" })[0] as HTMLElement);
+      expect(screen.queryByRole("textbox", { name: /, Markdown$/ })).toBeNull();
+      expect(screen.getAllByRole("checkbox", { name: "Mark as not done" })).toHaveLength(1);
+      await user.click(screen.getByRole("button", { name: "Write at the end" }));
+      const area = screen.getByRole("textbox", { name: /, Markdown$/ }) as HTMLTextAreaElement;
+      expect(area.value).toMatch(/^Kanso is free and open source/);
+      fireEvent.blur(area);
+      expect(screen.queryByRole("textbox", { name: /, Markdown$/ })).toBeNull();
+    });
+
+    it("opens the whole of an empty note to write in", async () => {
+      const { user, mode, editor } = mount();
+      fireEvent.change(editor(), { target: { value: "" } });
+      await user.click(mode("Live"));
+      await user.click(screen.getByRole("button", { name: "Write at the end" }));
+      expect(screen.getByRole("textbox", { name: /, Markdown$/ })).toHaveValue("");
+    });
+  });
+
+  describe("the note's header", () => {
+    it("pins and unpins the open note", async () => {
+      const { user, list } = mount();
+      await user.click(list().getByRole("button", { name: /^Writing/ }));
+      await user.click(screen.getByRole("button", { name: "Pin note" }));
+      expect(screen.getByRole("button", { name: "Unpin note" })).toHaveAttribute("aria-pressed", "true");
+      expect(within(list().getByRole("button", { name: /^Writing/ })).getByLabelText("Pinned")).toBeInTheDocument();
+      await user.click(screen.getByRole("button", { name: "Unpin note" }));
+      expect(screen.getByRole("button", { name: "Pin note" })).toHaveAttribute("aria-pressed", "false");
+    });
+
+    it("adds a tag from the title, and Escape or an empty tag adds none", async () => {
+      const { user, editor } = mount();
+      await user.click(screen.getByRole("button", { name: "Add tag" }));
+      await user.keyboard("{Escape}");
+      expect(screen.queryByRole("textbox", { name: "New tag" })).toBeNull();
+      await user.click(screen.getByRole("button", { name: "Add tag" }));
+      fireEvent.blur(screen.getByRole("textbox", { name: "New tag" }));
+      await user.click(screen.getByRole("button", { name: "Add tag" }));
+      await user.keyboard("ideas{Enter}");
+      expect(editor().value).toMatch(/leaves this tab\. #ideas$/);
+      expect(screen.getByText("ideas", { selector: "span" })).toBeInTheDocument();
+    });
+
+    it("shows the outline and the backlinks, which open their note and scroll to a heading", async () => {
+      const { user, list } = mount();
+      await user.click(list().getByRole("button", { name: /^Tasks/ }));
+      await user.click(screen.getByRole("button", { name: "Outline and backlinks" }));
+      const inspector = within(screen.getByRole("complementary", { name: "Inspector" }));
+      expect(inspector.getByRole("button", { name: "Tasks" })).toBeInTheDocument();
+      await user.click(inspector.getByRole("button", { name: "Tasks" }));
+      expect(scrollIntoView).toHaveBeenCalled();
+      await user.click(inspector.getByRole("button", { name: /Welcome to Kanso/ }));
+      expect(screen.getByText("Welcome to Kanso", { selector: "p span.text-fg" })).toBeInTheDocument();
+      await user.click(list().getByRole("button", { name: /^Capture/ }));
+      expect(within(screen.getByRole("complementary", { name: "Inspector" })).getByText("No notes link here yet.")).toBeInTheDocument();
+      await user.click(screen.getByRole("button", { name: "Outline and backlinks" }));
+      expect(screen.queryByRole("complementary", { name: "Inspector" })).toBeNull();
+    });
+  });
+
+  describe("what the app does beyond this window", () => {
+    it("shows the app-only views with what they are, and Trash empty", async () => {
+      const { user, library } = mount();
+      await user.click(library().getByRole("button", { name: /^Schedule/ }));
+      const pane = within(screen.getByTestId("elsewhere"));
+      expect(pane.getByRole("heading", { name: "Schedule" })).toBeInTheDocument();
+      expect(pane.getByRole("img", { name: "Schedule in the Kanso app." })).toHaveAttribute("src", "/shots/light-schedule-month.webp");
+      expect(screen.queryByRole("list", { name: "Notes" })).toBeNull();
+      await user.click(library().getByRole("button", { name: /^Open Loops/ }));
+      expect(within(screen.getByTestId("elsewhere")).queryByRole("img")).toBeNull();
+      await user.click(library().getByRole("button", { name: /^Trash/ }));
+      expect(screen.getByText("Trash is empty.")).toBeInTheDocument();
+      expect(screen.getByRole("heading", { level: 2, name: /^Trash/ })).toBeInTheDocument();
+    });
+
+    it("says what the header's app-only buttons do, then lets the note go back to its page", async () => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      const { user } = mount();
+      await user.click(screen.getByRole("button", { name: "Voice input" }));
+      expect(screen.getByRole("status")).toHaveTextContent(/speech model on your computer/);
+      await user.click(screen.getByRole("button", { name: "Record audio" }));
+      expect(screen.getByRole("status")).toHaveTextContent("⇧⌘R");
+      await user.click(screen.getByRole("button", { name: "History" }));
+      await user.click(screen.getByRole("button", { name: "More" }));
+      expect(screen.getByRole("status")).toHaveTextContent(/Lock, publish, export/);
+      act(() => vi.advanceTimersByTime(4000));
+      expect(screen.queryByRole("status")).toBeNull();
+      vi.useRealTimers();
+    });
+
+    it("focuses the list's search with Shift-Cmd-F from inside the window", async () => {
+      const { user, editor } = mount();
+      editor().focus();
+      await user.keyboard("{Meta>}{Shift>}f{/Shift}{/Meta}");
+      expect(screen.getByRole("textbox", { name: "Search notes" })).toHaveFocus();
+    });
+
+    it("formats from Edit mode's bar, around the caret", async () => {
+      const { user, mode } = mount();
+      await user.click(mode("Edit"));
+      const area = () => screen.getByRole("textbox", { name: /, Markdown$/ }) as HTMLTextAreaElement;
+      area().setSelectionRange(0, 0);
+      await user.click(screen.getByRole("button", { name: "Heading 2" }));
+      expect(area().value.startsWith("## Welcome to Kanso")).toBe(true);
+      await user.click(screen.getByRole("button", { name: "Task list" }));
+      expect(area().value.startsWith("- [ ] Welcome to Kanso")).toBe(true);
+    });
+
+    it("counts the notes that link here, opening the inspector", async () => {
+      const { user, list } = mount();
+      await user.click(list().getByRole("button", { name: /^Tasks/ }));
+      await user.click(screen.getByRole("button", { name: "2 notes link here" }));
+      expect(screen.getByRole("complementary", { name: "Inspector" })).toBeInTheDocument();
+      await user.click(list().getByRole("button", { name: /^Writing/ }));
+      expect(screen.getByRole("button", { name: "1 note links here" })).toBeInTheDocument();
+      await user.click(list().getByRole("button", { name: /^Capture/ }));
+      expect(screen.queryByRole("button", { name: /links? here/ })).toBeNull();
+    });
+  });
+
+  describe("Overview", () => {
+    it("greets, sums up the day, ticks today's tasks and opens a note to pick up", async () => {
+      const { user, library, editor } = mount({ today: new Date(2026, 9, 20, 9) });
+      await user.click(library().getByRole("button", { name: "Overview" }));
+      const view = within(screen.getByTestId("overview"));
+      expect(view.getByRole("heading", { name: "Good morning" })).toBeInTheDocument();
+      expect(view.getByText("Tuesday 20 October")).toBeInTheDocument();
+      expect(view.getByText("Two tasks today, one of them late.")).toBeInTheDocument();
+      expect(view.getByText("1d late")).toBeInTheDocument();
+      expect(screen.queryByRole("group", { name: "Show the note as" })).toBeNull();
+      await user.click(view.getByRole("checkbox", { name: "Mark as done: Book the plumber" }));
+      expect(view.getByText("One task today, and it's late.")).toBeInTheDocument();
+      await user.click(view.getByRole("button", { name: /^Writing/ }));
+      expect(screen.queryByTestId("overview")).toBeNull();
+      expect(library().getByRole("button", { name: /^All Notes/ })).toHaveAttribute("aria-current", "true");
+      await user.click(screen.getByRole("button", { name: "Split" }));
+      expect(editor().value).toContain("# Writing");
     });
   });
 
@@ -233,8 +419,9 @@ describe("KansoWindow", () => {
       await waitFor(() => expect(pane.getByText(/^[\d,]+ bytes$/)).toBeInTheDocument());
       expect(pane.getByText(/^[0-9a-f]{8}$/)).toBeInTheDocument();
       expect(screen.getByText("Sealed in this tab with AES-256-GCM")).toBeInTheDocument();
-      for (const name of ["Edit", "Preview", "Split"]) expect(screen.getByRole("button", { name })).toBeDisabled();
+      for (const name of ["Edit", "Live", "Preview", "Split"]) expect(screen.getByRole("button", { name })).toBeDisabled();
       expect(serverToggle()).toHaveAttribute("aria-pressed", "true");
+      expect(screen.getByRole("button", { name: "Unpin note" })).toBeDisabled();
     });
 
     it("shows placeholders before sealing finishes, and no real text anywhere in the list", async () => {
@@ -273,17 +460,14 @@ describe("KansoWindow", () => {
       expect(editor().value).toContain("# Welcome to Kanso");
     });
 
-    it("can be turned on from the sidebar's sync status", async () => {
-      const { user, library } = mount();
-      await user.click(library().getByRole("button", { name: /This browser/ }));
-      expect(screen.getByTestId("server-pane")).toBeInTheDocument();
-    });
-
-    it("shows the tasks view, not the server pane, when Tasks is chosen in server view", async () => {
+    it("seals the tasks in the list column too, beside the server pane", async () => {
       const { user, serverToggle, library } = mount();
       await user.click(serverToggle());
       await user.click(library().getByRole("button", { name: /^Tasks/ }));
-      expect(screen.getByTestId("tasks-view")).toBeInTheDocument();
+      expect(screen.getByTestId("server-pane")).toBeInTheDocument();
+      const view = within(screen.getByTestId("tasks-view"));
+      await waitFor(() => expect(view.queryByText("Book the plumber")).toBeNull());
+      expect(view.getByRole("checkbox", { name: "Mark as done: Book the plumber" })).toBeDisabled();
     });
   });
 
@@ -321,9 +505,9 @@ describe("KansoWindow", () => {
       expect(screen.queryByRole("dialog")).toBeNull();
     });
 
-    it("opens from the footer button, and closes on a press outside", async () => {
+    it("closes on a press outside", async () => {
       const { user } = mount();
-      await user.click(screen.getByRole("button", { name: "⌘P Quick open" }));
+      await user.keyboard("{Meta>}k{/Meta}");
       expect(screen.getByRole("dialog")).toBeInTheDocument();
       fireEvent.mouseDown(screen.getByTestId("palette"));
       expect(screen.queryByRole("dialog")).toBeNull();
@@ -349,23 +533,27 @@ describe("KansoWindow", () => {
       await waitFor(() => expect(scrollIntoView).toHaveBeenCalled());
     });
 
-    it("leaves the Tasks view when a note is chosen from quick open", async () => {
+    it("keeps the Tasks list when a note is chosen from quick open, and leaves the Overview", async () => {
       const { user, library, editor } = mount();
       await user.click(library().getByRole("button", { name: /^Tasks/ }));
       await user.keyboard("{Meta>}k{/Meta}history{Enter}");
-      expect(screen.queryByTestId("tasks-view")).toBeNull();
+      expect(screen.getByTestId("tasks-view")).toBeInTheDocument();
       expect(editor().value).toContain("# History");
+      await user.click(library().getByRole("button", { name: "Overview" }));
+      await user.keyboard("{Meta>}k{/Meta}sunday{Enter}");
+      expect(screen.queryByTestId("overview")).toBeNull();
+      expect(editor().value).toContain("# Sunday");
     });
   });
 
   describe("on a narrow screen", () => {
-    it("shows one pane at a time: split becomes preview, with no Split button", async () => {
+    it("shows one pane at a time: split becomes Live, with no Split button", async () => {
       const { resize } = fakeResizeObserver();
       const { user, mode } = mount();
       expect(mode("Split")).toBeInTheDocument();
       resize(COMPACT_WIDTH - 1);
       await waitFor(() => expect(screen.queryByRole("button", { name: "Split" })).toBeNull());
-      expect(mode("Preview")).toHaveAttribute("aria-pressed", "true");
+      expect(mode("Live")).toHaveAttribute("aria-pressed", "true");
       expect(screen.queryByRole("textbox", { name: /Markdown/ })).toBeNull();
       await user.click(mode("Edit"));
       expect(screen.getByRole("textbox", { name: /Markdown/ })).toBeInTheDocument();
@@ -406,18 +594,24 @@ describe("KansoWindow", () => {
       expect(editor().value).toContain("# Sunday");
     });
 
-    it("filters from the drawer, and Tasks closes it onto the tasks view", async () => {
-      const { user } = mount();
+    it("filters from the drawer; a task chosen there closes it, and Overview closes it too", async () => {
+      const { user, editor } = mount();
       await user.click(screen.getByRole("button", { name: "Show notes" }));
       const drawer = within(screen.getByTestId("drawer"));
       await user.click(drawer.getByRole("button", { name: "Pinned" }));
       expect(drawer.getByRole("button", { name: "Pinned" })).toHaveAttribute("aria-pressed", "true");
-      expect(drawer.getAllByRole("list", { name: "Notes" })[0]?.querySelectorAll("li")).toHaveLength(2);
+      expect(drawer.getAllByRole("list", { name: "Notes" })[0]?.querySelectorAll("[role=listitem]")).toHaveLength(2);
       await user.click(drawer.getByRole("button", { name: "All" }));
       expect(drawer.getByRole("button", { name: "All" })).toHaveAttribute("aria-pressed", "true");
       await user.click(drawer.getByRole("button", { name: "Tasks" }));
+      expect(within(screen.getByTestId("drawer")).getByTestId("tasks-view")).toBeInTheDocument();
+      await user.click(within(screen.getByTestId("drawer")).getByText("Plan the garden"));
       expect(screen.queryByTestId("drawer")).toBeNull();
-      expect(screen.getByTestId("tasks-view")).toBeInTheDocument();
+      expect(editor().value).toContain("- [ ] Plan the garden");
+      await user.click(screen.getByRole("button", { name: "Show notes" }));
+      await user.click(within(screen.getByTestId("drawer")).getByRole("button", { name: "Overview" }));
+      expect(screen.queryByTestId("drawer")).toBeNull();
+      expect(screen.getByTestId("overview")).toBeInTheDocument();
     });
 
     it("closes with either Hide notes control, and a new note made in it closes it too", async () => {

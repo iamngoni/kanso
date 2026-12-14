@@ -1,7 +1,7 @@
 /**
- * Tests for NoteList: a row per note with title, snippet, time and task
- * progress, the selected row, search and new-note callbacks, the empty state,
- * and server view, where titles and text are the server's sealed forms, the
+ * Tests for NoteList: notes under their section headings, a row per note
+ * with title, snippet, time, pin and task progress, the selected row,
+ * search and new-note callbacks, the empty state, and server view, where titles and text are the server's sealed forms, the
  * progress chip is hidden and new notes are disabled.
  */
 import { fireEvent, render, screen, within } from "@testing-library/react";
@@ -14,13 +14,19 @@ const notes: Note[] = [
   { id: "b", notebook: "N", edited: 120, body: "# Beta\n\nOnly prose." },
 ];
 
+const SECTIONS: NoteListProps["sections"] = [
+  { name: "Pinned", notes: [notes[0] as Note] },
+  { name: "Today", notes: [notes[1] as Note] },
+];
+
 const setup = (over: Partial<NoteListProps> = {}) => {
   const props: NoteListProps = {
     heading: "All Notes",
-    notes,
+    sections: SECTIONS,
     selected: "a",
     query: "",
     server: false,
+    now: new Date(2026, 9, 20, 12, 0),
     sealed: (t) => `S[${t}]`,
     onSelect: vi.fn(),
     onQuery: vi.fn(),
@@ -35,15 +41,47 @@ const rows = () => within(screen.getByRole("list", { name: "Notes" }));
 describe("NoteList", () => {
   it("shows the heading with the note count", () => {
     setup();
-    expect(screen.getByRole("heading", { name: "All Notes 2" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "All Notes2" })).toBeInTheDocument();
   });
 
-  it("shows each note's title, snippet and edited time", () => {
+  it("puts the notes under their section headings", () => {
+    setup();
+    expect(rows().getByText("Pinned")).toBeInTheDocument();
+    expect(rows().getByText("Today")).toBeInTheDocument();
+    expect(rows().getByLabelText("Pinned")).toBeInTheDocument(); // the pin on Alpha's row
+  });
+
+  it("shows no heading for an unnamed group, as while searching", () => {
+    setup({ sections: [{ name: null, notes }] });
+    expect(rows().queryByText("Today")).toBeNull();
+    expect(screen.getByRole("heading", { name: "All Notes2" })).toBeInTheDocument();
+  });
+
+  it("shows each note's title, snippet and the time it was edited today", () => {
     setup();
     expect(rows().getByText("Alpha")).toBeInTheDocument();
     expect(rows().getByText(/First words here\./)).toBeInTheDocument();
-    expect(rows().getByText("2 min ago")).toBeInTheDocument();
-    expect(rows().getByText("2 h ago")).toBeInTheDocument();
+    expect(rows().getByText("11:58")).toBeInTheDocument();
+    expect(rows().getByText("10:00")).toBeInTheDocument();
+  });
+
+  it("shows a note's status glyph, and the progress chip in green when every task is done", () => {
+    const done: Note = { id: "d", notebook: "N", edited: 3, status: "completed", body: "# Done\n\n- [x] a" };
+    setup({ sections: [{ name: null, notes: [done] }] });
+    const chip = rows().getByText("1/1");
+    expect(chip).toHaveClass("text-ok");
+    expect(rows().getByRole("button").querySelector("svg.text-ok")).not.toBeNull();
+  });
+
+  it("hands its search field to the window, for ⇧⌘F", () => {
+    let field: HTMLInputElement | null = null;
+    setup({
+      searchRef: (el) => {
+        field = el;
+      },
+    });
+    expect(field).toBe(screen.getByRole("textbox", { name: "Search notes" }));
+    expect(screen.getByText("⇧⌘F")).toBeInTheDocument();
   });
 
   it("shows task progress only for notes that have tasks", () => {
@@ -81,7 +119,7 @@ describe("NoteList", () => {
   });
 
   it("says so when there are no notes", () => {
-    setup({ notes: [] });
+    setup({ sections: [] });
     expect(screen.getByText("No notes here.")).toBeInTheDocument();
     expect(rows().queryAllByRole("button")).toHaveLength(0);
   });
@@ -102,7 +140,7 @@ describe("NoteList", () => {
 
     it("still shows when each note was edited", () => {
       setup({ server: true });
-      expect(rows().getByText("2 min ago")).toBeInTheDocument();
+      expect(rows().getByText("11:58")).toBeInTheDocument();
     });
   });
 });

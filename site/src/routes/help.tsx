@@ -9,6 +9,8 @@
  */
 import { Link, createFileRoute } from "@tanstack/react-router";
 import type { ReactNode } from "react";
+import { PageHeader } from "../components/site/PageHeader";
+import { useCurrentSection } from "../components/site/useCurrentSection";
 import { REPOSITORY_URL } from "../lib/release";
 import { ANDROID_URL, APP_STORE_URL } from "../lib/stores";
 
@@ -39,7 +41,7 @@ export const TOPICS: readonly Topic[] = [
       <>
         <p>
           On a computer, <Link to="/download" className="ink-link">download Kanso</Link> for macOS, Windows or Linux and open it. Your
-          notes live on that computer, in plain Markdown, and Kanso works without an account or a connection.
+          notes live on that computer, written in Markdown and kept in a library Kanso encrypts, and Kanso works without an account or a connection.
         </p>
         <p>
           On an iPhone or iPad, get{" "}
@@ -100,7 +102,7 @@ export const TOPICS: readonly Topic[] = [
         </p>
         <p>
           <strong>Kanso can't recover a forgotten lock password</strong>, and the notes locked with it can't be read without it.
-          Titles, notebooks, tags and dates of locked notes stay visible, and pictures and files attached to them aren't sealed.
+          Titles, notebooks, tags and dates of locked notes stay visible; the pictures and files attached to them are sealed with them.
         </p>
       </>
     ),
@@ -493,31 +495,43 @@ export const TOPICS: readonly Topic[] = [
 ];
 
 export function Help() {
+  const current = useCurrentSection(TOPICS.map((t) => t.id));
   return (
     <article className="page pt-[clamp(3.5rem,9vw,7rem)] pb-[clamp(5rem,12vw,9rem)]">
-      <p className="text-[0.875rem] font-medium text-fg-3">Help</p>
-      <h1 className="mt-3 max-w-3xl text-[clamp(2.2rem,1.6rem+2.6vw,3.6rem)] leading-[1.05] font-semibold tracking-[-0.035em]">How can we help?</h1>
-      <p className="text-[clamp(1.1rem,1rem+0.4vw,1.3rem)] leading-normal mt-6 max-w-2xl text-fg-2">
+      <PageHeader number="§" label="Help" title="How can we help?" accent="help?">
         The short answers to what people ask most, for Kanso on your computer, iPhone, iPad and Android.
-      </p>
+      </PageHeader>
 
-      <nav aria-label="Topics" className="mt-10 flex max-w-3xl flex-wrap gap-x-6 gap-y-2 text-[0.9375rem]">
-        {TOPICS.map((t) => (
-          <a key={t.id} href={`#${t.id}`} className="ink-link">
-            {t.title}
-          </a>
-        ))}
-      </nav>
+      <div className="mt-[clamp(3rem,7vw,5rem)] grid gap-x-16 gap-y-10 lg:grid-cols-12">
+        <nav aria-label="Topics" className="lg:sticky lg:top-24 lg:col-span-3 lg:self-start">
+          <p className="mono-note mb-3 uppercase">Topics</p>
+          <ol className="grid gap-px text-[0.9375rem]">
+            {TOPICS.map((t, i) => (
+              <li key={t.id}>
+                <a
+                  href={`#${t.id}`}
+                  aria-current={current === t.id ? "location" : undefined}
+                  className="flex gap-3 rounded-md px-2 py-1.5 text-fg-2 transition-colors hover:bg-sidebar hover:text-fg aria-[current=location]:bg-sidebar aria-[current=location]:text-fg"
+                >
+                  <span aria-hidden="true" className="font-mono text-[0.75rem] leading-[1.9] text-fg-3 tabular-nums">{String(i + 1).padStart(2, "0")}</span>
+                  {t.title}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
 
-      <div className="mt-[clamp(3rem,7vw,5rem)] grid max-w-3xl gap-14">
-        {TOPICS.map((t) => (
-          <section key={t.id} id={t.id} aria-labelledby={`${t.id}-title`} className="scroll-mt-20 border-t border-line pt-6">
-            <h2 id={`${t.id}-title`} className="text-[clamp(1.5rem,1.25rem+0.9vw,2rem)] font-semibold tracking-[-0.02em]">
-              {t.title}
-            </h2>
-            <div className="mt-4 grid gap-4 text-fg-2">{t.body}</div>
-          </section>
-        ))}
+        <div className="grid max-w-3xl gap-14 lg:col-span-8 lg:col-start-5">
+          {TOPICS.map((t, i) => (
+            <section key={t.id} id={t.id} aria-labelledby={`${t.id}-title`} className="scroll-mt-20 border-t border-line pt-6">
+              <p aria-hidden="true" className="mono-note">{String(i + 1).padStart(2, "0")}</p>
+              <h2 id={`${t.id}-title`} className="heading mt-2">
+                {t.title}
+              </h2>
+              <div className="mt-4 grid gap-4 text-fg-2">{t.body}</div>
+            </section>
+          ))}
+        </div>
       </div>
     </article>
   );

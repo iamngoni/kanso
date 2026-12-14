@@ -12,9 +12,11 @@ export interface PaletteProps {
   notes: readonly Note[];
   onOpen: (destination: Destination) => void;
   onClose: () => void;
+  /** False while it eases away after closing. */
+  shown?: boolean;
 }
 
-export function Palette({ notes, onOpen, onClose }: PaletteProps) {
+export function Palette({ notes, onOpen, onClose, shown = true }: PaletteProps) {
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const input = useRef<HTMLInputElement>(null);
@@ -40,12 +42,13 @@ export function Palette({ notes, onOpen, onClose }: PaletteProps) {
   };
 
   return (
-    <div className="absolute inset-0 z-30 flex justify-center bg-fg/10 pt-[12%]" onMouseDown={onClose} data-testid="palette">
+    <div className="m-fade absolute inset-0 z-30 flex justify-center bg-fg/10 pt-[12%]" data-shown={shown} onMouseDown={onClose} data-testid="palette">
       <div
         role="dialog"
         aria-label="Quick open"
         onMouseDown={(e) => e.stopPropagation()}
-        className="pop h-fit w-[min(34rem,calc(100%-2rem))] overflow-hidden rounded-xl border border-line bg-elevated font-[family-name:var(--font-ui)] text-[13px] shadow-[0_24px_60px_-12px_rgb(0_0_0/0.35)]"
+        data-shown={shown}
+        className="m-sheet h-fit w-[min(34rem,calc(100%-2rem))] overflow-hidden rounded-xl border border-line bg-elevated font-[family-name:var(--font-ui)] text-[13px] shadow-[0_24px_60px_-12px_rgb(0_0_0/0.35)]"
       >
         <input
           ref={input}

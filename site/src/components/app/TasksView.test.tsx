@@ -89,32 +89,59 @@ describe("TasksView", () => {
     expect(screen.queryByText(/Overdue/)).toBeNull();
   });
 
-  it("shows no groups at all when there are no tasks", () => {
+  it("shows no groups at all when there are no tasks, and counts the open ones", () => {
     setup([notes[1] as Note]);
     expect(screen.queryAllByRole("heading", { level: 3 })).toHaveLength(0);
-    expect(screen.getByRole("heading", { level: 2, name: "Tasks" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: "Tasks0" })).toBeInTheDocument();
   });
 
-  it("says Today, Tomorrow and Yesterday for the nearest days and a short date otherwise", () => {
+  it("says Today and Tomorrow for the nearest days, Overdue with the day, and a short date otherwise", () => {
     setup();
+    fireEvent.click(screen.getByRole("button", { name: "Done 1" }));
     const chip = { selector: "span.shrink-0" };
     expect(screen.getByText("Today", chip)).toBeInTheDocument();
     expect(screen.getByText("Tomorrow", chip)).toBeInTheDocument();
-    expect(screen.getByText("Yesterday", chip)).toBeInTheDocument();
+    expect(screen.getByText("Overdue · Mon 19 Oct", chip)).toBeInTheDocument();
     expect(screen.getByText(/17 Oct/)).toBeInTheDocument(); // three days ago
     expect(screen.getByText(/25 Oct/)).toBeInTheDocument(); // five days on
     expect(screen.getByText(/11 Oct/)).toBeInTheDocument(); // the finished task
   });
 
-  it("shows each task with its note's title and no date chip when it has none", () => {
+  it("shows each task with its note and notebook, and no date chip when it has none", () => {
     setup();
     const row = screen.getByText("whenever").closest("li") as HTMLElement;
-    expect(within(row).getByText("Alpha")).toBeInTheDocument();
+    expect(within(row).getByText("Alpha · N")).toBeInTheDocument();
     expect(row.querySelectorAll("span.shrink-0")).toHaveLength(0);
+  });
+
+  it("folds Done away at first, and any group on its heading", () => {
+    setup();
+    expect(screen.queryByText("finished")).toBeNull();
+    const today = screen.getByRole("button", { name: "Today 1" });
+    expect(today).toHaveAttribute("aria-expanded", "true");
+    fireEvent.click(today);
+    expect(today).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByText("now")).toBeNull();
+    fireEvent.click(today);
+    expect(screen.getByText("now")).toBeInTheDocument();
+  });
+
+  it("marks the open note's tasks", () => {
+    render(<TasksView notes={notes} today={TODAY} selected="c" onToggle={vi.fn()} onOpen={vi.fn()} />);
+    expect(screen.getByText("gamma task").closest("li")).toHaveClass("bg-row");
+    expect(screen.getByText("whenever").closest("li")).not.toHaveClass("bg-row");
+  });
+
+  it("in server view shows sealed text and can't be ticked", () => {
+    render(<TasksView notes={notes} today={TODAY} onToggle={vi.fn()} onOpen={vi.fn()} sealed={(t) => `S${t}`} />);
+    expect(screen.queryByText("gamma task")).toBeNull();
+    expect(screen.getByText("Sgamma task")).toBeInTheDocument();
+    expect(screen.getByRole("checkbox", { name: "Mark as done: gamma task" })).toBeDisabled();
   });
 
   it("toggles a task by its note id and source line, whichever state it is in", () => {
     const { onToggle } = setup();
+    fireEvent.click(screen.getByRole("button", { name: "Done 1" }));
     fireEvent.click(screen.getByRole("checkbox", { name: "Mark as done: late" }));
     expect(onToggle).toHaveBeenLastCalledWith("a", 2);
     fireEvent.click(screen.getByRole("checkbox", { name: "Mark as not done: finished" }));
@@ -131,7 +158,32 @@ describe("TasksView", () => {
 
   it("marks done tasks as ticked and struck through", () => {
     setup();
+    fireEvent.click(screen.getByRole("button", { name: "Done 1" }));
     expect(screen.getByRole("checkbox", { name: "Mark as not done: finished" })).toHaveAttribute("aria-checked", "true");
     expect(screen.getByText("finished")).toHaveClass("line-through");
+  });
+});
+
+describe("TasksView keys", () => {
+  it("ticks the focused task with Space and opens its note with Return", () => {
+    const onToggle = vi.fn();
+    const onOpen = vi.fn();
+    render(<TasksView notes={notes} today={TODAY} onToggle={onToggle} onOpen={onOpen} />);
+    const row = screen.getByText("gamma task").closest("li") as HTMLElement;
+    fireEvent.keyDown(row, { key: " " });
+    expect(onToggle).toHaveBeenCalledWith("c", 2);
+    fireEvent.keyDown(row, { key: "Enter" });
+    expect(onOpen).toHaveBeenCalledWith("c");
+    fireEvent.keyDown(row.querySelector("button") as HTMLElement, { key: " " });
+    expect(onToggle).toHaveBeenCalledTimes(1);
+    fireEvent.keyDown(row, { key: "a" });
+    expect(onOpen).toHaveBeenCalledTimes(1);
+  });
+
+  it("can't be ticked with Space in server view", () => {
+    const onToggle = vi.fn();
+    render(<TasksView notes={notes} today={TODAY} onToggle={onToggle} onOpen={vi.fn()} sealed={(t) => t} />);
+    fireEvent.keyDown(screen.getByText("gamma task").closest("li") as HTMLElement, { key: " " });
+    expect(onToggle).not.toHaveBeenCalled();
   });
 });

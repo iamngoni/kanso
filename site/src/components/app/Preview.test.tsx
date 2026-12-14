@@ -83,10 +83,10 @@ describe("Preview tasks", () => {
     expect(onToggleTask).toHaveBeenCalledTimes(2);
   });
 
-  it("strikes through done tasks only", () => {
+  it("greys done tasks, as the app does, and leaves open ones alone", () => {
     setup(source);
-    expect(screen.getByText("done one")).toHaveClass("line-through");
-    expect(screen.getByText("open one")).not.toHaveClass("line-through");
+    expect(screen.getByText("done one")).toHaveClass("text-fg-2");
+    expect(screen.getByText("open one")).not.toHaveClass("text-fg-2");
   });
 });
 
@@ -116,7 +116,22 @@ describe("Preview inlines", () => {
     expect(container.querySelector("p code")).toHaveTextContent("c");
     expect(container.querySelector("kbd")).toHaveTextContent("⌘P");
     expect(screen.getByText("#home/garden")).toBeInTheDocument();
-    expect(screen.getByText("2026-10-20")).toBeInTheDocument();
+    expect(screen.getByText(/Tue 20 Oct/)).toBeInTheDocument();
+  });
+
+  it("shows a date as the app does: past in red, today highlighted, a time after the day", () => {
+    const now = new Date();
+    const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+    setup(`@2001-01-01 @${iso(now)}T15:00 @${iso(tomorrow)}\n\n- [x] done @2001-01-01`);
+    expect(screen.getAllByText(/Mon 1 Jan/)[0]?.className).toContain("text-bad");
+    expect(screen.getByText(/Overdue · Mon 1 Jan/)).toBeInTheDocument();
+    expect(screen.getByText(/Today/).className).toContain("text-link");
+    expect(screen.getByText(/Today/)).toHaveTextContent("Today 15:00");
+    expect(screen.getByText(/Tomorrow/).className).toContain("text-fg-2");
+    const done = screen.getAllByText(/Mon 1 Jan/).at(-1) as HTMLElement;
+    expect(done.className).toContain("line-through");
+    expect(done).not.toHaveTextContent("Overdue");
   });
 
   it("nests inlines inside links and strong", () => {
