@@ -32,8 +32,11 @@ struct Waiting(Option<Rc<RefCell<Option<Go>>>>);
 
 impl Global for Waiting {}
 
-/// Runs `go` at once when there is nothing to ask; otherwise asks `ask` in
-/// a dialog first and runs it only on the go-ahead.
+/// Runs `go` when there is nothing to ask; otherwise asks `ask` in a dialog
+/// first and runs it only on the go-ahead. Either way `go` runs deferred,
+/// after the caller's update: callers are inside an entity's update (the
+/// Workspace's, for Export Note…) and `go` may update that entity again,
+/// which run in place would abort the app.
 // no-prop-test: a dialog's wiring; the embargo tests answer it both ways.
 pub fn confirm_then(
     ask: Option<Ask>,
@@ -42,7 +45,7 @@ pub fn confirm_then(
     go: impl FnOnce(&mut Window, &mut App) + 'static,
 ) {
     let Some(ask) = ask else {
-        go(window, cx);
+        window.defer(cx, move |window, cx| go(window, cx));
         return;
     };
     let waiting: Rc<RefCell<Option<Go>>> = Rc::new(RefCell::new(Some(Box::new(go))));
