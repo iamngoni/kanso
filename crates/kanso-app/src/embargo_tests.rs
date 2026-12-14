@@ -292,6 +292,29 @@ fn a_note_without_an_embargo_exports_at_once(cx: &mut TestAppContext) {
     assert!(cx.did_prompt_for_new_path());
 }
 
+// no-prop-test: one flow in a window. Export Note… on a note with no
+// embargo ran the export inside the Workspace's own update, which updated
+// the Workspace again and aborted the app.
+#[gpui_kit::test]
+fn a_chosen_note_without_an_embargo_asks_for_a_folder_at_once(cx: &mut TestAppContext) {
+    let f = setup(cx, "The Pixel 11 is fast.\n");
+    let id = f.note.clone();
+    f.workspace_do(cx, |w, window, cx| w.export(Some(vec![id]), window, cx));
+    cx.run_until_parked();
+    assert!(!f.dialog_open(cx));
+    assert!(cx.did_prompt_for_paths(), "a folder is asked for");
+}
+
+// no-prop-test: one flow in a window; the same path as a chosen note.
+#[gpui_kit::test]
+fn exporting_every_note_asks_for_a_folder(cx: &mut TestAppContext) {
+    let f = setup(cx, BODY);
+    f.workspace_do(cx, |w, window, cx| w.export(None, window, cx));
+    cx.run_until_parked();
+    assert!(!f.dialog_open(cx), "the whole library never asks");
+    assert!(cx.did_prompt_for_paths());
+}
+
 // no-prop-test: one flow in a window, against the in-memory server.
 #[gpui_kit::test]
 fn making_a_share_link_under_embargo_asks_first(cx: &mut TestAppContext) {
