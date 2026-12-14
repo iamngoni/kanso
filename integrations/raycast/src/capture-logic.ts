@@ -1,6 +1,6 @@
 // The pure parts of Quick Capture and Add Task: what is sent to Kanso, what
 // the preview says, and the copy for each failure. No Raycast imports, so the
-// vitest suite runs it as is.
+// logic runs anywhere.
 
 import { KansoError, isRecord } from "./client";
 

@@ -1,6 +1,6 @@
 // The pure parts of Search Notes and Open Note: how Kanso's note rows become
 // list items, what the preview pane shows, and what the actions copy. No
-// Raycast imports, so the vitest suite runs it as is.
+// Raycast imports, so it runs anywhere.
 
 import { isRecord } from "./client";
 import { Notebook, noteLink } from "./capture-logic";
