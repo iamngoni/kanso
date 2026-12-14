@@ -351,6 +351,8 @@ export interface Task {
   readonly text: string;
   /** The task's due date, `YYYY-MM-DD`, when it has one. */
   readonly due: string | null;
+  /** The time it's due, `HH:MM`, when the date has one. */
+  readonly time?: string;
 }
 
 const TASK = /^(\s*(?:[-*+]|\d{1,9}[.)])\s+\[)( |x|X)(\]\s+)(.*)$/;
@@ -372,12 +374,13 @@ export function tasks(source: string): Task[] {
     const m = TASK.exec(line);
     if (!m) return;
     const body = m[4] as string;
-    const due = /(?:^|\s)@(\d{4}-\d{2}-\d{2})/.exec(body);
+    const due = /(?:^|\s)@(\d{4}-\d{2}-\d{2})(?:T(\d{2}:\d{2}))?/.exec(body);
     out.push({
       line: index,
       checked: m[2] !== " ",
       text: plain(inline(body.replace(/(?:^|\s)@\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2})?/g, "").trim())),
       due: due ? (due[1] as string) : null,
+      ...(due?.[2] ? { time: due[2] } : {}),
     });
   });
   return out;
@@ -454,4 +457,54 @@ export function snippet(source: string): string {
     .filter(Boolean)
     .join(" ");
   return text.replace(/\s+/g, " ").trim().slice(0, 160);
+}
+
+/** A run of lines Live mode renders and edits as one piece: `start` to `end`, end excluded. */
+export interface LineRange {
+  readonly start: number;
+  readonly end: number;
+}
+
+/**
+ * The pieces Live mode shows: runs of lines between blank lines, with a
+ * fenced code block kept whole even where it holds blank lines.
+ */
+export function liveBlocks(source: string): LineRange[] {
+  const lines = source.split("\n");
+  const out: LineRange[] = [];
+  let start: number | null = null;
+  let fenced: string | null = null;
+  lines.forEach((line, i) => {
+    const fence = FENCE.exec(line);
+    if (fenced !== null) {
+      if (closesFence(fence, fenced)) fenced = null;
+      return;
+    }
+    if (line.trim() === "") {
+      if (start !== null) out.push({ start, end: i });
+      start = null;
+      return;
+    }
+    if (start === null) start = i;
+    if (fence) fenced = fence[1] as string;
+  });
+  if (start !== null) out.push({ start, end: lines.length });
+  return out;
+}
+
+/** The titles a note links to with [[wiki-links]], in order, outside code. */
+export function linksOf(source: string): string[] {
+  const out: string[] = [];
+  const walk = (inlines: readonly Inline[]) => {
+    for (const i of inlines) {
+      if (i.t === "wiki") out.push(i.target);
+      else if (i.t === "strong" || i.t === "em" || i.t === "del" || i.t === "link") walk(i.c);
+    }
+  };
+  for (const block of parse(source)) {
+    if (block.t === "heading" || block.t === "paragraph" || block.t === "quote") walk(block.c);
+    else if (block.t === "list") for (const item of block.items) walk(item.c);
+    else if (block.t === "table") for (const row of [block.head, ...block.rows]) for (const cell of row) walk(cell);
+  }
+  return out;
 }

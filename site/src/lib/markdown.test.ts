@@ -12,6 +12,8 @@ import {
   headings,
   highlight,
   inline,
+  linksOf,
+  liveBlocks,
   parse,
   plain,
   slug,
@@ -345,12 +347,12 @@ describe("highlight", () => {
 });
 
 describe("tasks", () => {
-  it("lists checkboxes with line, state, text and due date", () => {
+  it("lists checkboxes with line, state, text, due date and time", () => {
     const src = "# T\n- [ ] Send draft @2026-10-19\n- [x] Back up\n  1. [X] nested @2026-01-01T09:30 later\n- plain";
     expect(tasks(src)).toEqual([
       { line: 1, checked: false, text: "Send draft", due: "2026-10-19" },
       { line: 2, checked: true, text: "Back up", due: null },
-      { line: 3, checked: true, text: "nested later", due: "2026-01-01" },
+      { line: 3, checked: true, text: "nested later", due: "2026-01-01", time: "09:30" },
     ]);
   });
 
@@ -643,5 +645,49 @@ describe("snippet", () => {
         return s.length <= 160 && !/\s\s/.test(s) && s === s.trim();
       }),
     );
+  });
+});
+
+describe("liveBlocks", () => {
+  it("splits at blank lines and keeps a fence whole", () => {
+    expect(liveBlocks("# T\npara\n\n- a\n- b\n\n```\nx\n\ny\n```\nafter")).toEqual([
+      { start: 0, end: 2 },
+      { start: 3, end: 5 },
+      { start: 6, end: 12 },
+    ]);
+    expect(liveBlocks("")).toEqual([]);
+    expect(liveBlocks("\n\n")).toEqual([]);
+  });
+
+  it("covers every non-blank line exactly once, in order, without overlaps", () => {
+    fc.assert(
+      fc.property(fc.array(fc.constantFrom("", "text", "# h", "- [ ] t", "```", "~~~", "  "), { maxLength: 20 }), (parts) => {
+        const source = parts.join("\n");
+        const lines = source.split("\n");
+        const ranges = liveBlocks(source);
+        let last = -1;
+        const covered = new Set<number>();
+        for (const r of ranges) {
+          if (r.start <= last || r.end <= r.start || r.end > lines.length) return false;
+          if ((lines[r.start] as string).trim() === "") return false;
+          for (let i = r.start; i < r.end; i++) covered.add(i);
+          last = r.end - 1;
+        }
+        return lines.every((l, i) => l.trim() === "" || covered.has(i));
+      }),
+    );
+  });
+});
+
+describe("linksOf", () => {
+  it("lists the targets of [[wiki-links]], without their labels", () => {
+    expect(linksOf("See [[Alpha]], [[ Beta | the second ]] and [not](x)")).toEqual(["Alpha", "Beta"]);
+    expect(linksOf("none")).toEqual([]);
+    expect(linksOf("Type `[[` and pick, like [[Tasks]]\n\n- **[[In list]]**\n\n| [[Cell]] |\n| --- |\n\n> [[Quoted]]\n\n```\n[[code]]\n```")).toEqual([
+      "Tasks",
+      "In list",
+      "Cell",
+      "Quoted",
+    ]);
   });
 });

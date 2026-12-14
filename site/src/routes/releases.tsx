@@ -6,6 +6,7 @@
  */
 import { createFileRoute } from "@tanstack/react-router";
 import { ReleaseBody } from "../components/ReleaseBody";
+import { PageHeader } from "../components/site/PageHeader";
 import { WhatsNewVideo } from "../components/WhatsNewVideo";
 import { RELEASES_URL, formatDate } from "../lib/release";
 import type { ReleaseNote } from "../lib/releases";
@@ -32,9 +33,7 @@ export function ReleaseNotes({ releases }: { releases: readonly ReleaseNote[] | 
   const available = releases !== null && releases.length > 0;
   return (
     <section className="page pt-[clamp(3.5rem,9vw,7rem)] pb-[clamp(5rem,12vw,9rem)]">
-      <p className="text-[0.875rem] font-medium text-fg-3">Release notes</p>
-      <h1 className="mt-3 max-w-3xl text-[clamp(2.2rem,1.6rem+2.6vw,3.6rem)] leading-[1.05] font-semibold tracking-[-0.035em]">What's new in Kanso.</h1>
-      <p className="text-[clamp(1.1rem,1rem+0.4vw,1.3rem)] leading-normal mt-6 max-w-2xl text-fg-2">
+      <PageHeader number="§" label="Release notes" title="What's new in Kanso." accent="new">
         {available ? (
           <>
             Kanso on your computer, iPhone, iPad and Android shares one version number, so these notes cover them all.
@@ -53,26 +52,30 @@ export function ReleaseNotes({ releases }: { releases: readonly ReleaseNote[] | 
             .
           </>
         )}
-      </p>
+      </PageHeader>
 
       {available && (
-        <div className="mt-[clamp(3rem,7vw,5rem)] grid max-w-3xl gap-14">
-          {releases.map((release) => (
-            <article key={release.version} aria-labelledby={`v${release.version}`} className="border-t border-line pt-6">
-              <h2 id={`v${release.version}`} className="text-[clamp(1.5rem,1.25rem+0.9vw,2rem)] font-semibold tracking-[-0.02em]">
-                {release.version}
-              </h2>
-              <p className="mt-1 text-[0.9375rem] text-fg-3">
-                <time dateTime={release.publishedAt}>{formatDate(release.publishedAt)}</time>
-                {" · "}
-                <a href={release.pageUrl} className="ink-link">
-                  On GitHub
-                </a>
-              </p>
+        <div className="relative mt-[clamp(3rem,7vw,5rem)] grid gap-16">
+          <span aria-hidden="true" className="absolute top-2 bottom-0 left-[5px] w-px bg-line md:left-[calc(12rem+5px)]" />
+          {releases.map((release, i) => (
+            <article key={release.version} aria-labelledby={`v${release.version}`} className="relative grid gap-x-12 gap-y-4 pl-8 md:grid-cols-[12rem_minmax(0,46rem)] md:pl-0">
+              <span aria-hidden="true" className={`absolute top-2.5 left-0 size-[11px] rounded-full ring-4 ring-app md:left-[12rem] ${i === 0 ? "bg-dot" : "bg-fg-3"}`} />
+              <div className="md:sticky md:top-24 md:self-start md:pr-6 md:text-right">
+                <h2 id={`v${release.version}`} className="font-mono text-[1.25rem] font-medium tracking-tight text-fg">
+                  {release.version}
+                </h2>
+                <p className="mt-1 text-[0.875rem] text-fg-3">
+                  <time dateTime={release.publishedAt}>{formatDate(release.publishedAt)}</time>
+                  {" · "}
+                  <a href={release.pageUrl} className="ink-link">
+                    On GitHub
+                  </a>
+                </p>
+              </div>
+              <div className="min-w-0 md:pl-8">
               {/* A release that carries a video leads with it, as the apps' What's new sheet does. */}
-              {release.videoUrl && <WhatsNewVideo url={release.videoUrl} version={release.version} className="mt-5" />}
-              <div className="mt-5">
-                <ReleaseBody body={release.body} />
+              {release.videoUrl && <WhatsNewVideo url={release.videoUrl} version={release.version} className="mb-6" />}
+              <ReleaseBody body={release.body} />
               </div>
             </article>
           ))}

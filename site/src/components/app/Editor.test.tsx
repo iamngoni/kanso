@@ -228,7 +228,28 @@ describe("Editor", () => {
       await waitFor(() => expect(layer(container).querySelector(".tok-keyword")).not.toBeNull());
       expect(layer(container).querySelector(".tok-string")).toHaveTextContent('"hi"');
       expect(layer(container).querySelector(".tok-comment")).toHaveTextContent("// greet");
-      expect(layer(container).textContent).toBe(`${value}\n `);
+      expect(layer(container).textContent).toBe(value);
+    });
+
+    it("numbers every line in a gutter, giving empty lines their height", () => {
+      const { container } = render(<Editor value={"one\n\nthree"} onChange={() => undefined} label="Note" gutter />);
+      expect([...container.querySelectorAll("[data-line]")].map((n) => n.textContent)).toEqual(["1", "2", "3"]);
+    });
+
+    it("takes the focus with the caret where asked, and leaves on Escape and blur", () => {
+      const onEscape = vi.fn();
+      const onBlur = vi.fn();
+      const onCaret = vi.fn();
+      render(<Editor value={"abc\ndef"} onChange={() => undefined} label="Note" autoFocus caret={2} onEscape={onEscape} onBlur={onBlur} onCaret={onCaret} prose />);
+      const area = screen.getByRole("textbox", { name: "Note" }) as HTMLTextAreaElement;
+      expect(document.activeElement).toBe(area);
+      expect(area.selectionStart).toBe(2);
+      expect(onCaret).toHaveBeenCalledWith({ line: 1, column: 3 });
+      expect(area.className).toContain("source-prose");
+      fireEvent.keyDown(area, { key: "Escape" });
+      expect(onEscape).toHaveBeenCalledOnce();
+      fireEvent.blur(area);
+      expect(onBlur).toHaveBeenCalledOnce();
     });
 
     it("follows the text as it is typed", async () => {
@@ -239,12 +260,13 @@ describe("Editor", () => {
       expect(layer(container).querySelector(".tone-heading")).toHaveTextContent("Hi");
     });
 
-    it("mirrors the value exactly, plus a closing line so a trailing newline takes space", () => {
+    it("mirrors the value exactly, plus a space when the last line is empty so it takes space", () => {
       const { container, rerender } = render(<Editor value="" onChange={() => undefined} label="Note" />);
       fc.assert(
         fc.property(fc.oneof(fc.string(), fc.string({ unit: "grapheme" })), (value) => {
           act(() => rerender(<Editor value={value} onChange={() => undefined} label="Note" />));
-          return layer(container).textContent === `${value}\n `;
+          const last = value.split("\n").at(-1) ?? "";
+          return layer(container).textContent === (last === "" ? `${value} ` : value);
         }),
         { numRuns: 60 },
       );

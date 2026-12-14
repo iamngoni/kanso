@@ -11,7 +11,7 @@ import appCss from "../styles/app.css?url";
 
 export const SITE_URL = "https://kansoapp.app";
 export const SITE_DESCRIPTION =
-  "Kanso is a fast, local-first Markdown notes app for macOS, Windows and Linux. Your notes live on your computer and sync end-to-end encrypted. Free and open source.";
+  "Kanso is a fast, native Markdown notebook for macOS, Windows, Linux, iPhone and Android. Your notes stay on your device, encrypted, and sync end-to-end encrypted. Free and open source.";
 
 export const Route = createRootRoute({
   head: () => ({

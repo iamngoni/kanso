@@ -9,13 +9,31 @@
  * and coming up.
  */
 
+/** A note's status, as the app's Status section and list glyphs show it. */
+export type Status = "active" | "on-hold" | "completed" | "dropped";
+export const STATUSES: readonly { id: Status; label: string }[] = [
+  { id: "active", label: "Active" },
+  { id: "on-hold", label: "On hold" },
+  { id: "completed", label: "Completed" },
+  { id: "dropped", label: "Dropped" },
+];
+
 export interface Note {
   readonly id: string;
   readonly notebook: string;
   /** Minutes before now the note was last edited, for the list's times. */
   readonly edited: number;
   readonly pinned?: boolean;
+  readonly status?: Status;
   readonly body: string;
+}
+
+/** The colour each tour tag was given in the app's tag menu; others are the default grey. */
+export type TagColor = "blue" | "green" | "red" | "default";
+const TAG_COLORS: Readonly<Record<string, TagColor>> = { agents: "green", security: "red", writing: "blue" };
+
+export function tagColor(tag: string): TagColor {
+  return TAG_COLORS[tag] ?? "default";
 }
 
 export const NOTEBOOKS = ["Start here", "Inside Kanso", "Privacy", "For developers", "Personal"] as const;
@@ -45,7 +63,7 @@ Kanso is free and open source, for macOS, Windows and Linux. Nothing you type he
     edited: 14,
     body: `# Writing
 
-Markdown that keeps out of your way. Try it in this note:
+Markdown that keeps out of your way. This window opens in **Live**: click any paragraph to edit its Markdown, click away and it's a page again. Try it in this note:
 
 - Type a bracket or a quote at the end of this line: it pairs
 - Press Return at the end of this line and the list carries on
@@ -55,9 +73,10 @@ Paste a link and it becomes Markdown; paste code and it stays code. Tables line 
 
 | Mode | What it shows |
 | --- | --- |
-| Edit | The Markdown, coloured |
+| Edit | The Markdown, with a bar to format it |
+| Live | The page, and the Markdown of the part you're in |
 | Preview | The page it makes |
-| Split | Both, side by side |
+| Split | Both, the Markdown's lines numbered |
 
 In the app there's also focus mode, typewriter scrolling, a word goal for each note, and Vim keys if you want them. #writing`,
   },
@@ -77,6 +96,7 @@ Every note shows what links to it, with the sentence around each link, and the m
   },
   {
     id: "tasks",
+    status: "active",
     notebook: "Inside Kanso",
     edited: 95,
     body: `# Tasks
@@ -127,6 +147,7 @@ Find and replace works across every note and undoes in one step. On a Mac, even 
   },
   {
     id: "history",
+    status: "completed",
     notebook: "Inside Kanso",
     edited: 4320,
     body: `# History
@@ -154,6 +175,7 @@ The app seals with XChaCha20-Poly1305; this page uses your browser's AES-256-GCM
   },
   {
     id: "publishing",
+    status: "completed",
     notebook: "Privacy",
     edited: 720,
     body: `# Publishing
@@ -164,6 +186,7 @@ Links are short and preview with the note's title. Update the page or take it do
   },
   {
     id: "agents",
+    status: "active",
     notebook: "For developers",
     edited: 240,
     body: `# Agents
@@ -192,23 +215,64 @@ Claude Code, Claude Desktop, Codex, Cursor, VS Code, Gemini CLI, Windsurf, Zed a
     edited: 10080,
     body: `# Open source
 
-Kanso is free software under the AGPL-3.0. It's written in Rust and drawn by your graphics card, with no web browser hiding inside.
+Kanso is free software under the AGPL-3.0. It's written in Rust, about 700,000 lines in 23 crates, and drawn by your graphics card, with no web browser hiding inside.
 
-Notes stay plain Markdown files, so reading one back is this small:
+This is how the footer counts your words, from \`crates/kanso-engine\`:
 
 \`\`\`rust
-// A note is just text on disk.
-fn read_note(path: &Path) -> io::Result<String> {
-    let text = fs::read_to_string(path)?;
-    println!("{} words", text.split_whitespace().count());
-    Ok(text)
+/// The words in Markdown text: runs between whitespace with at least one
+/// letter or digit in them. Markup on its own, like \`#\`, \`-\`, \`|\` or a
+/// table's \`---\`, isn't a word; \`**bold**\` and \`[a](b)\` are one each.
+pub fn word_count(text: &str) -> usize {
+    text.split_whitespace()
+        .filter(|token| token.chars().any(char::is_alphanumeric))
+        .count()
 }
 \`\`\`
 
 Read the code, open an issue, send a pull request: [github.com/iamngoni/kanso](https://github.com/iamngoni/kanso).`,
   },
   {
+    id: "locked",
+    notebook: "Privacy",
+    edited: 1500,
+    body: `# Locked notes
+
+Lock a note with a password of its own and it's sealed again, inside the encrypted library: XChaCha20-Poly1305, with a key stretched from the password by Argon2id. Its pictures and files are sealed with it.
+
+Unlock it with Touch ID or Windows Hello. A locked note stays out of search, the local API and AI, even while the rest of the library is open. #security`,
+  },
+  {
+    id: "sharing",
+    notebook: "Privacy",
+    edited: 2100,
+    body: `# Sharing
+
+Share a note with the people you choose and write in it together, live. Every change is signed on the device that made it and sealed before it's sent, so the server passes along edits it can't read.
+
+Each person you share with gets one of four roles. #security`,
+  },
+  {
+    id: "voice",
+    notebook: "Inside Kanso",
+    edited: 3000,
+    body: `# Voice
+
+Talk and Kanso writes it down. The speech model runs on your computer, in 25 languages, so what you say isn't sent anywhere.`,
+  },
+  {
+    id: "pdfs",
+    notebook: "Inside Kanso",
+    edited: 5000,
+    body: `# PDFs
+
+Open a PDF in Kanso and highlight it, next to the notes you're writing about it.
+
+PDFs are read by PDFium in a separate process that the system's own sandbox keeps away from your files and the network.`,
+  },
+  {
     id: "sunday",
+    status: "active",
     notebook: "Personal",
     edited: 300,
     body: `# Sunday
@@ -220,6 +284,7 @@ The spare key is under the blue pot. #home`,
   },
   {
     id: "garden",
+    status: "on-hold",
     notebook: "Personal",
     edited: 8000,
     body: `# Garden plan
@@ -249,13 +314,4 @@ export function library(today: Date): Note[] {
     ...note,
     body: note.body.replace(/\{\{([+-]?\d+)\}\}/g, (_, n: string) => dayFrom(today, Number(n))),
   }));
-}
-
-/** When a note was edited, the way the note list says it. */
-export function editedLabel(minutes: number): string {
-  if (minutes < 1) return "Just now";
-  if (minutes < 60) return `${Math.round(minutes)} min ago`;
-  if (minutes < 60 * 24) return `${Math.round(minutes / 60)} h ago`;
-  const days = Math.round(minutes / (60 * 24));
-  return days === 1 ? "Yesterday" : `${days} days ago`;
 }

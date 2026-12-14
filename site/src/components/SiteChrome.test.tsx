@@ -73,3 +73,32 @@ describe("SiteFooter", () => {
     expect(screen.getByRole("contentinfo")).toHaveTextContent("AGPL");
   });
 });
+
+describe("SiteHeader menu", () => {
+  it("links the home page's sections", () => {
+    render(<SiteHeader />);
+    const nav = within(screen.getByRole("navigation", { name: "Main" }));
+    expect(nav.getByRole("link", { name: "Features" })).toHaveAttribute("href", "/#features");
+    expect(nav.getByRole("link", { name: "Compare" })).toHaveAttribute("href", "/#compare");
+  });
+
+  it("opens and closes the menu by button, link and Escape", () => {
+    render(<SiteHeader />);
+    const button = screen.getByRole("button", { name: "Open menu" });
+    expect(button).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(button);
+    const menu = within(screen.getByRole("navigation", { name: "Menu" }));
+    expect(menu.getByRole("link", { name: "Release notes" })).toHaveAttribute("href", "/releases");
+    expect(screen.getByRole("banner")).toHaveClass("border-line");
+    fireEvent.click(menu.getByRole("link", { name: "Security" }));
+    expect(screen.queryByRole("navigation", { name: "Menu" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Open menu" }));
+    fireEvent.keyDown(window, { key: "a" });
+    expect(screen.getByRole("navigation", { name: "Menu" })).toBeInTheDocument();
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.queryByRole("navigation", { name: "Menu" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Open menu" }));
+    fireEvent.click(screen.getByRole("button", { name: "Close menu" }));
+    expect(screen.queryByRole("navigation", { name: "Menu" })).toBeNull();
+  });
+});

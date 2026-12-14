@@ -9,6 +9,7 @@ import { Button } from "../components/ui/button";
 import { cn } from "../lib/cn";
 import { AndroidStore, AppStoreBadge } from "../components/AppStoreBadge";
 import { WhatsNewVideo } from "../components/WhatsNewVideo";
+import { PageHeader } from "../components/site/PageHeader";
 import { PLATFORMS, PLATFORM_NAMES, type MobileOs, type Platform } from "../lib/platform";
 import { NIGHTLY_URL, RELEASES_URL, type Release, buildsFor, formatDate, formatSize } from "../lib/release";
 import { ANDROID_URL } from "../lib/stores";
@@ -58,17 +59,16 @@ export function Download({ release, nightly = null, platform, mobile = null }: D
   const order = platform ? [platform, ...PLATFORMS.filter((p) => p !== platform)] : [...PLATFORMS];
   return (
     <section className="page pt-[clamp(3.5rem,9vw,7rem)] pb-[clamp(5rem,12vw,9rem)]">
-      <p className="text-[0.875rem] font-medium text-fg-3">Download</p>
-      <h1 className="mt-3 max-w-3xl text-[clamp(2.2rem,1.6rem+2.6vw,3.6rem)] leading-[1.05] font-semibold tracking-[-0.035em]">Kanso, wherever you write.</h1>
+      <PageHeader number="§" label="Download" title="Kanso, wherever you write." accent="wherever you write.">
       {release ? (
-        <p className="text-[clamp(1.1rem,1rem+0.4vw,1.3rem)] leading-normal mt-6 max-w-2xl text-fg-2">
+        <p>
           Version {release.version}, released {formatDate(release.publishedAt)}. Once it's installed, Kanso updates itself.{" "}
           <a href={release.pageUrl} className="ink-link">
             What's new
           </a>
         </p>
       ) : (
-        <p className="text-[clamp(1.1rem,1rem+0.4vw,1.3rem)] leading-normal mt-6 max-w-2xl text-fg-2">
+        <p>
           The list of builds couldn't be loaded just now. Every build is on{" "}
           <a href={RELEASES_URL} className="ink-link">
             Kanso's releases page on GitHub
@@ -76,6 +76,7 @@ export function Download({ release, nightly = null, platform, mobile = null }: D
           .
         </p>
       )}
+      </PageHeader>
 
       {/* The latest release's video, by its version line, when it has one. */}
       {release?.videoUrl && <WhatsNewVideo url={release.videoUrl} version={release.version} className="mt-8" />}
@@ -119,7 +120,7 @@ function PlatformRow({ platform, release, mine }: { platform: Platform; release:
   return (
     <div className={cn("grid gap-8 bg-elevated p-6 sm:p-9 lg:grid-cols-12", mine && "bg-sidebar")}>
       <div className="lg:col-span-4">
-        <h2 className="flex items-center gap-3 text-[clamp(1.5rem,1.25rem+0.9vw,2rem)] font-semibold tracking-[-0.02em]">
+        <h2 className="heading flex items-center gap-3">
           {PLATFORM_NAMES[platform]}
           {mine && <span className="rounded-full bg-accent/12 px-2 py-0.5 font-[family-name:var(--font-sans)] text-[0.75rem] font-medium text-accent">Your system</span>}
         </h2>
@@ -214,7 +215,7 @@ function MobileSection({ mine, className }: { mine: boolean; className?: string 
   return (
     <div className={cn("grid gap-8 rounded-[0.9rem] border border-line bg-elevated p-6 sm:p-9 lg:grid-cols-12", mine && "bg-sidebar", className)}>
       <div className="lg:col-span-4">
-        <h2 className="flex flex-wrap items-center gap-3 text-[clamp(1.5rem,1.25rem+0.9vw,2rem)] font-semibold tracking-[-0.02em]">
+        <h2 className="heading flex flex-wrap items-center gap-3">
           Kanso Pocket, for your phone
           {mine && <span className="rounded-full bg-accent/12 px-2 py-0.5 font-[family-name:var(--font-sans)] text-[0.75rem] font-medium text-accent">Your device</span>}
         </h2>

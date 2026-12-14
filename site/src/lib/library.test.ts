@@ -11,10 +11,13 @@ import {
   type Filter,
   type State,
   allTags,
+  backlinks,
+  cleanTag,
   destinations,
   findByTitle,
   initialState,
   reducer,
+  sections,
   selectedNote,
   visibleNotes,
 } from "./library";
@@ -34,8 +37,8 @@ const ids = (notes: readonly Note[]) => notes.map((n) => n.id);
 const run = (state: State, ...actions: Action[]) => actions.reduce(reducer, state);
 
 describe("initialState", () => {
-  it("selects the first note, shows everything in split mode, with nothing open", () => {
-    expect(fresh()).toEqual({ notes: FIXTURE, selected: "alpha", filter: { kind: "all" }, mode: "split", server: false, palette: false, query: "" });
+  it("selects the first note, shows everything in Live mode, with nothing open", () => {
+    expect(fresh()).toEqual({ notes: FIXTURE, selected: "alpha", filter: { kind: "all" }, mode: "live", server: false, palette: false, query: "" });
   });
 
   it("copes with no notes", () => {
@@ -130,8 +133,8 @@ describe("reducer", () => {
       expect(jp.notes[0]?.body).toBe("# 日本語\n\n");
     });
 
-    it("switches Preview to Edit so the new note can be written, and keeps other modes", () => {
-      expect(reducer({ ...fresh(), mode: "preview" }, { type: "open-wiki", target: "X" }).mode).toBe("edit");
+    it("switches Preview to Live so the new note can be written, and keeps other modes", () => {
+      expect(reducer({ ...fresh(), mode: "preview" }, { type: "open-wiki", target: "X" }).mode).toBe("live");
       expect(reducer({ ...fresh(), mode: "split" }, { type: "open-wiki", target: "X" }).mode).toBe("split");
       expect(reducer({ ...fresh(), mode: "edit" }, { type: "open-wiki", target: "X" }).mode).toBe("edit");
     });
@@ -156,17 +159,23 @@ describe("reducer", () => {
       expect(s.filter).toEqual({ kind: "notebook", name: "N2" });
     });
 
-    it("resets a tag, pinned or tasks filter to All, so the new note is visible", () => {
-      for (const filter of [{ kind: "tag", name: "work" }, { kind: "pinned" }, { kind: "tasks" }] as const) {
+    it("keeps the Recent filter, where the new note shows first", () => {
+      const s = run(fresh(), { type: "filter", filter: { kind: "recent" } }, { type: "new-note" });
+      expect(s.filter).toEqual({ kind: "recent" });
+      expect(ids(visibleNotes(s))[0]).toBe(s.selected);
+    });
+
+    it("resets a tag, pinned, tasks or overview filter to All, so the new note is visible", () => {
+      for (const filter of [{ kind: "tag", name: "work" }, { kind: "pinned" }, { kind: "tasks" }, { kind: "overview" }] as const) {
         const s = run(fresh(), { type: "filter", filter }, { type: "new-note" });
         expect(s.filter).toEqual({ kind: "all" });
         expect(ids(visibleNotes(s))).toContain(s.selected);
       }
     });
 
-    it("leaves Preview for Edit and clears the search", () => {
+    it("leaves Preview for Live and clears the search", () => {
       const s = run({ ...fresh(), mode: "preview" }, { type: "query", query: "zz" }, { type: "new-note" });
-      expect(s.mode).toBe("edit");
+      expect(s.mode).toBe("live");
       expect(s.query).toBe("");
     });
 
@@ -174,6 +183,104 @@ describe("reducer", () => {
       const s = reducer({ ...initialState([]) }, { type: "new-note" });
       expect(s.notes[0]).toMatchObject({ notebook: "Start here", id: "untitled" });
     });
+  });
+});
+
+describe("pin", () => {
+  it("pins and unpins one note", () => {
+    const once = reducer(fresh(), { type: "pin", id: "beta" });
+    expect(once.notes.find((n) => n.id === "beta")?.pinned).toBe(true);
+    expect(reducer(once, { type: "pin", id: "beta" }).notes.find((n) => n.id === "beta")?.pinned).toBe(false);
+    expect(reducer(fresh(), { type: "pin", id: "alpha" }).notes.find((n) => n.id === "alpha")?.pinned).toBe(false);
+  });
+});
+
+describe("add-tag", () => {
+  it("appends the tag to the note's text", () => {
+    const s = reducer(fresh(), { type: "add-tag", id: "beta", tag: " #Big idea " });
+    expect(s.notes.find((n) => n.id === "beta")?.body).toBe("# Beta\n\ntext #work/sub and #other #Big-idea");
+    expect(tagsOf(s.notes.find((n) => n.id === "beta")?.body ?? "")).toContain("Big-idea");
+  });
+
+  it("does nothing for an empty tag, one the note has, or an unknown note", () => {
+    const s = fresh();
+    expect(reducer(s, { type: "add-tag", id: "beta", tag: " # " })).toBe(s);
+    expect(reducer(s, { type: "add-tag", id: "beta", tag: "other" })).toBe(s);
+    expect(reducer(s, { type: "add-tag", id: "nope", tag: "x" })).toBe(s);
+  });
+
+  it("cleans a typed tag into one the note's text reads back", () => {
+    fc.assert(
+      fc.property(fc.string({ maxLength: 20 }), (typed) => {
+        const tag = cleanTag(typed);
+        if (tag === "" || !/^[A-Za-z]/.test(tag)) return true;
+        return tagsOf(`# T\n\nx #${tag}`).includes(tag);
+      }),
+    );
+  });
+});
+
+describe("sections", () => {
+  const NOW = new Date(2026, 9, 20, 12, 0);
+
+  it("puts pinned notes first, then each day as the app names it", () => {
+    const notes: Note[] = [
+      { id: "p", notebook: "x", edited: 9000, pinned: true, body: "# P" },
+      { id: "t", notebook: "x", edited: 30, body: "# T" },
+      { id: "y", notebook: "x", edited: 14 * 60, body: "# Y" },
+      { id: "o", notebook: "x", edited: 5 * 24 * 60, body: "# O" },
+      { id: "old", notebook: "x", edited: 300 * 24 * 60, body: "# Old" },
+    ];
+    const s = initialState(notes);
+    expect(sections(s, visibleNotes(s), NOW).map((g) => [g.name, ids(g.notes)])).toEqual([
+      ["Pinned", ["p"]],
+      ["Today", ["t"]],
+      ["Yesterday", ["y"]],
+      ["Oct 15", ["o"]],
+      ["Dec 24, 2025", ["old"]],
+    ]);
+    const recent = { ...s, filter: { kind: "recent" } as const };
+    expect(sections(recent, visibleNotes(recent), NOW)[0]?.name).toBe("Today");
+  });
+
+  it("is one unnamed group while searching, and nothing when the search finds nothing", () => {
+    const s = fresh();
+    const q = { ...s, query: "a" };
+    expect(sections(q, visibleNotes(q), NOW).map((g) => g.name)).toEqual([null]);
+    expect(sections({ ...s, query: "zzzz" }, [], NOW)).toEqual([]);
+  });
+
+  it("keeps every listed note, in the list's order, for any library", () => {
+    fc.assert(
+      fc.property(fc.array(fc.record({ edited: fc.nat(20_000), pinned: fc.boolean() }), { maxLength: 12 }), (rows) => {
+        const notes: Note[] = rows.map((r, i) => ({ id: `n${i}`, notebook: "x", ...r, body: `# N${i}` }));
+        const state = initialState(notes);
+        const listed = visibleNotes(state);
+        return ids(sections(state, listed, NOW).flatMap((g) => g.notes)).join() === ids(listed).join();
+      }),
+    );
+  });
+});
+
+describe("other filters", () => {
+  it("shows nothing for Trash and the app-only views, and notes by status", () => {
+    const s = initialState([...FIXTURE, { id: "s", notebook: "N1", edited: 1, status: "active", body: "# S" }]);
+    expect(visibleNotes({ ...s, filter: { kind: "trash" } })).toEqual([]);
+    expect(visibleNotes({ ...s, filter: { kind: "elsewhere", view: "schedule" } })).toEqual([]);
+    expect(ids(visibleNotes({ ...s, filter: { kind: "status", status: "active" } }))).toEqual(["s"]);
+    expect(visibleNotes({ ...s, filter: { kind: "status", status: "dropped" } })).toEqual([]);
+  });
+});
+
+describe("backlinks", () => {
+  it("finds the notes that link to a note by its title, not the note itself", () => {
+    const notes: Note[] = [
+      { id: "a", notebook: "x", edited: 1, body: "# Alpha\n\nSee [[beta]] and [[Alpha]]" },
+      { id: "b", notebook: "x", edited: 1, body: "# Beta\n\nNothing" },
+      { id: "c", notebook: "x", edited: 1, body: "# Gamma\n\n[[Beta|the second]]" },
+    ];
+    expect(ids(backlinks(notes, notes[1] as Note))).toEqual(["a", "c"]);
+    expect(backlinks(notes, notes[0] as Note)).toEqual([]);
   });
 });
 
@@ -191,6 +298,13 @@ describe("visibleNotes", () => {
   it("lists everything for All and Tasks, pinned first and then the most recently edited", () => {
     expect(view({ kind: "all" })).toEqual(["alpha", "beta", "my-new-note", "gamma"]);
     expect(view({ kind: "tasks" })).toEqual(["alpha", "beta", "my-new-note", "gamma"]);
+  });
+
+  it("lists everything for Overview, and for Recent only notes edited this week, newest first and pins not first", () => {
+    expect(view({ kind: "overview" })).toEqual(["alpha", "beta", "my-new-note", "gamma"]);
+    const old: Note = { id: "old", notebook: "N1", edited: 20_000, pinned: true, body: "# Old" };
+    const s = initialState([...FIXTURE, old]);
+    expect(ids(visibleNotes({ ...s, filter: { kind: "recent" } }))).toEqual(["beta", "my-new-note", "alpha", "gamma"]);
   });
 
   it("filters by pinned and by notebook", () => {
@@ -238,7 +352,7 @@ describe("allTags", () => {
   });
 
   it("finds the tour's tags", () => {
-    expect(allTags(library(TODAY)).map((t) => t.name)).toEqual(["agents", "home", "home/garden", "writing"]);
+    expect(allTags(library(TODAY)).map((t) => t.name)).toEqual(["agents", "home", "home/garden", "security", "writing"]);
   });
 
   it("adds up to the notes' own tags, with no tag repeated", () => {
@@ -289,6 +403,8 @@ describe("any sequence of actions", () => {
     fc.constant<Filter>({ kind: "all" }),
     fc.constant<Filter>({ kind: "pinned" }),
     fc.constant<Filter>({ kind: "tasks" }),
+    fc.constant<Filter>({ kind: "overview" }),
+    fc.constant<Filter>({ kind: "recent" }),
     fc.constantFrom(...NOTEBOOKS).map((name): Filter => ({ kind: "notebook", name })),
     fc.constantFrom("home", "writing", "nope", "home/garden").map((name): Filter => ({ kind: "tag", name })),
   );
@@ -296,7 +412,9 @@ describe("any sequence of actions", () => {
     fc.oneof(fc.constantFrom(...knownIds), fc.string()).map((id): Action => ({ type: "select", id })),
     fc.record({ id: fc.constantFrom(...knownIds), body: fc.string() }).map((a): Action => ({ type: "edit", ...a })),
     filterArb.map((filter): Action => ({ type: "filter", filter })),
-    fc.constantFrom("edit", "preview", "split").map((mode): Action => ({ type: "mode", mode })),
+    fc.constantFrom("edit", "live", "preview", "split").map((mode): Action => ({ type: "mode", mode })),
+    fc.constantFrom(...knownIds).map((id): Action => ({ type: "pin", id })),
+    fc.record({ id: fc.constantFrom(...knownIds), tag: fc.string({ maxLength: 8 }) }).map((a): Action => ({ type: "add-tag", ...a })),
     fc.boolean().map((on): Action => ({ type: "server", on })),
     fc.boolean().map((open): Action => ({ type: "palette", open })),
     fc.string({ maxLength: 5 }).map((query): Action => ({ type: "query", query })),

@@ -6,6 +6,8 @@
  * when they do.
  */
 import { createFileRoute } from "@tanstack/react-router";
+import { PageHeader } from "../components/site/PageHeader";
+import { CANNOT_SEE, CAN_SEE } from "../lib/privacy";
 import { REPOSITORY_URL } from "../lib/release";
 
 export const Route = createFileRoute("/privacy")({
@@ -19,21 +21,7 @@ export const Route = createFileRoute("/privacy")({
   component: Privacy,
 });
 
-const CAN_SEE = [
-  ["Your account", "Your username, when the account was made, and whether it's active."],
-  ["Sizes and times", "How many notes, notebooks, tags and files you have, roughly how big each is, and when each was written."],
-  ["Your devices", "How many devices are signed in and when each was last seen, to the hour. Not their names: those are encrypted."],
-  ["The network", "Your IP address, as any server does while handling a request. It is kept only as a keyed hash in rate-limit records, for at most two days."],
-] as const;
 
-const CANNOT_SEE = [
-  "Note titles or text",
-  "Notebook and tag names",
-  "Which notes are in which notebook or carry which tag",
-  "Links between notes",
-  "File names or contents",
-  "Your password, your recovery key or the key your notes are encrypted with",
-] as const;
 
 const COUNTS_SEND = [
   "The kind of device and its system version, and Kanso's version and release channel",
@@ -68,16 +56,14 @@ const FEEDBACK_NEVER = [
 export function Privacy() {
   return (
     <article className="page pt-[clamp(3.5rem,9vw,7rem)] pb-[clamp(5rem,12vw,9rem)]">
-      <p className="text-[0.875rem] font-medium text-fg-3">Privacy</p>
-      <h1 className="mt-3 max-w-3xl text-[clamp(2.2rem,1.6rem+2.6vw,3.6rem)] leading-[1.05] font-semibold tracking-[-0.035em]">We'd rather not know.</h1>
-      <p className="text-[clamp(1.1rem,1rem+0.4vw,1.3rem)] leading-normal mt-6 max-w-2xl text-fg-2">
+      <PageHeader number="§" label="Privacy" title="We'd rather not know." accent="not know.">
         Kanso keeps your notes on your computer. If you sync, they are encrypted on your device first, so the server holds
         only what it needs to pass them between your devices.
-      </p>
+      </PageHeader>
 
       <div className="mt-[clamp(3.5rem,8vw,6rem)] grid gap-16 lg:grid-cols-12">
         <section aria-labelledby="site" className="lg:col-span-4">
-          <h2 id="site" className="text-[clamp(1.5rem,1.25rem+0.9vw,2rem)] font-semibold tracking-[-0.02em]">
+          <h2 id="site" className="heading">
             This website
           </h2>
           <p className="mt-4 text-fg-2">
@@ -88,7 +74,7 @@ export function Privacy() {
         </section>
 
         <section aria-labelledby="server" className="lg:col-span-7 lg:col-start-6">
-          <h2 id="server" className="text-[clamp(1.5rem,1.25rem+0.9vw,2rem)] font-semibold tracking-[-0.02em]">
+          <h2 id="server" className="heading">
             The sync server
           </h2>
           <h3 className="mt-8 text-[0.8125rem] font-semibold text-fg-3">It can't see</h3>
@@ -124,7 +110,7 @@ export function Privacy() {
         </section>
 
         <section id="crash-reports" aria-labelledby="crashes" className="lg:col-span-7 lg:col-start-6">
-          <h2 id="crashes" className="text-[clamp(1.5rem,1.25rem+0.9vw,2rem)] font-semibold tracking-[-0.02em]">
+          <h2 id="crashes" className="heading">
             Crash reports
           </h2>
           <p className="mt-4 text-fg-2">
@@ -146,7 +132,7 @@ export function Privacy() {
         </section>
 
         <section id="metrics" aria-labelledby="counts" className="lg:col-span-7 lg:col-start-6">
-          <h2 id="counts" className="text-[clamp(1.5rem,1.25rem+0.9vw,2rem)] font-semibold tracking-[-0.02em]">
+          <h2 id="counts" className="heading">
             Usage counts
           </h2>
           <p className="mt-4 text-fg-2">
@@ -197,7 +183,7 @@ export function Privacy() {
         </section>
 
         <section id="feedback" aria-labelledby="feedback-heading" className="lg:col-span-7 lg:col-start-6">
-          <h2 id="feedback-heading" className="text-[clamp(1.5rem,1.25rem+0.9vw,2rem)] font-semibold tracking-[-0.02em]">
+          <h2 id="feedback-heading" className="heading">
             Feedback
           </h2>
           <p className="mt-4 text-fg-2">

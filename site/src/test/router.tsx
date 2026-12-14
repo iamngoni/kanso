@@ -7,8 +7,8 @@ import type { ReactNode } from "react";
 import { vi } from "vitest";
 
 vi.mock("@tanstack/react-router", () => ({
-  Link: ({ to, children, ...rest }: { to: string; children?: ReactNode; className?: string }) => (
-    <a href={to} {...rest}>
+  Link: ({ to, hash, children, ...rest }: { to: string; hash?: string; children?: ReactNode; className?: string }) => (
+    <a href={hash ? `${to}#${hash}` : to} {...rest}>
       {children}
     </a>
   ),

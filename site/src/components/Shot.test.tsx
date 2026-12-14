@@ -54,3 +54,17 @@ describe("Shot", () => {
     expect(container.querySelector("figcaption")).toBeNull();
   });
 });
+
+describe("Shot sources", () => {
+  it("draws a dark-only shot from its dark file, with no scheme source", () => {
+    const { container } = render(<Shot shot={{ ...shot, light: false }} />);
+    expect(container.querySelector("source")).toBeNull();
+    expect(screen.getByRole("img")).toHaveAttribute("src", "/shots/dark-split.webp");
+  });
+
+  it("crops a tall shot to a window's proportions", () => {
+    render(<Shot shot={{ ...shot, crop: true }} imageClassName="extra" />);
+    const img = screen.getByRole("img");
+    expect(img).toHaveClass("aspect-[16/10]", "object-cover", "extra");
+  });
+});

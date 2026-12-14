@@ -263,6 +263,13 @@ pub(crate) fn context(clock: Option<Clock>) -> HeadlessAppContext {
         crate::workspace::bind_keys(cx);
         crate::note_list::bind_keys(cx);
         crate::icon_themes::init(cx);
+        // No notices unless a shot puts some in. Left alone the app falls
+        // back to the shipped list, whose shared-notes notice applies to the
+        // demo library (it is signed in to sync): a banner over every shot.
+        cx.set_global(crate::notices::NoticeBoard {
+            list: &[],
+            previous: None,
+        });
         if let Some(clock) = clock {
             cx.set_global(clock);
         }

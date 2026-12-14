@@ -5,7 +5,7 @@
  */
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { NOTEBOOKS, dayFrom, editedLabel, library } from "./notes";
+import { NOTEBOOKS, dayFrom, library, tagColor } from "./notes";
 
 const dates = fc.date({ min: new Date(1971, 0, 1), max: new Date(2098, 11, 31), noInvalidDate: true });
 const parseDay = (iso: string): Date => {
@@ -129,40 +129,12 @@ describe("library", () => {
   });
 });
 
-describe("editedLabel", () => {
-  it.each([
-    [0, "Just now"],
-    [0.5, "Just now"],
-    [-3, "Just now"],
-    [1, "1 min ago"],
-    [14, "14 min ago"],
-    [59, "59 min ago"],
-    [60, "1 h ago"],
-    [95, "2 h ago"],
-    [720, "12 h ago"],
-    [1440, "Yesterday"],
-    [2000, "Yesterday"],
-    [2880, "2 days ago"],
-    [10080, "7 days ago"],
-  ])("editedLabel(%d) = %s", (minutes, label) => {
-    expect(editedLabel(minutes)).toBe(label);
-  });
 
-  it("says one of the five forms for any whole number of minutes", () => {
-    fc.assert(
-      fc.property(fc.nat(1_000_000), (m) => /^(Just now|\d+ min ago|\d+ h ago|Yesterday|\d+ days ago)$/.test(editedLabel(m))),
-    );
-  });
-
-  it("uses the unit that matches the size of the time", () => {
-    fc.assert(
-      fc.property(fc.nat(1_000_000), (m) => {
-        const label = editedLabel(m);
-        if (m < 1) return label === "Just now";
-        if (m < 60) return label.endsWith(" min ago");
-        if (m < 1410) return label.endsWith(" h ago");
-        return label === "Yesterday" || label.endsWith(" days ago");
-      }),
-    );
+describe("tagColor", () => {
+  it("gives the tour's coloured tags their colour and every other tag the default", () => {
+    expect(tagColor("security")).toBe("red");
+    expect(tagColor("agents")).toBe("green");
+    expect(tagColor("writing")).toBe("blue");
+    expect(tagColor("home")).toBe("default");
   });
 });
