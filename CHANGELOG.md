@@ -3,6 +3,39 @@
 Every release of Kanso, newest first. Each entry links its commit, and each
 heading compares the release with the one before.
 
+## [0.11.0](https://github.com/iamngoni/kanso/compare/v0.10.14...v0.11.0) - 2026-12-14
+
+### New
+
+- **plan:** Plan fields, task priority token, board order and query-view plan columns in kanso-core ([e647a1c](https://github.com/iamngoni/kanso/commit/e647a1c1a2ebf6f713d77d7ee23389869b36ea2a))
+- **plan:** Plan reading, roll-up, loops and date moves in kanso-engine; priority column, set_plan and preset plan fields in kanso-store ([5536f6f](https://github.com/iamngoni/kanso/commit/5536f6f3e6384a27833464712b338d5577fb543a))
+- **plan:** Card plan data, board order and done lanes, schedule milestones ([6c570a3](https://github.com/iamngoni/kanso/commit/6c570a322b8b4623d49e48cc6816a520faf5a482))
+- **plan:** Projects starter with templates, sample notes and plan fields ([437c39c](https://github.com/iamngoni/kanso/commit/437c39c5c53788061635b3a114e2e020338d95f2))
+- **plan:** Plan route and kanso-read-plan, task priority in the API, plan rules in kanso-store ([b11e70b](https://github.com/iamngoni/kanso/commit/b11e70ba31ea733c184740490cffc0389fed87dc))
+- **plan:** Fix lints, app test literal, date move undo test ([bd4273c](https://github.com/iamngoni/kanso/commit/bd4273c629a5af7787f9816d97b0233873ada999))
+- **plan:** Mobile plan settings, priority, blocked and progress on boards, tasks, notes and home (#523 step 6) ([5cdad8d](https://github.com/iamngoni/kanso/commit/5cdad8d6014029f2467b3091ca9c57a22e99c0e6))
+- **plan:** Desktop plan settings, priority, blocked and progress on boards, tasks, inspector and home (#523 step 4) ([830679f](https://github.com/iamngoni/kanso/commit/830679fb6eea6a97090958d68b49bff11c276cde))
+- **site:** New social preview image showing desktop, iOS and Android ([a8a5042](https://github.com/iamngoni/kanso/commit/a8a5042b7a26bc05b7b5da3db9be9bcf2bf6b490))
+- **plan:** Desktop Timeline (#523 step 5) ([ddf9b11](https://github.com/iamngoni/kanso/commit/ddf9b111bcc23db80b1b51ab6699fbb0b3680baa))
+- **plan:** Mobile Timeline (#523 step 7) ([626119d](https://github.com/iamngoni/kanso/commit/626119d83fc6febfa2a73aac3d4542eade9272e6))
+- **site:** Revamp the website and bring the in-browser app up to date ([3d54010](https://github.com/iamngoni/kanso/commit/3d54010c1d3c65c5e6c3c4ded265f4500848ba41))
+
+### Fixed
+
+- **plan:** Carry kansoPlan in shared notebooks and mirror the Projects starter in the bridge ([8f2cd14](https://github.com/iamngoni/kanso/commit/8f2cd142849828a327b722642188c20fe2605640))
+- **plan:** Give the Projects starter the rocket icon every icon theme draws ([03acd3c](https://github.com/iamngoni/kanso/commit/03acd3cff2d26d7bbb6dddb735327510143cbc9b))
+- **plan:** Mark blocked cards with an hourglass, not the locked-note padlock ([0b1fb51](https://github.com/iamngoni/kanso/commit/0b1fb518bf35608c3dde1baac3952dd1ea62d5d5))
+- **plan:** Mark blocked Timeline rows with an hourglass, not the locked-note padlock ([831fc07](https://github.com/iamngoni/kanso/commit/831fc07efccac3d61edc967ac3b8fc3931409f12))
+- **plan:** Mark blocked cards on the phone with an hourglass, not the locked-note padlock ([77f791f](https://github.com/iamngoni/kanso/commit/77f791f24f49fe0e5a8b3b4ab67952b063d963e4))
+- **export:** Export Note… on a note without an embargo no longer crashes ([3d07e66](https://github.com/iamngoni/kanso/commit/3d07e666aaf3284346c75fa89e27ed1e0cc9782c))
+- **raycast:** Address the Raycast Store review ([6217089](https://github.com/iamngoni/kanso/commit/621708951acd4212bbb2460d582312b2803dfe3c))
+- **raycast:** Keep drafts across reconnect, retry failed previews ([2a92358](https://github.com/iamngoni/kanso/commit/2a9235826ebcb854f8627023ede4248a735f72d7))
+
+### Under the hood
+
+- **plan:** The starter catalogue lists Projects ([75e4b34](https://github.com/iamngoni/kanso/commit/75e4b34182af4b0ff7c77d08abe2882524d6976e))
+- **raycast:** Drop test-runner mentions from source comments ([6f55599](https://github.com/iamngoni/kanso/commit/6f55599a3a96f3180a7cd6803a18c94dae454246))
+
 ## [0.10.14](https://github.com/iamngoni/kanso/compare/v0.10.13...v0.10.14) - 2026-12-02
 
 ### New
