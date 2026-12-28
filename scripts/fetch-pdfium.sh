@@ -29,23 +29,23 @@ set -eu
 
 cd "$(dirname "$0")/.."
 
-PDFIUM_BUILD=7881
+PDFIUM_BUILD=8230
 REPO=bblanchon/pdfium-binaries
 
 sha256_for() {
     case "$1" in
-    mac-arm64) echo 52e94ca5aa8847934330daf3f8150c190682c5ca93831468794f8b90d4392e40 ;;
-    mac-x64) echo 6dedf83990e0e3d6b7c93c9e7589c5a126b0ae14b7464d76120cff7a26afb18b ;;
-    linux-x64) echo 1470e21b8b4a3b4ad7f85684e2da11d94f3b69a86d81dee11b9b6709d927ac1d ;;
-    linux-arm64) echo ee7f7b7d5468958336a818c1cd580bdd20972846b7377b13f9a923d92d1d4674 ;;
-    win-x64) echo 73cc0de638ac2095e7445bf56a38200a5b7c7ca0e9f4ba144598f2457377ac08 ;;
-    win-arm64) echo d3035d4d2cacac6ecd1a2ece197a3d702a1b2a58466276b9f870b8cb278a9d84 ;;
-    ios-device-arm64) echo 0f73152a94bbfb467dadedce745691e55b09792ed38cc9a6b0d11f2a9dc95ea7 ;;
-    ios-simulator-arm64) echo fcccdae4c81b39234398c102645490705da150d77bec43f75ed60738c2f50cd9 ;;
-    ios-simulator-x64) echo 7186c9ac94d4b25421b9cffd7716ac02e4153c8f27f955c831a98aab2ec107cd ;;
-    android-arm64) echo 16d23bb86c4188d59326dc509938f59df3c417ecfdd3d2ca2f160dc5bd49a839 ;;
-    android-arm) echo 57f7f5c349a3268f39b1737f830e50e271aa3116417abed2c30d0c0840b1b58b ;;
-    android-x64) echo 58bd708d6083173008c63860dbffa93396a2fee00dd76747cbd782bcf4ff9bd4 ;;
+    mac-arm64) echo ff40366e606f1e8fc60a1bc263794f386ec6ce0c891f714d87f2e7c38e324110 ;;
+    mac-x64) echo 2904d29403216a75542c0aa4e3a93854962f46d1ec5cbbc1dac4dd5a4c817a0d ;;
+    linux-x64) echo c6574db9540041abed514ec5ab51a764a281b9c36bee764b81397ac39ead63a8 ;;
+    linux-arm64) echo 2aa7b6864f8640a3d529ccbb9658c57c43a95eb311e0e6eafcf663dd44ae5842 ;;
+    win-x64) echo 87e9e231c61305fb571cd18e2fa19f9d95a2f3604bd2214a82153da9bfaebdfa ;;
+    win-arm64) echo 30d2aa5c8f29a75bb3cb4c722c41231b4c81eb0712125f1fc36a19d08e6d5fe9 ;;
+    ios-device-arm64) echo bedd4089567886416f432636da4f1e87e12e9e03667e0ac3713cb0d2a8bc21e5 ;;
+    ios-simulator-arm64) echo da5cd250258a373d9d8330da0506a659cae1d3be0b8e797a93b3c86dc37a21b2 ;;
+    ios-simulator-x64) echo faf45bc00c10886a7840be502f9d5b515664af598ac74f752db183de82f1e843 ;;
+    android-arm64) echo ed3c3ea004f2ebba30b1f9f3866a6fdf16895cf2be135a7d276441e10d07cae8 ;;
+    android-arm) echo f570c5c92f8e199fac362122dab1743e7178c1a4670d763ea22b2d504cd31363 ;;
+    android-x64) echo 922abf8b534ad141235f4b8ae42281782b48d7d9d17fc6f91bd290949bc4f1a1 ;;
     *) return 1 ;;
     esac
 }
